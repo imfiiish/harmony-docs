@@ -1,6 +1,6 @@
-# Huawei Docs Scraper
+# Harmony Docs
 
-Scrapes the developer.huawei.com documentation center into Markdown, one directory per language.
+Scrapes the Harmony documentation center (developer.huawei.com) into Markdown, one directory per language.
 
 ```
 docs/
@@ -28,18 +28,18 @@ uv venv --clear && uv sync
 Then run the scraper:
 
 ```bash
-uv run tools/huawei_docs_scraper.py -o cn                    # full Chinese scrape into ./cn
-uv run tools/huawei_docs_scraper.py -o cn --list             # list sections and document counts
-uv run tools/huawei_docs_scraper.py -o cn -s capabilities -s references
-uv run tools/huawei_docs_scraper.py -o en --lang en -s release-notes
-uv run tools/huawei_docs_scraper.py -o cn --limit 100 --workers 8
+uv run tools/harmony_docs_scraper.py -o cn                    # full Chinese scrape into ./cn
+uv run tools/harmony_docs_scraper.py -o cn --list             # list sections and document counts
+uv run tools/harmony_docs_scraper.py -o cn -s capabilities -s references
+uv run tools/harmony_docs_scraper.py -o en --lang en -s release-notes
+uv run tools/harmony_docs_scraper.py -o cn --limit 100 --workers 8
 ```
 
 Or activate the environment first:
 
 ```bash
 source .venv/bin/activate
-python tools/huawei_docs_scraper.py
+python tools/harmony_docs_scraper.py
 ```
 
 Only the standard library is required; `tqdm` is optional and only drives the progress bar.

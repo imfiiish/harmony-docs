@@ -12,7 +12,7 @@ wheels = [
 ]
 
 [[package]]
-name = "huawei-docs-scraper"
+name = "harmony-docs-scraper"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -1,7 +1,7 @@
 [project]
-name = "huawei-docs-scraper"
+name = "harmony-docs-scraper"
 version = "0.1.0"
-description = "Scrape Huawei Developer documentation center into Markdown"
+description = "Scrape the Harmony documentation center into Markdown"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

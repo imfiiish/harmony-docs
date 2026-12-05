@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scrape Huawei Developer documentation center (developer.huawei.com) into Markdown.
+"""Scrape the Harmony documentation center (developer.huawei.com) into Markdown.
 
 The doc center is an Angular SPA backed by these JSON endpoints:
 
@@ -13,12 +13,12 @@ Environment (uv):
     uv sync
 
 Usage:
-    uv run tools/huawei_docs_scraper.py                     # scrape everything (~17.7k docs)
-    uv run tools/huawei_docs_scraper.py -s capabilities -s references
-    uv run tools/huawei_docs_scraper.py --lang en -s release-notes
-    uv run tools/huawei_docs_scraper.py --limit 100 --workers 8
-    uv run tools/huawei_docs_scraper.py --list              # print sections and counts
-    uv run tools/huawei_docs_scraper.py --refresh-catalog   # re-download catalog tree
+    uv run tools/harmony_docs_scraper.py                     # scrape everything (~17.7k docs)
+    uv run tools/harmony_docs_scraper.py -s capabilities -s references
+    uv run tools/harmony_docs_scraper.py --lang en -s release-notes
+    uv run tools/harmony_docs_scraper.py --limit 100 --workers 8
+    uv run tools/harmony_docs_scraper.py --list              # print sections and counts
+    uv run tools/harmony_docs_scraper.py --refresh-catalog   # re-download catalog tree
 
 Only the standard library is required (tqdm is optional, used for pretty progress).
 """
