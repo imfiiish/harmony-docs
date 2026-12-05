@@ -1,0 +1,531 @@
+---
+title: "usb_ddk_api.h"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-api-h
+fileName: capi-usb-ddk-api-h
+lang: en
+section: "Guides and API references > API references > System > Hardware > Driver Development Kit > C API > Header Files"
+updated: "2026-12-02 12:02:33"
+---
+# usb_ddk_api.h
+
+#### Overview
+
+Declares the USB DDK APIs used by the host to access the device. These APIs provide functions such as USB device management, configuration, and data transmission, helping developers implement underlying interaction and data communication with the USB device.
+
+**File to include**: <usb/usb_ddk_api.h>
+
+**Library**: libusb_ndk.z.so
+
+**System capability**: SystemCapability.Driver.USB.Extension
+
+**Since**: 10
+
+**Related module**: [UsbDdk](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk)
+
+#### Summary
+
+#### Functions
+
+| Name | Description |
+| --- | --- |
+| [int32_t OH_Usb_Init(void)](#oh_usb_init) | Initializes the USB DDK. This method must be called before all other USB DDK methods. After using the DDK, call [OH_Usb_Release](#oh_usb_release) or [OH_Usb_ReleaseResource](#oh_usb_releaseresource) to release resources. |
+| [void OH_Usb_Release(void)](#oh_usb_release) | Releases the USB DDK. This method is used to correctly release resources when the USB DDK is no longer used. It can only be called after [OH_Usb_Init](#oh_usb_init) is called to complete initialization. |
+| [int32_t OH_Usb_ReleaseResource(void)](#oh_usb_releaseresource) | Releases the USB DDK. This method is used to correctly release resources when the USB DDK is no longer used. It can only be called after [OH_Usb_Init](#oh_usb_init) is called to complete initialization. This method returns an integer value, which can be used to determine the execution result. |
+| [int32_t OH_Usb_GetDeviceDescriptor(uint64_t deviceId, struct UsbDeviceDescriptor *desc)](#oh_usb_getdevicedescriptor) | Obtains the device descriptor. Ensure that the input pointer parameter is valid. |
+| [int32_t OH_Usb_GetConfigDescriptor(uint64_t deviceId, uint8_t configIndex, struct UsbDdkConfigDescriptor ** const config)](#oh_usb_getconfigdescriptor) | Obtains the configuration descriptor. To prevent memory leak, use [OH_Usb_FreeConfigDescriptor()](#oh_usb_freeconfigdescriptor) to release a descriptor after use. |
+| [void OH_Usb_FreeConfigDescriptor(struct UsbDdkConfigDescriptor * const config)](#oh_usb_freeconfigdescriptor) | Releases the configuration descriptor. To prevent memory leak, use this API to release the configuration descriptor after use. |
+| [int32_t OH_Usb_ClaimInterface(uint64_t deviceId, uint8_t interfaceIndex, uint64_t *interfaceHandle)](#oh_usb_claiminterface) | Claims a USB interface exclusively. After calling this method, you must call [OH_Usb_ReleaseInterface](#oh_usb_releaseinterface) to release the interface after use. |
+| [int32_t OH_Usb_ReleaseInterface(uint64_t interfaceHandle)](#oh_usb_releaseinterface) | Releases the USB interface that is claimed exclusively. Before calling this method, you must call [OH_Usb_ClaimInterface](#oh_usb_claiminterface) to claim the interface and obtain the interface handle. |
+| [int32_t OH_Usb_SelectInterfaceSetting(uint64_t interfaceHandle, uint8_t settingIndex)](#oh_usb_selectinterfacesetting) | Activates the alternate setting of a USB interface. Call this method when the interface working mode needs to be changed. |
+| [int32_t OH_Usb_GetCurrentInterfaceSetting(uint64_t interfaceHandle, uint8_t *settingIndex)](#oh_usb_getcurrentinterfacesetting) | Obtains the activated alternate setting of a USB interface. |
+| [int32_t OH_Usb_SendControlReadRequest(uint64_t interfaceHandle, const struct UsbControlRequestSetup *setup, uint32_t timeout, uint8_t *data, uint32_t *dataLen)](#oh_usb_sendcontrolreadrequest) | Sends a control read request. This API works in a synchronous manner. |
+| [int32_t OH_Usb_SendControlWriteRequest(uint64_t interfaceHandle, const struct UsbControlRequestSetup *setup, uint32_t timeout, const uint8_t *data, uint32_t dataLen)](#oh_usb_sendcontrolwriterequest) | Sends a control write request. This API works in a synchronous manner. |
+| [int32_t OH_Usb_SendPipeRequest(const struct UsbRequestPipe *pipe, UsbDeviceMemMap *devMmap)](#oh_usb_sendpiperequest) | Sends a pipe request. This API works in a synchronous manner. It applies to interrupt transfer and bulk transfer. |
+| [int32_t OH_Usb_SendPipeRequestWithAshmem(const struct UsbRequestPipe *pipe, DDK_Ashmem *ashmem)](#oh_usb_sendpiperequestwithashmem) | Sends a pipe request based on the shared memory. This API returns the result synchronously. It applies to interrupt transfer and bulk transfer. |
+| [int32_t OH_Usb_CreateDeviceMemMap(uint64_t deviceId, size_t size, UsbDeviceMemMap **devMmap)](#oh_usb_createdevicememmap) | Creates a buffer. To prevent memory leak, use [OH_Usb_DestroyDeviceMemMap](#oh_usb_destroydevicememmap) to destroy a buffer after use. |
+| [void OH_Usb_DestroyDeviceMemMap(UsbDeviceMemMap *devMmap)](#oh_usb_destroydevicememmap) | Destroys a buffer. To prevent memory leak, use this API to destroy a buffer after use. |
+| [int32_t OH_Usb_GetDevices(struct Usb_DeviceArray *devices)](#oh_usb_getdevices) | Obtains the USB device ID list. Ensure that the pointer parameters passed in are valid. To avoid excessive memory usage, the size of the requested device ID array is recommended not to exceed 128. After using the struct, release the memory of its members; otherwise, resource leaks may occur. Besides, make sure that the obtained USB device ID has been filtered by **vid** in the driver configuration information. |
+| [int32_t OH_Usb_ControlTransfer(uint64_t deviceID, const struct UsbControlRequestSetup *setupPacket, uint8_t *data, uint32_t timeout)](#oh_usb_controltransfer) | Performs USB control transfer. This API returns the result synchronously. |
+| [int32_t OH_Usb_GetNonRootHubs(struct Usb_NonRootHubArray *nonRootHub)](#oh_usb_getnonroothubs) | Queries and returns the non-root hub list. Ensure that the input pointer is valid. It is recommended that the number of non-root hub IDs do not exceed 128 to prevent excessive memory usage. After using the struct, release the memory of its members; otherwise, resource leaks may occur. |
+
+#### Function Description
+
+#### OH_Usb_Init()
+
+```
+int32_t OH_Usb_Init(void)
+```
+
+**Description**
+
+Initializes the USB DDK. This method must be called before all other USB DDK methods. After using the DDK, call [OH_Usb_Release](#oh_usb_release) or [OH_Usb_ReleaseResource](#oh_usb_releaseresource) to release resources.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails, or an internal error occurs. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The memory allocation fails. Check the memory size and validity. |
+
+#### OH_Usb_Release()
+
+```
+void OH_Usb_Release(void)
+```
+
+**Description**
+
+Releases the USB DDK. This method is used to correctly release resources when the USB DDK is no longer used. It can only be called after [OH_Usb_Init](#oh_usb_init) is called to complete initialization.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+#### OH_Usb_ReleaseResource()
+
+```
+int32_t OH_Usb_ReleaseResource(void)
+```
+
+**Description**
+
+Releases the USB DDK. This method is used to correctly release resources when the USB DDK is no longer used. It can only be called after [OH_Usb_Init](#oh_usb_init) is called to complete initialization. This method returns an integer value, which can be used to determine the execution result.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 18
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. |
+
+#### OH_Usb_GetDeviceDescriptor()
+
+```
+int32_t OH_Usb_GetDeviceDescriptor(uint64_t deviceId, struct UsbDeviceDescriptor *desc)
+```
+
+**Description**
+
+Obtains the device descriptor. Ensure that the input pointer parameter is valid.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t deviceId | Device ID, which can be obtained by calling [OH_Usb_GetDevices](#oh_usb_getdevices). It identifies the device whose descriptor is to be obtained. |
+| [struct UsbDeviceDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbdevicedescriptor) *desc | Output parameter, which is used to receive the device descriptor. For details, see [UsbDeviceDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbdevicedescriptor). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **desc** is a null pointer. Check the parameter validity. |
+
+#### OH_Usb_GetConfigDescriptor()
+
+```
+int32_t OH_Usb_GetConfigDescriptor(uint64_t deviceId, uint8_t configIndex, struct UsbDdkConfigDescriptor ** const config)
+```
+
+**Description**
+
+Obtains the configuration descriptor. To prevent memory leak, use [OH_Usb_FreeConfigDescriptor()](#oh_usb_freeconfigdescriptor) to release a descriptor after use.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t deviceId | Device ID, which can be obtained by calling [OH_Usb_GetDevices](#oh_usb_getdevices). It identifies the device whose configuration descriptor is to be obtained. |
+| uint8_t configIndex | Configuration index, which corresponds to the **bConfigurationValue** field of the configuration descriptor in the USB protocol. |
+| struct [UsbDdkConfigDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbddkconfigdescriptor) ** const config | Output parameter, which is used to receive the configuration descriptor, including the standard configuration descriptor defined in the USB protocol and the associated interface descriptor and endpoint descriptor. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **config** is a null pointer. Check the parameter validity. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): A data I/O exception occurs. Check the parameters and device specifications. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The memory allocation fails. Check the memory size and validity. |
+
+#### OH_Usb_FreeConfigDescriptor()
+
+```
+void OH_Usb_FreeConfigDescriptor(struct UsbDdkConfigDescriptor * const config)
+```
+
+**Description**
+
+Releases the configuration descriptor. To prevent memory leak, use this API to release the configuration descriptor after use.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| struct [UsbDdkConfigDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbddkconfigdescriptor) * const config | Configuration descriptor obtained by calling [OH_Usb_GetConfigDescriptor](#oh_usb_getconfigdescriptor). |
+
+#### OH_Usb_ClaimInterface()
+
+```
+int32_t OH_Usb_ClaimInterface(uint64_t deviceId, uint8_t interfaceIndex, uint64_t *interfaceHandle)
+```
+
+**Description**
+
+Claims a USB interface exclusively. After calling this method, you must call [OH_Usb_ReleaseInterface](#oh_usb_releaseinterface) to release the interface after use. Otherwise, the interface resources cannot be released.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t deviceId | Device ID, which can be obtained by calling [OH_Usb_GetDevices](#oh_usb_getdevices). It identifies the device to be operated. |
+| uint8_t interfaceIndex | Interface index, which corresponds to **bInterfaceNumber** in the USB protocol. |
+| uint64_t *interfaceHandle | Output parameter, which is used to receive the declared interface operation handle. After the interface is claimed successfully, a value will be assigned to this parameter. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **interfaceHandle** is a null pointer. Check the parameter validity. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The memory to be allocated exceeds the limit. Check the memory size and validity. |
+
+#### OH_Usb_ReleaseInterface()
+
+```
+int32_t OH_Usb_ReleaseInterface(uint64_t interfaceHandle)
+```
+
+**Description**
+
+Releases the USB interface that is claimed exclusively. Before calling this method, you must call [OH_Usb_ClaimInterface](#oh_usb_claiminterface) to claim the interface and obtain the interface handle.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t interfaceHandle | Interface operation handle, which needs to be obtained through [OH_Usb_ClaimInterface](#oh_usb_claiminterface). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): One or more parameters are invalid. Check the parameter validity. |
+
+#### OH_Usb_SelectInterfaceSetting()
+
+```
+int32_t OH_Usb_SelectInterfaceSetting(uint64_t interfaceHandle, uint8_t settingIndex)
+```
+
+**Description**
+
+Activates the alternate setting of a USB interface. Call this method when the interface working mode needs to be changed.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t interfaceHandle | Interface operation handle, which needs to be obtained through [OH_Usb_ClaimInterface](#oh_usb_claiminterface). |
+| uint8_t settingIndex | Alternate setting index, which corresponds to the **bAlternateSetting** field of the interface descriptor in the USB protocol. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): One or more parameters are invalid. Check the parameter validity. |
+
+#### OH_Usb_GetCurrentInterfaceSetting()
+
+```
+int32_t OH_Usb_GetCurrentInterfaceSetting(uint64_t interfaceHandle, uint8_t *settingIndex)
+```
+
+**Description**
+
+Obtains the activated alternate setting of a USB interface.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t interfaceHandle | Interface operation handle, which needs to be obtained through [OH_Usb_ClaimInterface](#oh_usb_claiminterface). |
+| uint8_t *settingIndex | Output parameter, which is used to receive the alternate setting index corresponding to the **bAlternateSetting** field of the interface descriptor in the USB protocol. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **settingIndex** is a null pointer. Check the parameter validity. |
+
+#### OH_Usb_SendControlReadRequest()
+
+```
+int32_t OH_Usb_SendControlReadRequest(uint64_t interfaceHandle, const struct UsbControlRequestSetup *setup, uint32_t timeout, uint8_t *data, uint32_t *dataLen)
+```
+
+**Description**
+
+Sends a control read transfer request. This API works in a synchronous manner.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t interfaceHandle | Interface operation handle, which needs to be obtained through [OH_Usb_ClaimInterface](#oh_usb_claiminterface). |
+| const struct [UsbControlRequestSetup](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbcontrolrequestsetup) *setup | Request parameters. For details, see [UsbControlRequestSetup](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbcontrolrequestsetup). |
+| uint32_t timeout | Timeout interval, in milliseconds, which is the maximum waiting time before a response is received. The value **0** indicates that the waiting time is unlimited. |
+| uint8_t *data | Data buffer to be read, which is used to store the data read from the device. |
+| uint32_t *dataLen | Data length. The value must be greater than or equal to the data length specified by the **wLength** field in the setup data. The return value indicates the length of the actually read data. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **setup**, **data**, or **dataLen** is a null pointer, or the value of **dataLen** is less than the length of the read data. Ensure that the pointer parameters are valid and the value of **dataLen** is large enough. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The attempt to copy the memory that stores the read data fails. Check the memory size and validity. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): A data I/O exception occurs. Check the parameters and device specifications. [USB_DDK_TIMEOUT](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation times out. Check the transmission parameters and device status. |
+
+#### OH_Usb_SendControlWriteRequest()
+
+```
+int32_t OH_Usb_SendControlWriteRequest(uint64_t interfaceHandle, const struct UsbControlRequestSetup *setup, uint32_t timeout, const uint8_t *data, uint32_t dataLen)
+```
+
+**Description**
+
+Sends a control write transfer request. This API works in a synchronous manner.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t interfaceHandle | Interface operation handle, which needs to be obtained through [OH_Usb_ClaimInterface](#oh_usb_claiminterface). |
+| const struct [UsbControlRequestSetup](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbcontrolrequestsetup) *setup | Request parameters. For details, see [UsbControlRequestSetup](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbcontrolrequestsetup). |
+| uint32_t timeout | Timeout interval, in milliseconds, which is the maximum waiting time before a response is received. The value **0** indicates that the waiting time is unlimited. |
+| const uint8_t *data | Data buffer to be written, which points to the data to be sent to the device. |
+| uint32_t dataLen | Data length. The value must be the same as that of the **wLength** field in the setup data and cannot exceed 1024 bytes. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **setup** or **data** is a null pointer. Check the parameter validity. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The attempt to copy the memory that stores the read data fails. Check the memory size and validity. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): An I/O exception occurs. Check the parameters and device specifications. [USB_DDK_TIMEOUT](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation times out. Check the transmission parameters and device status. |
+
+#### OH_Usb_SendPipeRequest()
+
+```
+int32_t OH_Usb_SendPipeRequest(const struct UsbRequestPipe *pipe, UsbDeviceMemMap *devMmap)
+```
+
+**Description**
+
+Sends a pipe request. This API works in a synchronous manner. It applies to interrupt transfer and bulk transfer.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const struct [UsbRequestPipe](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbrequestpipe) *pipe | Pipe used to transfer data. |
+| [UsbDeviceMemMap](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbdevicememmap) *devMmap | Device memory map, which can be obtained by calling [OH_Usb_CreateDeviceMemMap](#oh_usb_createdevicememmap). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **pipe** or **devMmap** is a null pointer, or the **devMmap** address is null. Check the parameter validity. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The attempt to copy the memory that stores the read data fails. Check the memory size and validity. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): An I/O exception occurs. Check the parameters and device specifications. [USB_DDK_TIMEOUT](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation times out. Check the transmission parameters and device status. |
+
+#### OH_Usb_SendPipeRequestWithAshmem()
+
+```
+int32_t OH_Usb_SendPipeRequestWithAshmem(const struct UsbRequestPipe *pipe, DDK_Ashmem *ashmem)
+```
+
+**Description**
+
+Sends a pipe request based on the shared memory. This API returns the result synchronously. It applies to interrupt transfer and bulk transfer.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const struct [UsbRequestPipe](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbrequestpipe) *pipe | Pipe used to transfer data. |
+| [DDK_Ashmem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-baseddk-ddk-ashmem) *ashmem | Shared memory, which can be obtained through [OH_DDK_CreateAshmem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ddk-api-h#oh_ddk_createashmem). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **pipe** or **ashmem** is a null pointer, or the **ashmem** address is null. Check the parameter validity. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The attempt to copy the memory that stores the read data fails. Check the memory size and validity. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): An I/O exception occurs. Check the parameters and device specifications. [USB_DDK_TIMEOUT](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation times out. Check the transmission parameters and device status. |
+
+#### OH_Usb_CreateDeviceMemMap()
+
+```
+int32_t OH_Usb_CreateDeviceMemMap(uint64_t deviceId, size_t size, UsbDeviceMemMap **devMmap)
+```
+
+**Description**
+
+Creates a buffer. To prevent memory leak, use [OH_Usb_DestroyDeviceMemMap](#oh_usb_destroydevicememmap) to destroy a buffer after use.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t deviceId | Device ID, which can be obtained by calling [OH_Usb_GetDevices](#oh_usb_getdevices). It identifies the device for which a buffer is to be created. |
+| size_t size | Buffer size, in bytes. |
+| [UsbDeviceMemMap](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbdevicememmap) **devMmap | Output parameter, which is used to return the pointer to the created buffer to the caller. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **devMmap** is a null pointer, or *devMmap is a null pointer. Check the parameter validity. [USB_DDK_MEMORY_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The memory mapping fails, or the memory allocation of **devMmap** fails. Check the memory size and validity. |
+
+#### OH_Usb_DestroyDeviceMemMap()
+
+```
+void OH_Usb_DestroyDeviceMemMap(UsbDeviceMemMap *devMmap)
+```
+
+**Description**
+
+Destroys a buffer. To prevent memory leak, use this API to destroy a buffer after use.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 10
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [UsbDeviceMemMap](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbdevicememmap) *devMmap | Destroys the buffer created by [OH_Usb_CreateDeviceMemMap](#oh_usb_createdevicememmap). |
+
+#### OH_Usb_GetDevices()
+
+```
+int32_t OH_Usb_GetDevices(struct Usb_DeviceArray *devices)
+```
+
+**Description**
+
+Obtains the USB device ID list. Ensure that the pointer parameters passed in are valid. To avoid excessive memory usage, the size of the requested device ID array is recommended not to exceed 128. After using the struct, release the memory of its members; otherwise, resource leaks may occur. Besides, make sure that the obtained USB device ID has been filtered by **vid** in the driver configuration information.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 18
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [struct Usb_DeviceArray](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usb-devicearray) *devices | Device memory address, which is used to store the obtained device ID list and quantity. After using it, release the memory of its members; otherwise, resource leak may occur. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **devices** is a null pointer. Check the parameter validity. |
+
+#### OH_Usb_ControlTransfer()
+
+```
+int32_t OH_Usb_ControlTransfer(uint64_t deviceID, const struct UsbControlRequestSetup *setupPacket, uint8_t *data, uint32_t timeout)
+```
+
+**Description**
+
+Performs USB control transfer. This API returns the result synchronously.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 26.0.0
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint64_t deviceID | Device ID, which can be obtained by calling [OH_Usb_GetDevices](#oh_usb_getdevices). It identifies the device to be communicated with. |
+| const struct [UsbControlRequestSetup](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usbcontrolrequestsetup) *setupPacket | Setup parameter that controls the transfer request, including the transfer direction and data length. |
+| uint8_t *data | Requested buffer for storing input or output data. The buffer size must be the same as the value of the **wLength** field in the setup packet and cannot exceed 1,024 bytes. Otherwise, the data will be truncated. |
+| uint32_t timeout | Timeout interval, in milliseconds, which is the maximum waiting time before a response is received. The value **0** indicates that the waiting time is not limited. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | The number of actually transferred bytes upon success (a non-negative number). [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): **setupPacket** or **data** is a null pointer. Check the parameter validity. [USB_DDK_TIMEOUT](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): Control transfer times out. Check the transfer parameters and device status. [USB_DDK_IO_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): Controls transfer request I/O exceptions. Check the parameters and device specifications. |
+
+#### OH_Usb_GetNonRootHubs()
+
+```
+int32_t OH_Usb_GetNonRootHubs(struct Usb_NonRootHubArray *nonRootHub)
+```
+
+**Description**
+
+Queries and returns the non-root hub list. Ensure that the input pointer is valid. It is recommended that the number of non-root hub IDs do not exceed 128 to prevent excessive memory usage. After using the struct, release the memory of its members; otherwise, resource leaks may occur.
+
+**Required permissions**: ohos.permission.ACCESS_DDK_USB
+
+**Since**: 26.0.0
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [struct Usb_NonRootHubArray](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usbddk-usb-nonroothubarray) *nonRootHub | Requested non-root hub memory address, which is used to store the queried non-root hub ID list and quantity. After using it, release the memory of its members; otherwise, resource leak may occur. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | [USB_DDK_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The query operation is successful. [USB_DDK_NO_PERM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The permission check fails. Check whether the app has obtained the **ohos.permission.ACCESS_DDK_USB** permission. [USB_DDK_INVALID_OPERATION](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The USB DDK service connection fails. Call [OH_Usb_Init](#oh_usb_init) to complete initialization first. [USB_DDK_INVALID_PARAMETER](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-usb-ddk-types-h#usbddkerrcode): The input **nonRootHub** is a null pointer. Check the parameter validity. |

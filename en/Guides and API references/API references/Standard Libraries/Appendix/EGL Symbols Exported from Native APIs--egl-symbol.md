@@ -1,0 +1,64 @@
+---
+title: "EGL Symbols Exported from Native APIs"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/egl-symbol
+fileName: egl-symbol
+lang: en
+section: "Guides and API references > API references > Standard Libraries > Appendix"
+updated: "2026-12-02 12:00:28"
+---
+# EGL Symbols Exported from Native APIs
+
+| Type | Symbol |
+| --- | --- |
+| FUNC | eglChooseConfig |
+| FUNC | eglCopyBuffers |
+| FUNC | eglCreateContext |
+| FUNC | eglCreatePbufferSurface |
+| FUNC | eglCreatePixmapSurface |
+| FUNC | eglCreateWindowSurface |
+| FUNC | eglDestroyContext |
+| FUNC | eglDestroySurface |
+| FUNC | eglGetConfigAttrib |
+| FUNC | eglGetConfigs |
+| FUNC | eglGetCurrentDisplay |
+| FUNC | eglGetCurrentSurface |
+| FUNC | eglGetDisplay |
+| FUNC | eglGetError |
+| FUNC | eglGetProcAddress |
+| FUNC | eglInitialize |
+| FUNC | eglMakeCurrent |
+| FUNC | eglQueryContext |
+| FUNC | eglQueryString |
+| FUNC | eglQuerySurface |
+| FUNC | eglSwapBuffers |
+| FUNC | eglTerminate |
+| FUNC | eglWaitGL |
+| FUNC | eglWaitNative |
+| FUNC | eglBindTexImage |
+| FUNC | eglReleaseTexImage |
+| FUNC | eglSurfaceAttrib |
+| FUNC | eglSwapInterval |
+| FUNC | eglBindAPI |
+| FUNC | eglQueryAPI |
+| FUNC | eglCreatePbufferFromClientBuffer |
+| FUNC | eglReleaseThread |
+| FUNC | eglWaitClient |
+| FUNC | eglGetCurrentContext |
+| FUNC | eglCreateSync |
+| FUNC | eglDestroySync |
+| FUNC | eglClientWaitSync |
+| FUNC | eglGetSyncAttrib |
+| FUNC | eglCreateImage |
+| FUNC | eglDestroyImage |
+| FUNC | eglGetPlatformDisplay |
+| FUNC | eglCreatePlatformWindowSurface |
+| FUNC | eglCreatePlatformPixmapSurface |
+| FUNC | eglWaitSync |
+| FUNC | eglCreatePlatformWindowSurfaceEXT |
+| FUNC | eglCreatePlatformPixmapSurfaceEXT |
+| FUNC | eglSwapBuffersWithDamageEXT |
+| FUNC | eglGetCompositorTimingSupportedANDROID |
+| FUNC | eglGetFrameTimestampSupportedANDROID |
+| FUNC | eglPresentationTimeANDROID |
+| FUNC | eglGetNativeClientBufferANDROID |
+| FUNC | eglSwapBuffersWithDamageKHR |

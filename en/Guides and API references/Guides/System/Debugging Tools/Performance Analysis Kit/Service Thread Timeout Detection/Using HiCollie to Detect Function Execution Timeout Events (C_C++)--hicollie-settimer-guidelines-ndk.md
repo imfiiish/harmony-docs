@@ -1,0 +1,130 @@
+---
+title: "Using HiCollie to Detect Function Execution Timeout Events (C/C++)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hicollie-settimer-guidelines-ndk
+fileName: hicollie-settimer-guidelines-ndk
+lang: en
+section: "Guides and API references > Guides > System > Debugging Tools > Performance Analysis Kit > Service Thread Timeout Detection"
+updated: "2026-12-02 11:53:10"
+---
+# Using HiCollie to Detect Function Execution Timeout Events (C/C++)
+
+#### Overview
+
+Task execution timeout indicates that the execution duration of the monitored service code logic exceeds the expected duration. This topic describes the capability of the HiCollie module to detect function execution timeout events.
+
+When you install and start an app by clicking the **Debug** button in DevEco Studio, the timeout detection mechanism of the current project is automatically disabled. This prevents timeout detection from interfering with your debugging process.
+
+#### Available APIs
+
+| API | Description |
+| --- | --- |
+| OH_HiCollie_SetTimer | Registers a timer to detect whether the execution of a function or code block exceeds a custom time. Used together with the OH_HiCollie_CancelTimer API. Call this API before calling a time-consuming function. Note: Supported since API version 18. |
+| OH_HiCollie_CancelTimer | Cancels a timer. Used together with the OH_HiCollie_SetTimer API. Call this API after executing a function or code block. OH_HiCollie_CancelTimer cancels the task by ID. If the timer is not canceled within the custom time, the callback function is executed, and a fault log is generated under the specified custom timeout action. Note: Supported since API version 18. |
+
+- For details about how to use the APIs (such as parameter usage restrictions and value ranges), see [HiCollie](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-hicollie-h).
+- The fault log file is saved in the **device/data/log/warninglog/** directory. The file name format is **syswarning-application bundle name-application UID-second-level time.log**.
+
+#### How to Develop
+
+The following demonstrates how to add a button in the app and click the button to call the HiCollie NDK APIs.
+
+1. Create a native C++ project in DevEco Studio. The directory structure is as follows:
+  ```
+  entry:
+    src:
+      main:
+        cpp:
+          types:
+            libentry:
+              - index.d.ts
+          - CMakeLists.txt
+          - napi_init.cpp
+        ets:
+          entryability:
+            - EntryAbility.ets
+          pages:
+            - Index.ets
+  ```
+2. Edit the **entry > src > main > cpp > CMakeLists.txt** file in the project to add source files and dynamic libraries.
+  ```
+  # Add libhilog_ndk.z.so (log output) and libohhicollie.so (HiCollie external APIs).
+  target_link_libraries(entry PUBLIC libace_napi.z.so libhilog_ndk.z.so libohhicollie.so)
+  ```
+3. Edit the **napi_init.cpp** file under **entry > src > main > cpp** in the project to import dependency header files, define **LOG_TAG** and test methods, and register **TestHiCollieTimerNdk** as an ArkTS API.
+  Import the header files and define **LOG_TAG**.
+  ```
+  #include "napi/native_api.h"
+  // ...
+  #include "hilog/log.h"
+  
+  #undef LOG_TAG
+  #define LOG_TAG "testTag"
+  ```
+  ```
+  #include <unistd.h>
+  #include "hicollie/hicollie.h"
+  ```
+  Construct a scenario where the task execution times out, and use the **OH_HiCollie_SetTimer** and **OH_HiCollie_CancelTimer** functions to monitor the task.
+  ```
+  // Define the callback function.
+  void CallBack(void*)
+  {
+      OH_LOG_INFO(LogType::LOG_APP, "HiCollieTimerNdk CallBack");  // Logs are printed in the callback.
+  }
+  
+  static napi_value TestHiCollieTimerNdk(napi_env env, napi_callback_info info)
+  {
+      int id;
+      // Set HiCollieTimer parameters (timer task name, timeout interval, callback, callback parameters, and behavior after timeout).
+      HiCollie_SetTimerParam param = {"testTimer", 1, CallBack, nullptr, HiCollie_Flag::HICOLLIE_FLAG_LOG};
+      HiCollie_ErrorCode errorCode = OH_HiCollie_SetTimer(param, &id);  // Register a HiCollieTimer function to execute a one-off timeout detection task.
+      if (errorCode == HICOLLIE_SUCCESS) {  // The HiCollieTimer task is successfully registered.
+          OH_LOG_INFO(LogType::LOG_APP, "HiCollieTimer taskId: %{public}d", id); // Print the task ID.
+          sleep(2);  // Simulate a time-consuming function by blocking the thread for 2s.
+          OH_HiCollie_CancelTimer (id); // Cancel the registered timer based on the ID.
+      } else {
+          OH_LOG_INFO(LogType::LOG_APP, "OH_HiCollie_SetTimer failed, errorCode is %{public}d", errorCode);
+      }
+      return nullptr;
+  }
+  ```
+  Register **TestHiCollieTimerNdk** as an ArkTS API in the **desc[]** array in the **Init** function.
+  ```
+  // Register TestHiCollieTimerNdk as an ArkTS API.
+  { "TestHiCollieTimerNdk", nullptr, TestHiCollieTimerNdk, nullptr, nullptr, nullptr, napi_default, nullptr },
+  ```
+4. Edit the **Index.ets** file under **entry > src > main > cpp > types > libentry** in the project to define the ArkTS APIs.
+  ```
+  export const TestHiCollieTimerNdk: () => void;
+  ```
+5. Edit the **Index.ets** file under **entry > src > main > ets > pages** in the project.
+  Import the header file for calling the C API.
+  ```
+  import testNapi from 'libentry.so';
+  ```
+  Add a button on the **Index** page to trigger the **TestHiCollieTimerNdk** method.
+  ```
+  // Add a click event to trigger the TestHiCollieTimerNdk method.
+  Button('TestHiCollieTimerNdk')
+    .type(ButtonType.Capsule)
+    .margin({
+      top: 20
+    })
+    .backgroundColor('#0D9FFB')
+    .width('80%')
+    .height('5%')
+    .onClick(() => {
+      testNapi.TestHiCollieTimerNdk();
+    })
+  ```
+6. Click the **Run** button in DevEco Studio to run the project.
+7. At the bottom of DevEco Studio, switch to the **Log** tab, choose **HiLog** and set the filter criteria to **testTag**.
+  (1) Click the **TestHiCollieTimerNdk** button to execute the program, and the task ID is logged.
+  ```
+  .../testTag ... HiCollieTimer taskId: x
+  ```
+  (2) After 2s, the callback function is executed and logs are displayed.
+  ```
+  .../testTag ... HiCollieTimerNdk CallBack
+  ```
+  For details about how to obtain the fault file information, see [Subscribing to Task Execution Timeout Events (C/C++)](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-apphicollie-events-ndk).

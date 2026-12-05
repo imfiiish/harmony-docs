@@ -1,0 +1,23 @@
+---
+title: "Sensor_SubscriptionAttribute"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-sensor-sensor-subscriptionattribute
+fileName: capi-sensor-sensor-subscriptionattribute
+lang: en
+section: "Guides and API references > API references > System > Hardware > Sensor Service Kit > C API > Structs"
+updated: "2026-12-02 12:02:27"
+---
+# Sensor_SubscriptionAttribute
+
+```
+typedef struct Sensor_SubscriptionAttribute Sensor_SubscriptionAttribute
+```
+
+#### Overview
+
+Defines a struct for the sensor subscription attribute, including the sensor type, sampling rate, and data reporting interval. This attribute is applicable to sensor data subscription scenarios, helping developers configure the subscription mode based on service requirements and providing flexible capabilities for obtaining sensor data. This attribute can be used for step count and heart rate data subscription in health and fitness apps, real-time collection of temperature and humidity data in environment monitoring apps, and status change monitoring in device control apps.
+
+**Since**: 11
+
+**Related module**: [Sensor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-sensor)
+
+**Header file**: [oh_sensor_type.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-oh-sensor-type-h)

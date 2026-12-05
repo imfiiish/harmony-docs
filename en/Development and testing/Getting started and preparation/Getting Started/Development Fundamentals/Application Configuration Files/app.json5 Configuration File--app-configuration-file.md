@@ -1,0 +1,256 @@
+---
+title: "app.json5 Configuration File"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/app-configuration-file
+fileName: app-configuration-file
+lang: en
+section: "Development and testing > Getting started and preparation > Getting Started > Development Fundamentals > Application Configuration Files"
+updated: "2026-12-02 11:47:03"
+---
+# app.json5 Configuration File
+
+An application-level configuration file provides the global configuration of an application and configuration of a specific device type for the compilation tool, OS, and AppGallery. Each project must contain an **app.json5** configuration file, which is stored in the **project name/AppScope/app.json5** directory.
+
+Using the sample code in the actual project may cause a compilation failure. You need to configure the code as required. For example, if the resource file referenced by the **$** symbol does not exist in the project, you need to manually add the resource file or replace it with the actual one.
+
+In the configuration file, fields can be repeated. The last field is used.
+
+#### Configuration File Example
+
+The following example describes the structure and content of the **app.json5** configuration file.
+
+```
+{
+  "app": {
+    "bundleName": "com.application.myapplication",
+    "vendor": "example",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "icon": "$media:layered_image",
+    "alternateIcons": [
+      {
+        "name": "summer_theme",
+        "icon": "$media:layered_image"
+      },
+      {
+        "name": "winter_theme",
+        "icon": "$media:background"
+      }
+    ],
+    "label": "$string:app_name",
+    "description": "$string:description_application",
+    "minAPIVersion": 9,
+    "targetAPIVersion": 9,
+    "debug": false,
+    "car": {
+      "minAPIVersion": 8
+    },
+    "appEnvironments": [
+      {
+        "name":"name1",
+        "value": "value1"
+      }
+    ],
+    "maxChildProcess": 5,
+    "multiAppMode": {
+      "multiAppModeType": "appClone",
+      "maxCount": 5
+    },
+    "hwasanEnabled": false,
+    "ubsanEnabled": false,
+    "cloudFileSyncEnabled": false,
+    "cloudStructuredDataSyncEnabled": false,
+    "configuration": "$profile:configuration",
+    "assetAccessGroups": [
+      "com.ohos.photos",
+      "com.ohos.screenshot",
+      "com.ohos.note"
+    ],
+    "startMode": "mainTask",
+    "buildVersion": "1.0.0",
+    "allowListenBundleChangedEvent": [
+      "5628971256935874952"
+    ]
+  }
+}
+```
+
+#### Tags in the Configuration File
+
+As shown above, the **app.json5** file contains several tags.
+
+**Table 1** Tags in the app.json5 file
+
+| Name | Description | Data Type | Initial Value Allowed |
+| --- | --- | --- | --- |
+| bundleName | Bundle name, which uniquely identifies an application. The value must comply with the following rules: - The bundle name contains at least three segments, separated by periods (.). Each segment can contain only letters, digits, and underscores (_). - The first segment starts with a letter, and other segments start with a digit or letter. Each segment ends with a digit or letter. - Consecutive periods (.) are not allowed. - Contains 7 to 128 bytes. You are advised to use the reverse domain name notation, for example, com.example.demo, where the first part is the domain suffix **com**, the second part is the vendor/individual name, and the third part is the application name, which can be of multiple levels. | String | No |
+| bundleType | Identifies the Bundle type of the app. The supported values are as follows: - app: The current Bundle is an app. - atomicService: The current Bundle is an atomic service. - shared: The current Bundle is a shared library app. It can be configured only for system apps. If a third-party application configures it, the app cannot be installed. - appService: The current Bundle is a system-level shared library app. It takes effect only for system apps. - appPlugin: The current Bundle is a plugin package of an app. This tag is supported since API version 19. - skill: The current Bundle is a skill package app, which is used to encapsulate the skill capabilities of an AI agent and can be discovered and invoked by other apps. When the type is configured as skill, the app can contain only one module, and the module type must be configured as skill, that is, the type field in module.json5 must be configured as skill. For usage instructions, see the module [type](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/module-configuration-file#tags-in-the-configuration-file) field. This tag is supported since API version 26.0.0. This tag takes effect only for preset apps. | String | This tag can be omitted, and the default value is app. |
+| debug | Whether the application can be debugged. - **true**: Can be debugged. Used in the development phase. - **false**: Cannot be debugged. Used in the release phase. | Boolean | Generated by DevEco Studio during compilation and building. Yes (initial value: **false**) |
+| icon | Application icon. The value is the index to an icon resource file. Single-layer icons and layered icons can be configured. For details about the configuration rules and examples, see [Configuring Layered Icons](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/layered-image). | String | No |
+| [alternateIcons](#alternateicons) | Alternate icon list of the application, which is used to dynamically switch application icons at runtime. Each alternate icon contains the icon name and index of the icon resource file. **NOTE** This tag is supported starting from API version 26.0.0. This tag can be configured only when **bundleType** is **app**. | Object array | Yes (initial value: left empty) |
+| label | Application name. The value is the index to a string resource with a maximum of 63 bytes, supporting multiple languages. For details, see [Configuring Layered Icons](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/layered-image). | String | No |
+| description | Description of an application. The value is a string of a maximum of 255 bytes, indicating the description string or the string resource index of the description. This tag can be used to display application information on, for example, the **About** page. | String | Yes (initial value: left empty) |
+| vendor | Vendor of the application. The value is a string with a maximum of 255 bytes. This tag can be used to display the vendor information on, for example, the **About** page. | String | Yes (initial value: left empty) |
+| versionCode | Version number of an application. The value ranges from 0 to 2147483647. It is used only to determine whether a version is later than another version. A larger value indicates a later version. Ensure that a new version of the application uses a value greater than any of its predecessors. | Number | No |
+| versionName | Version number of the application displayed to users. The value is a string with a maximum of 127 bytes: 1. Consists of numbers and dots only. You are advised to use the four-part format of "A.B.C.D", wherein: Part 1 (A): major version number. A major version consists of major new features or large changes. Part 2 (B): minor version number. A minor version consists of some new features and large bug fixes. Part 3 (C): feature version number. A feature version consists of scheduled new features. Part 4 (D): patch version number. A patch version consists of some bug fixes. 2. Consists of digits, letters, underscores (_), periods (.), and curly braces ({}) only. | String | No |
+| minCompatibleVersionCode | Minimum historical version compatible with the application. It is used for collaboration across devices, data migration, and cross-device compatibility determination. This tag is reserved and the value ranges from 0 to 2147483647. | Number | Yes (initial value: value of **versionCode**) |
+| minAPIVersion | Minimum SDK API version required for running an application. The value ranges from 0 to 2147483647. | Number | Yes (This tag is automatically generated during application build and cannot be manually configured. It corresponds to the **compatibleSdkVersion** tag in the [project-level build-profile.json5 file](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-build-profile-app#section45865492619).)For details about the compatibility between labels and applications, see [Application Compatibility](https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/app-compatibility). |
+| targetAPIVersion | Target API version required for running the application. The value ranges from 0 to 2147483647. | Number | Yes (This tag is automatically generated during application build and cannot be manually configured. It corresponds to the **targetSdkVersion** tag in the [project-level build-profile.json5 file](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-build-profile-app#section45865492619). If the **targetSdkVersion** tag is not configured, this tag will be generated by **compileSdkVersion**.) For details about the compatibility between labels and applications, see [Application Compatibility](https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/app-compatibility). |
+| apiReleaseType | Type of the target API version required for running the application. The value can be **"CanaryN"**, **"BetaN"**, or **"ReleaseN"**, where **N** represents a positive integer. - **Canary**: indicates a restricted release. - **Beta**: indicates a publicly released beta version. - **Release**: indicates a publicly released official version. | String | Yes (This tag is automatically generated during application build and cannot be manually configured.) |
+| accessible | Whether an application can access the installation directory. This field takes effect only for the preset system applications but not the third-party applications. - **true**: The application installation directory is accessible. - **false**: The application installation directory is not accessible. | Boolean | Yes (initial value: **false**) |
+| multiProjects | Whether the application supports joint development of multiple projects. - **true**: The application supports joint development of multiple projects. For details about multi-project development, see [Implementing Multi-project Builds](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-multi-projects). - **false**: The application does not support joint development of multiple projects. | Boolean | Yes (This tag is automatically generated during application build and cannot be manually configured. It corresponds to the **multiProjects** tag in the [project-level build-profile.json5 file](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-build-profile-app).) |
+| asanEnabled | Whether to enable [Address Sanitizer (ASan)](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-asan) to detect memory corruption issues such as buffer overflows. - **true**: ASan is enabled. - **false**: ASan is disabled. | Boolean | Yes (initial value: **false**) |
+| tablet | Tablet-specific configuration, which includes the **minAPIVersion** attribute. If this attribute is used for tablet devices, the application will adopt the attribute value configured here on tablet devices and ignore the attribute value in the public area of **app.json5**. | Object | Yes (initial value: attribute value in the public area of **app.json5** file) |
+| tv | TV-specific configuration, which includes the **minAPIVersion** attribute. If this attribute is used for TVs, the application will adopt the attribute value configured here on TVs and ignore the attribute value in the public area of **app.json5**. | Object | Yes (initial value: attribute value in the public area of **app.json5** file) |
+| wearable | Wearable-specific configuration, which includes the **minAPIVersion** attribute. If this attribute is used for wearables, the application will adopt the attribute value configured here on wearables and ignore the attribute value in the public area of **app.json5**. | Object | Yes (initial value: attribute value in the public area of **app.json5** file) |
+| car | Telematics–specific configuration, which includes the **minAPIVersion** attribute. If this attribute is used for telematics devices, the application will adopt the attribute value configured here on telematics devices and ignore the attribute value in the public area of **app.json5**. | Object | Yes (initial value: attribute value in the public area of **app.json5** file) |
+| default | Default device–specific configuration, which includes the **minAPIVersion** attribute. If this attribute is used for default devices, the application will adopt the attribute value configured here on default devices and ignore the attribute value in the public area of **app.json5**. | Object | Yes (initial value: attribute value in the public area of **app.json5** file) |
+| targetBundleName | Target bundle name. The value rule and range are the same as those of **bundleName**. When a value is specified, the target application becomes one with the overlay feature. | String | Yes (initial value: left empty) |
+| targetPriority | Priority of the application. The value ranges from 1 to 100. This tag can be configured only after the **targetBundleName** tag is configured. | Number | Yes (initial value: **1**) |
+| generateBuildHash | Whether to generate hash values for all HAP and HSP files of the application by using the packaging tool. If this tag is set to **true**, the packaging tool generates hash values for all HAP and HSP files of the application. The hash values (if any) are used to determine whether the application needs to be updated when the system is updated in OTA mode but the **versionCode** value of the application remains unchanged. - **true**: The packaging tool generates hash values for all HAPs and HSPs of the current application. - **false**: The packaging tool does not generate hash values for all HAPs and HSPs of the current application. **NOTE** This tag takes effect only for pre-installed applications. | Boolean | Yes (initial value: **false**) |
+| 2in1 | Special configurations for PCs/2-in-1 devices. The configurable attribute tag is **minAPIVersion**. When running on PCs/2-in-1 devices, the application applies the attribute settings under this tag and ignores the general settings in the **app.json5** file. | Object | Yes (initial value: general settings in the **app.json5** file) |
+| GWPAsanEnabled | Whether to enable GWP-ASan for detecting memory safety violations, including use-after-free and out-of-bounds memory read/write operations. - **true**: The GWP-asan detection is enabled for the application. - **false**: The GWP-asan detection is disabled for the application. | Boolean | Yes (initial value: **false**) |
+| [appEnvironments](#appenvironments) | Application environment variables configured for the current application. | Object array | Yes (initial value: left empty) |
+| maxChildProcess | Indicates the maximum total number of processes that the application can create through fork or clone. If the application contains multiple modules, the configuration of the entry module takes precedence. Value range: [0, 512]. 0 indicates the maximum value of 512, and other values take effect as configured. | Number | Yes (initial value: 512) |
+| [multiAppMode](#multiappmode) | Multi-app mode of the application. This tag takes effect only for the entry or feature module of the application whose **bundleType** is **app**. If there are multiple modules, use the configuration of the **entry** module. | Object | Yes (initial value: left empty) |
+| hwasanEnabled | Whether [Hardware-assisted Address Sanitizer (HWASan)](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hwasan) is enabled for an application. HWAsan is an enhanced Asan improved by the Top-Byte-Ignore feature. Compared with Asan, HWAsan has a lower memory overhead and a larger range of detection for memory errors. - **true**: HWAsan is enabled. - **false**: HWAsan is disabled. **NOTE** This tag is supported since API version 14. | Boolean | Yes (initial value: **false**) |
+| tsanEnabled | Whether TSan is enabled for the application to detect thread-related errors. [ThreadSanitizer (TSan)](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-tsan) is a tool used to detect data races. - **true**: TSan is enabled. - **false**: TSan is disabled. | Boolean | Yes (initial value: **false**) |
+| ubsanEnabled | Identifies whether the app [uses UBSan to detect undefined behavior](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-ubsan). UBsan (Undefined Behavior Sanitizer) is a tool for detecting undefined behavior in programs at runtime, designed to help developers find potential errors and vulnerabilities in code. - true: UBSan detection is enabled for the current project. - **false**: UBSan detection is not enabled for the current project. **Note:** This tag is supported since API version 14. | Boolean | This tag can be omitted, and the default value is false. |
+| cloudFileSyncEnabled | Whether device-cloud file synchronization is enabled for the application. - **true**: The device-cloud file synchronization is enabled. - **false**: The device-cloud file synchronization is disabled. | Boolean | Yes (initial value: **false**) |
+| cloudStructuredDataSyncEnabled | Whether device-cloud structured data synchronization is enabled for the application. - **true**: The device-cloud structured data synchronization is enabled. - **false**: The device-cloud structured data synchronization is disabled. **NOTE** This tag is supported since API version 20. | Boolean | Yes (initial value: **false**) |
+| [configuration](#configuration) | Whether the font size of the current application follows the system. This tag is a **profile** file resource that used to specify the configuration file that describes the application font size changes with the system. | String | Yes (initial value: **nonFollowSystem**) |
+| assetAccessGroups | Group ID of an application (configured by the developer), which forms group information with the Developer ID (allocated by AGC). When HAP is packaged, DevEco Studio uses the developer certificate to sign the group information. **NOTE** This tag takes effect only in the main module (that is, the **type** field in **module.json5** is set to **entry**). This tag is supported since API version 18. | String array | Yes (initial value: left empty) |
+| appPreloadPhase | The stage at which the [application is preloaded](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/preload-application). The options are as follows: - **processCreated**: preload the application to the stage where process is created. - **abilityStageCreated**: preload the application to the stage where [AbilityStage](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-app-ability-abilitystage) is created. - **windowStageCreated**: preload the application to the stage where [WindowStage](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-window-windowstage) is created. **NOTE** This tag is supported since API version 20. This tag takes effect only on the PCs/2-in-1 devices. This field is valid only in the entry module of the application. This tag only indicates whether the application is ready for preloading to the configured stage. Whether preloading can be performed is determined by the system based on user habits and other information. | String | Yes (If the value is not specified, preloading is not performed.) |
+| [startMode](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/application-component-configuration-stage#configuring-the-launch-mode) | Launch mode of the application. The options are as follows: - **mainTask**: main task mode, indicating that the main UIAbility of the application is always started when the icon is tapped. - **recentTask**: recent task mode, indicating that the most recently used UIAbility is started when the icon is tapped. **NOTE** This tag is supported since API version 20. This field is valid only when launchType is set to [singleton](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/uiability-launch-type#singleton). This tag is supported only on phones and tablets (excluding freeform windows). | String | Yes (initial value: **mainTask**) |
+| buildVersion | Build version number of the application. The three-segment format A.B.C is recommended. The recommended meaning for each segment is as follows: First segment: major version number, used for releases with significant modifications, such as major new features or fundamental changes. Second segment: minor version number, used for notable feature updates, such as adding new capabilities or fixing critical issues. Third segment: feature version number, used to identify planned new feature iterations in releases. **NOTE** This tag is supported since API version 23. String format requirements: - Minimum length: 1 character; maximum length: 18 characters. - Composed only of digits and dots (.). - Allowed 0 to 2 dots; cannot start with a dot, end with a dot, or contain consecutive dots. - Numeric segments may be 0 alone, but must not have leading zeros (for example, "02", "0123" are invalid). | String | Yes (initial value: left empty) |
+| profileable | Identifies whether the [tuning tool](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiperf) is allowed to perform performance analysis on apps whose whose Profile signature file type is [Release](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-release-profile-0000002248341090). - true: The tuning tool is allowed to perform performance analysis on the app. - false: The tuning tool is not allowed to perform performance analysis on the app. **Note:** This tag is supported since API version 24. This tag can be configured only when bundleType is app or atomicService. | Boolean | This tag can be omitted, and the default value is false. |
+| allowListenBundleChangedEvent | List of third-party applications that are allowed to listen for public events related to the installation, update, uninstallation, and cache clearing of the current application. Each array element represents the [appIdentifier](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/common-problem-of-application#what-is-appidentifier) of an application. **NOTE** This tag is supported starting from API version 26.0.0. This configuration takes effect only when Profile signature file is [In-House Release Profile](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-inhouse-profile-0000002283340021). This tag can be configured only when **bundleType** is **app** or **atomicService**. Configuring this tag for other bundle types causes compilation to fail. | String array | Yes (initial value: left empty) |
+| distributedNotificationEnabled(deprecated) | Whether distributed notification is enabled for the application. When distributed notification is enabled and device A and device B where the application is installed are on the same distributed network, the devices behave in this way: If device A receives a message, device B will receive a distributed notification prompting the user to check the message received on device A. - **true**: Distributed notification is enabled. - **false**: Distributed notification is not enabled. **NOTE** This tag is deprecated since API version 9. | Boolean | Yes (initial value: **false**) |
+| entityType(deprecated) | Application category. Available values are as follows: - **game** - **media** - **communication** - **news** - **travel** - **utility** - **shopping** - **education** - **kids** - **business** - **photography** - **unspecified** **NOTE** This tag is deprecated since API version 9. | String | Yes (initial value: **unspecified**) |
+| keepAlive(deprecated) | Whether the application remains active. This attribute takes effect only for system applications or privileged applications and is not available to third-party applications. **NOTE** This tag is deprecated since API version 9. | Boolean | Yes (initial value: **false**) |
+| removable(deprecated) | Whether the application can be removed. This attribute takes effect only for system applications or privileged applications and is not available to third-party applications. **NOTE** This tag is deprecated since API version 9. | Boolean | Yes (initial value: **true**) |
+| singleton(deprecated) | Whether the application is in singleton mode. This attribute takes effect only for system applications or privileged applications and is not available to third-party applications. **NOTE** This tag is deprecated since API version 9. | Boolean | Yes (initial value: **false**) |
+| userDataClearable(deprecated) | Whether the application is allowed to clear user data. This attribute takes effect only for system applications or privileged applications and is not available to third-party applications. **NOTE** This tag is deprecated since API version 9. | Boolean | Yes (initial value: **true**) |
+
+#### appEnvironments
+
+The **appEnvironments** tag represents the application environment variables. Running applications tend to depend on some third-party libraries that use custom environment variables. To avoid modifying the implementation logic of the third-party libraries, you can customize environment variables in the project configuration file for use during runtime.
+
+**Table 2** appEnvironments
+
+| Name | Description | Data Type | Initial Value Allowed |
+| --- | --- | --- | --- |
+| name | Name of the environment variable. The value is a string with a maximum of 4096 bytes. | String | Yes (initial value: left empty) |
+| value | Value of the environment variable. The value is a string with a maximum of 4096 bytes. | String | Yes (initial value: left empty) |
+
+Example of the **appEnvironments** structure:
+
+```
+{
+  "app": {
+    // ...
+    "appEnvironments": [
+      {
+        "name":"name1",
+        "value": "value1"
+      }
+    ],
+    // ...
+  }
+}
+```
+
+#### multiAppMode
+
+The **multiAppMode** tag represents the multi-app mode of the application.
+
+**Table 3** multiAppMode
+
+| Name | Description | Data Type | Initial Value Allowed |
+| --- | --- | --- | --- |
+| multiAppModeType | Multi-open mode. The options are as follows: - **multiInstance**: multi-instance mode. This tag is supported only on 2-in-1 devices and does not apply to resident processes. - **appClone**: app clone mode. | String | No |
+| maxCount | Maximum number of applications that can be opened. The options are as follows: - In **multiInstance** mode, the value ranges from 1 to 10. - In **appClone** mode, the value ranges from 1 to 5. | Number | No |
+
+Example of the **multiAppMode** structure:
+
+```
+{
+  "app": {
+    // ...
+    "multiAppMode": {
+      "multiAppModeType": "appClone",
+      "maxCount": 5
+    },
+    // ...
+  }
+}
+```
+
+#### configuration
+
+This tag corresponds to a profile resource, which is used to configure whether the font size of an application changes with the system.
+
+Example of the **configuration** structure:
+
+```
+{
+  "app": {
+    // ...
+    "configuration": "$profile:configuration",
+    // ...
+  }
+}
+```
+
+Define the **configuration.json** file under **AppScope/resources/base/profile** in the development view. The file name (**configuration** in this example) can be customized, but must be consistent with the file specified by the **configuration** tag. The configuration file lists the attributes that enable the application font size to change with the system.
+
+**Table 4** configuration
+
+| Name | Description | Data Type | Initial Value Allowed |
+| --- | --- | --- | --- |
+| fontSizeScale | Settings of the application font size. The options are as follows: - **followSystem**: The font size follows the system. - **nonFollowSystem**: The font size does not follow the system. | String | Yes (initial value: **nonFollowSystem**) |
+| fontSizeMaxScale | Maximum ratio of the application font size after the font size is set to follow the system. The options are as follows: **1**, **1.15**, **1.3**, **1.45**, **1.75**, **2**, and **3.2**. For example, the value is set to **1.75** and the system font size is 10 fp, the application font size changes as follows: (1) If the system font size is set to 1.5 times its original size in Settings, the application font size also changes to 15 fp, in line with the system. (2) If the system font size is set to 2 times its original size in Settings, the system font size is 20 fp. However, the application font size is 17.5 fp because the maximum ratio of the application font size is set to 1.75. **NOTE** If **fontSizeScale** is set to **nonFollowSystem**, this attribute does not take effect. | String | Yes (initial value: **3.2**) |
+
+Example of the **configuration** structure:
+
+```
+{
+  "configuration": {
+    "fontSizeScale": "followSystem",
+    "fontSizeMaxScale": "3.2"
+  }
+}
+```
+
+#### alternateIcons
+
+This tag is used to configure the list of alternate application icons and supports dynamically switching application icons at runtime. You can preconfigure multiple alternate icons, and the application can dynamically switch icons based on scenarios such as user preferences, holiday themes, and branding campaigns.
+
+This tag is supported starting from API version 26.0.0.
+
+**Table 5** alternateIcons
+
+| Name | Description | Data Type | Initial Value Allowed |
+| --- | --- | --- | --- |
+| name | Name of the alternate icon and is used to distinguish different alternate icons. The value is a string of no more than 255 bytes. | String | No |
+| icon | Index of the icon resource file for the alternate icon. The value is the index of the icon resource file in the format **$media:icon_name**. Both layered icons and single-layer icons are supported. For configuration rules, see [Configuring an Application Icon and Label](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/layered-image). | String | No |
+
+Example:
+
+```
+{
+  "app": {
+    // ...
+    "alternateIcons": [
+      {
+        "name": "summer_theme",
+        "icon": "$media:layered_image"
+      },
+      {
+        "name": "winter_theme",
+        "icon": "$media:background"
+      }
+    ],
+    // ...
+  }
+}
+```

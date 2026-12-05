@@ -1,0 +1,25 @@
+---
+title: "Message 'The file you selected cannot be shared.' Displayed During Sharing"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/share-faq-3
+fileName: share-faq-3
+lang: en
+section: "Guides and API references > Guides > Application Services > Share Kit > FAQs"
+updated: "2026-12-02 11:48:56"
+---
+# Message "The file you selected cannot be shared." Displayed During Sharing
+
+**Symptom:**
+
+The content cannot be properly displayed in the preview area. When you tap the sharing mode area or operation area, the message "The file you selected cannot be shared." is displayed.
+
+**Possible causes:**
+
+Share Kit cannot access the file URI provided by the app. The possible causes are as follows:
+
+1. The file URI format is incorrect.
+2. The file URI does not exist or the app does not have permission to access the file.
+
+**Solution**:
+
+1. Verify that the file URI format is correct. For details, please refer to [File URI Specifications](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/share-app-file#file-uri-specifications).
+2. Verify that the file exists and the app has permission to access the file. You can use [fileIo.stat](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-fs#fileiostat) to try accessing the file, and compare the file creation time with the sharing initiation time to confirm the existence of the file.

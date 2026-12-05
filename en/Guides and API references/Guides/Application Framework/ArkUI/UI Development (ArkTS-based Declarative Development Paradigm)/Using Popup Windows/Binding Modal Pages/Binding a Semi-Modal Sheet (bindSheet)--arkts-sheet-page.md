@@ -1,0 +1,303 @@
+---
+title: "Binding a Semi-Modal Sheet (bindSheet)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-sheet-page
+fileName: arkts-sheet-page
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (ArkTS-based Declarative Development Paradigm) > Using Popup Windows > Binding Modal Pages"
+updated: "2026-12-02 11:51:33"
+---
+# Binding a Semi-Modal Sheet (bindSheet)
+
+A semi-modal sheet, implemented using [bindSheet](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-sheet-transition#bindsheet), is a modal, non-full-screen popup interaction page by default, allowing parts of the underlying parent view to be visible. This helps users retain the context of their parent view while interacting with the sheet.
+
+Semi-modal sheets are suitable for displaying simple tasks or information panels, such as personal information, text introductions, sharing panels, creating schedules, and adding content. If a sheet needs to be displayed in a way that could potentially affect the parent view, it can be configured to use a non-modal interaction form.
+
+Modal sheets have different form capabilities on devices of different widths. For details about the form requirements on devices with different widths, see the [preferType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-sheet-transition#sheetoptions) property. You can use **bindSheet** to build modal sheet transition effects. For details, see [Modal Transition](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-modal-transition#creating-sheet-transition-with-bindsheet). For complex or lengthy user processes, consider other transition methods instead of modal sheets, such as [full-modal transition](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-contentcover-page) and [navigation transition](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-navigation-animation).
+
+#### Constraints
+
+- When a [UIExtension](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-uiextension) is embedded in a semi-modal sheet, launching another semi-modal sheet or popup window within the UIExtension is not allowed.
+- If there is no need for secondary confirmation or custom closing behavior, it is not recommended to use [shouldDismiss](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-sheet-transition#sheetoptions)/[onWillDismiss](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-sheet-transition#sheetoptions).
+
+#### Lifecycle
+
+The semi-modal sheet provides lifecycle callbacks to notify the application of its lifecycle status. These callbacks are triggered in the following order: onWillAppear -> onAppear -> onWillDisappear -> onDisappear.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| onWillAppear | () => void | Callback for when the semi-modal sheet is about to appear (before the animation starts). |
+| onAppear | () => void | Callback for when the semi-modal sheet appears (after the animation ends). |
+| onWillDisappear | () => void | Callback for when the semi-modal sheet is about to disappear (before the animation starts). |
+| onDisappear | () => void | Callback for when the semi-modal sheet disappears (after the animation ends). |
+
+#### Using Nested Scrolling
+
+The priority of operations during scrolling in the content area of a semi-modal sheet is as follows:
+
+1. Content at the top and content that cannot be scrolled
+  Swiping up: The semi-modal sheet will attempt to expand upwards. If no expansion is possible, the content will scroll.
+  Swiping down: The semi-modal sheet will attempt to contract downwards. If no contraction is possible, the panel will close.
+2. Content in the middle (scrollable both up and down)
+  Swiping up or down: The content will scroll until it reaches the top or bottom of the panel.
+3. Content at the bottom (scrollable)
+  Swiping up: The content area will display a rebound effect without changing the panel position.
+  Swiping down: The content will scroll until it reaches the top.
+
+By default, the nested scrolling mode for the half-modal panel is as follows: {Forward: PARENT_FIRST, Backward: SELF_FIRST}
+
+If you want to define a scrollable container, such as **List** or **Scroll**, in the panel content builder, and combine it with the semi-modal sheet's interaction capabilities, you must set the nested scrolling attributes for the scrollable container in the vertical direction.
+
+```
+.nestedScroll({
+    // Nested scrolling options for the scrollable component when it scrolls towards the end, with the gesture upwards.
+    scrollForward: NestedScrollMode.PARENT_FIRST,
+    // Nested scrolling options for the scrollable component when it scrolls towards the start, with the gesture downwards.
+    scrollBackward: NestedScrollMode.SELF_FIRST,
+})
+```
+
+The sample code is as follows:
+
+```
+@Entry
+@Component
+struct SheetDemo {
+  @State isShowSheet: boolean = false;
+  private items: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  @Builder
+  SheetBuilder() {
+    Column() {
+      // Step 1: Customize a scrollable container.
+      List({ space: '10vp' }) {
+        ForEach(this.items, (item: number) => {
+          ListItem() {
+            Text(String(item)).fontSize(16).fontWeight(FontWeight.Bold)
+          }.width('90%').height('80vp').backgroundColor('#ff53ecd9').borderRadius(10)
+        })
+      }
+      .alignListItem(ListItemAlign.Center)
+      .margin({ top: '10vp' })
+      .width('100%')
+      .height('900px')
+      // Step 2: Set the nested scrolling attributes of the scrollable component.
+      .nestedScroll({
+        scrollForward: NestedScrollMode.PARENT_FIRST,
+        scrollBackward: NestedScrollMode.SELF_FIRST,
+      })
+
+      // Replace $r('app.string.tSheetBuilder_text1') with the actual resource file. In this example, the value in the resource file is "Non-scrolling area."
+      Text($r('app.string.tSheetBuilder_text1'))
+        .width('100%')
+        .backgroundColor(Color.Gray)
+        .layoutWeight(1)
+        .textAlign(TextAlign.Center)
+        .align(Alignment.Top)
+    }.width('100%').height('100%')
+  }
+
+  build() {
+    Column() {
+      Button('Open Sheet').width('90%').height('80vp')
+        .onClick(() => {
+          this.isShowSheet = !this.isShowSheet;
+        })
+        .bindSheet($$this.isShowSheet, this.SheetBuilder(), {
+          detents: [SheetSize.MEDIUM, SheetSize.LARGE, 600],
+          preferType: SheetType.BOTTOM,
+          // Replace $r('app.string.tSheetBuilder_text2') with the actual resource file. In this example, the value in the resource file is "Nested Scrolling Scenario."
+          title: { title: $r('app.string.tSheetBuilder_text2') },
+        })
+    }.width('100%').height('100%')
+    .justifyContent(FlexAlign.Center)
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/42/v3/XHQN6RoRQn-KNxlWbUgH_Q/en-us_image_0000002800269198.png?HW-CC-KV=V1&HW-CC-Date=20261205T130420Z&HW-CC-Expire=31536000000&HW-CC-Sign=2114F9D9627766D7487382D210DEA6C4BDD561142896D73104FBE5D3817C475D)
+
+#### Secondary Confirmation Capability
+
+You are advised to use onWillDismiss, which supports handling secondary confirmation in the callback or customizing the closing behavior.
+
+After onWillDismiss is declared, all close operations of the semi-modal page, including swiping, tapping the close button, tapping the mask, and pulling down to close, must be implemented by calling the dismiss method. If this logic is not implemented, the semi-modal page will not respond to these close operations.
+
+```
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const TAG = '[Sample_SupportingAgingFriendly]';
+const DOMAIN = 0xF811;
+const BUNDLE = 'SupportingAgingFriendly_';
+
+@Entry
+@Component
+struct OnWillDismiss_Dismiss {
+  @State isShow: boolean = false;
+
+  @Builder
+  myBuilder() {
+    Column() {
+      Button('Button')
+    }
+  }
+
+  build() {
+    Button('OpenBindSheet')
+      .onClick(() => {
+        this.isShow = true
+      })
+      .margin(120)
+      // Step 1: Create the half-modal page.
+      .bindSheet($$this.isShow, this.myBuilder(), {
+        height: SheetSize.MEDIUM,
+        blurStyle: BlurStyle.Thick,
+        dragBar: true,
+        detents: [SheetSize.MEDIUM, SheetSize.LARGE],
+        title: { title: 'title', subtitle: 'subtitle' },
+        enableOutsideInteractive: false,
+        onWillDismiss: ((dismissSheetAction: DismissSheetAction) => {
+          // Step 2: Confirm the second confirmation callback capability. Here, an AlertDialog is used to prompt "Whether to close the half-modal page."
+          this.getUIContext().showAlertDialog(
+            {
+              // Replace $r('app.string.bindSheetCmd_label12') with the actual resource file. In this example, the value of this resource file is "Whether to close the half-modal page."
+              message: $r('app.string.bindSheetCmd_label12'),
+              autoCancel: true,
+              alignment: DialogAlignment.Bottom,
+              gridCount: 4,
+              offset: { dx: 0, dy: -20 },
+              primaryButton: {
+                value: 'cancel',
+                action: () => {
+                  hilog.info(DOMAIN, TAG, 'Callback when the cancel button is clicked');
+                }
+              },
+              secondaryButton: {
+                enabled: true,
+                defaultFocus: true,
+                style: DialogButtonStyle.HIGHLIGHT,
+                value: 'ok',
+                // Step 3: Define the logic for closing the semi-modal sheet within the AlertDialog button callback.
+                action: () => {
+                  // Step 4: Call dismiss() to close the semi-modal sheet when the logic in step 3 is triggered.
+                  dismissSheetAction.dismiss();
+                  hilog.info(DOMAIN, TAG, 'Callback when the ok button is clicked');
+                }
+              },
+              cancel: () => {
+                hilog.info(DOMAIN, TAG, BUNDLE + 'onWillDismiss_Dismiss:' + 'AlertDialog Closed callbacks');
+              }
+            }
+          )
+        })
+      })
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/f3/v3/p1Cet_68SVWsGLZbPY2CdA/en-us_image_0000002800109260.png?HW-CC-KV=V1&HW-CC-Date=20261205T130420Z&HW-CC-Expire=31536000000&HW-CC-Sign=EA34CEA02C00508B23D715971AF34879F715A73ACC802300F50CAE29AA8AB44C)
+
+#### Blocking Specific Dismiss Behavior
+
+Since onWillDismiss is declared, the closing behavior of the sheet needs to be handled by dismiss. You can customize the closing logic through conditional statements such as if.
+
+For example, you might want the semi-modal sheet to be dismissed only when the user swipes down. Here's how you can implement this:
+
+```
+onWillDismiss: ((DismissSheetAction: DismissSheetAction) => {
+  if (DismissSheetAction.reason === DismissReason.SLIDE_DOWN) {
+    DismissSheetAction.dismiss();// Register the dismiss behavior.
+  }
+}),
+```
+
+Similarly, you can combine it with onWillSpringBackWhenDismiss to achieve a better slide-down experience.
+
+Just like with **onWillDismiss**, after **onWillSpringBackWhenDismiss** is declared, the rebound operation during a swipe-down of the half-modal requires handling with **SpringBackAction.springBack()**; without this logic, no rebound will occur.
+
+Here is the specific code to prevent the rebound effect when the semi-modal sheet is swiped down:
+
+```
+onWillDismiss: ((DismissSheetAction: DismissSheetAction) => {
+  if (DismissSheetAction.reason === DismissReason.SLIDE_DOWN) {
+    DismissSheetAction.dismiss();// Register the dismiss behavior.
+  }
+}),
+
+onWillSpringBackWhenDismiss: ((SpringBackAction: SpringBackAction) => {
+// No springBack is registered, so the semi-modal sheet will not bounce back when swiped down.
+}),
+```
+
+#### Implementing Center Axis Avoidance
+
+Center axis avoidance is supported for semi-modal sheets since API version 14. This capability is enabled by default on 2-in-1 devices (avoidance behavior is triggered only when the window is in waterfall mode), with the default avoidance area set to the upper half of the screen. You can actively configure whether to enable center axis avoidance using the **enableHoverMode** property in [SheetOptions](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-sheet-transition#sheetoptions), and specify the display area after avoidance using the **hoverModeArea** property.
+
+- Center axis avoidance for semi-modal sheets does not support the subwindow capability. This restriction applies to scenarios where showInSubWindow in SheetOptions is set to true.
+- On 2-in-1 devices, center axis avoidance occurs only when the window is in waterfall mode.
+
+The sample code is as follows:
+
+```
+@Entry
+@Component
+struct SheetTransitionExample {
+  @State isShow: boolean = false;
+  @State enableHoverMode: boolean = true;
+  @State hoverModeArea: HoverModeAreaType = HoverModeAreaType.TOP_SCREEN;
+
+  @Builder
+  myBuilder() {
+    Column() {
+      // Replace $r('app.string.bindSheetCmd_label10') with the actual resource file. In this example, the value in the resource file is "Toggle enableHoverMode."
+      Button($r('app.string.bindSheetCmd_label10'))
+        .margin(10)
+        .fontSize(20)
+        .onClick(() => {
+          this.enableHoverMode = !this.enableHoverMode;
+        })
+
+      // Replace $r('app.string.bindSheetCmd_label11') with the actual resource file. In this example, the value in the resource file is "Toggle hoverModeArea."
+      Button($r('app.string.bindSheetCmd_label11'))
+        .margin(10)
+        .fontSize(20)
+        .onClick(() => {
+          this.hoverModeArea = this.hoverModeArea === HoverModeAreaType.TOP_SCREEN ?
+            HoverModeAreaType.BOTTOM_SCREEN : HoverModeAreaType.TOP_SCREEN;
+        })
+
+      Button('close modal')
+        .margin(10)
+        .fontSize(20)
+        .onClick(() => {
+          this.isShow = false;
+        })
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  build() {
+    Column() {
+      // Replace $r('app.string.bindSheetCmd_label9') with the actual resource file. In this example, the value in the resource file is "Open Sheet."
+      Button($r('app.string.bindSheetCmd_label9'))
+        .onClick(() => {
+          this.isShow = true;
+        })
+        .fontSize(20)
+        .margin(10)
+        .bindSheet($$this.isShow, this.myBuilder(), {
+          height: 300,
+          backgroundColor: Color.Green,
+          preferType: SheetType.CENTER,
+          enableHoverMode: this.enableHoverMode,
+          hoverModeArea: this.hoverModeArea
+        })
+    }
+    .justifyContent(FlexAlign.Center)
+    .width('100%')
+    .height('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/fc/v3/5zeIJ_Y9SDiXUNK7qj7eug/en-us_image_0000002828549157.png?HW-CC-KV=V1&HW-CC-Date=20261205T130420Z&HW-CC-Expire=31536000000&HW-CC-Sign=A7FEDC4AF52832D57C53074695BC707A87DBDB2F348D03A6161C335181373A5B)

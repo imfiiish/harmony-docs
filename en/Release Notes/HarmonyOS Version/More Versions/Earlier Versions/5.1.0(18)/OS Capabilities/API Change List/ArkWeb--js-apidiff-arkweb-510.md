@@ -1,0 +1,34 @@
+---
+title: "ArkWeb"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/js-apidiff-arkweb-510
+fileName: js-apidiff-arkweb-510
+lang: en
+section: "Release Notes > HarmonyOS Version > More Versions > Earlier Versions > 5.1.0(18) > OS Capabilities > API Change List"
+updated: "2026-09-14 03:12:11"
+---
+# ArkWeb
+
+| Change Type | Old Version | New Version | d.ts File |
+| --- | --- | --- | --- |
+| API deprecated version changed | Class Name: WebviewController; API declaration: getHitTest(): WebHitTestType; Difference: NA | Class Name: WebviewController; API declaration: getHitTest(): WebHitTestType; Difference: 18 | api/@ohos.web.webview.d.ts |
+| API deprecated version changed | Class Name: WebviewController; API declaration: getHitTestValue(): HitTestValue; Difference: NA | Class Name: WebviewController; API declaration: getHitTestValue(): HitTestValue; Difference: 18 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: static clearIntelligentTrackingPreventionBypassingList(): void; Difference: NA | Class Name: WebviewController; API declaration: static clearIntelligentTrackingPreventionBypassingList(): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: isAdsBlockEnabled(): boolean; Difference: NA | Class Name: WebviewController; API declaration: isAdsBlockEnabled(): boolean; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: isAdsBlockEnabledForCurPage(): boolean; Difference: NA | Class Name: WebviewController; API declaration: isAdsBlockEnabledForCurPage(): boolean; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static clearAdsBlockDisallowedList(): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static clearAdsBlockDisallowedList(): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static clearAdsBlockAllowedList(): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static clearAdsBlockAllowedList(): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: enableIntelligentTrackingPrevention(enable: boolean): void; Difference: NA | Class Name: WebviewController; API declaration: enableIntelligentTrackingPrevention(enable: boolean): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: isIntelligentTrackingPreventionEnabled(): boolean; Difference: NA | Class Name: WebviewController; API declaration: isIntelligentTrackingPreventionEnabled(): boolean; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: static addIntelligentTrackingPreventionBypassingList(hostList: Array<string>): void; Difference: NA | Class Name: WebviewController; API declaration: static addIntelligentTrackingPreventionBypassingList(hostList: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: static removeIntelligentTrackingPreventionBypassingList(hostList: Array<string>): void; Difference: NA | Class Name: WebviewController; API declaration: static removeIntelligentTrackingPreventionBypassingList(hostList: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: WebviewController; API declaration: enableAdsBlock(enable: boolean): void; Difference: NA | Class Name: WebviewController; API declaration: enableAdsBlock(enable: boolean): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static setAdsBlockRules(rulesFile: string, replace: boolean): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static setAdsBlockRules(rulesFile: string, replace: boolean): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static addAdsBlockDisallowedList(domainSuffixes: Array<string>): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static addAdsBlockDisallowedList(domainSuffixes: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static addAdsBlockAllowedList(domainSuffixes: Array<string>): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static addAdsBlockAllowedList(domainSuffixes: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static removeAdsBlockDisallowedList(domainSuffixes: Array<string>): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static removeAdsBlockDisallowedList(domainSuffixes: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Error code added | Class Name: AdsBlockManager; API declaration: static removeAdsBlockAllowedList(domainSuffixes: Array<string>): void; Difference: NA | Class Name: AdsBlockManager; API declaration: static removeAdsBlockAllowedList(domainSuffixes: Array<string>): void; Difference: 801 | api/@ohos.web.webview.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: WebviewController; API declaration: static removeAllCache(clearRom: boolean): void; Difference: static removeAllCache(clearRom: boolean): void; | api/@ohos.web.webview.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: WebviewController; API declaration: getLastHitTest(): HitTestValue; Difference: getLastHitTest(): HitTestValue; | api/@ohos.web.webview.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: FileSelectorParam; API declaration: getMimeTypes(): Array<string>; Difference: getMimeTypes(): Array<string>; | component/web.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: WebAttribute; API declaration: enableFollowSystemFontWeight(follow: boolean): WebAttribute; Difference: enableFollowSystemFontWeight(follow: boolean): WebAttribute; | component/web.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: WebAttribute; API declaration: enableWebAVSession(enabled: boolean): WebAttribute; Difference: enableWebAVSession(enabled: boolean): WebAttribute; | component/web.d.ts |

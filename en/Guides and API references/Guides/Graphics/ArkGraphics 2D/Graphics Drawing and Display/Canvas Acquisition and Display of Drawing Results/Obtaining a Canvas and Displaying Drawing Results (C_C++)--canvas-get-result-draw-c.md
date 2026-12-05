@@ -1,0 +1,364 @@
+---
+title: "Obtaining a Canvas and Displaying Drawing Results (C/C++)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/canvas-get-result-draw-c
+fileName: canvas-get-result-draw-c
+lang: en
+section: "Guides and API references > Guides > Graphics > ArkGraphics 2D > Graphics Drawing and Display > Canvas Acquisition and Display of Drawing Results"
+updated: "2026-12-02 11:47:11"
+---
+# Obtaining a Canvas and Displaying Drawing Results (C/C++)
+
+#### Overview
+
+Canvas provides the capability of drawing and processing basic graphics on the screen. You can use Canvas to implement custom drawing effects to enhance user experience.
+
+Canvas is the core of graphics drawing. All drawing operations mentioned in this topic (including drawing basic graphics, text, and images, and performing graphic transformation) are based on Canvas.
+
+In C/C++, you can obtain a canvas in either of the following ways: obtaining a canvas that can be directly displayed; or obtaining an offscreen canvas. The former does not require additional operations after the drawing API is called, and the latter requires existing display approaches to display the drawing result.
+
+#### Available APIs
+
+The following table lists the commonly used APIs for creating a canvas. For details about their usage and parameters, see [drawing_canvas.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-drawing-canvas-h) and [drawing_surface.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-drawing-surface-h).
+
+| API | Description |
+| --- | --- |
+| OH_Drawing_Canvas* OH_Drawing_CanvasCreate(void) | Creates a canvas object. |
+| void OH_Drawing_CanvasBind(OH_Drawing_Canvas* canvas, OH_Drawing_Bitmap* bitmap) | Binds a bitmap to a canvas so that the content drawn on the canvas is output to the bitmap. |
+| OH_Drawing_Canvas* OH_Drawing_SurfaceGetCanvas(OH_Drawing_Surface* surface) | Obtains a canvas from a surface object. |
+
+#### Obtaining a Canvas That Can Be Directly Displayed
+
+You can obtain a canvas that can be directly displayed via XComponent.
+
+1. Add link libraries.
+  Add the following link libraries to **src/main/cpp/CMakeLists.txt** of the Native project.
+  ```
+  // CMakeLists.txt
+  target_link_libraries(entry PUBLIC libnative_drawing.so)
+  ```
+2. Import the required header files.
+  ```
+  #include <native_drawing/drawing_canvas.h>
+  ```
+  ```
+  #include <native_drawing/drawing_surface.h>
+  ```
+3. Obtain the BufferHandle object from the NativeWindow corresponding to the XComponent. For NativeWindow-related APIs, see [NativeWindow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-nativewindow).
+  ```
+  // Obtain an OHNativeWindowBuffer instance by calling OH_NativeWindow_NativeWindowRequestBuffer.
+  int ret = OH_NativeWindow_NativeWindowRequestBuffer(nativeWindow_, &buffer_, &fenceFd_);
+  SAMPLE_LOGI("request buffer ret = %{public}d", ret);
+  // Obtain the buffer handle by calling OH_NativeWindow_GetBufferHandleFromNative.
+  bufferHandle_ = OH_NativeWindow_GetBufferHandleFromNative(buffer_);
+  ```
+4. Obtain the corresponding memory address from the buffer handle.
+  ```
+  // Use mmap() to obtain the memory virtual address of buffer handle.
+  mappedAddr_ = static_cast<uint32_t *>(
+      mmap(bufferHandle_->virAddr, bufferHandle_->size, PROT_READ | PROT_WRITE, MAP_SHARED, bufferHandle_->fd, 0));
+  if (mappedAddr_ == MAP_FAILED) {
+      SAMPLE_LOGE("mmap failed");
+  }
+  ```
+5. Create a window canvas.
+  ```
+  // Create a bitmap object.
+  cScreenBitmap_ = OH_Drawing_BitmapCreate();
+  // Define the pixel format of the bitmap.
+  OH_Drawing_BitmapFormat cFormat{COLOR_FORMAT_RGBA_8888, ALPHA_FORMAT_OPAQUE};
+  // Set the pixel format for the bitmap.
+  OH_Drawing_BitmapBuild(cScreenBitmap_, width, height_, &cFormat);
+  
+  // Create a canvas object.
+  cScreenCanvas_ = OH_Drawing_CanvasCreate();
+  // Bind the bitmap to the canvas. The content drawn on the canvas will be output to the bound bitmap memory.
+  OH_Drawing_CanvasBind(cScreenCanvas_, cScreenBitmap_);
+  ```
+6. Use the canvas obtained in the previous step to perform custom drawing operations.
+7. Use XComponent to complete the display.
+  ```
+  // Set the refresh region. If Rect in Region is a null pointer or rectNumber is 0, all contents in the OHNativeWindowBuffer are changed.
+  Region region{nullptr, 0};
+  // Flush the buffer to the consumer through OH_NativeWindow_NativeWindowFlushBuffer, for example, by displaying it on the screen.
+  OH_NativeWindow_NativeWindowFlushBuffer(nativeWindow_, buffer_, fenceFd_, region);
+  ```
+
+#### Obtaining and Displaying an Offscreen Canvas
+
+There are two ways to create an offscreen canvas: creating a CPU backend canvas and creating a GPU backend canvas, both of which rely on XComponent to display the drawing result on the screen. Due to historical reasons, early canvases are all CPU backend canvases. Currently, GPU backend canvases are supported. The parallel computing capability of the GPU is stronger and more suitable for graphics drawing. However, the GPU backend canvas still lacks support for some scenarios, such as complex paths, and its performance in drawing short texts is also inferior to that of the CPU backend canvas.
+
+#### Creating and Displaying a CPU Backend Canvas
+
+Currently, the drawing of C/C++ APIs depends on **NativeWindow**. The CPU backend canvas needs to be drawn offscreen first to generate a bitmap or pixel map (supported since API version 20), and then displayed on the screen through XComponent.
+
+Method 1: Create a canvas by binding a bitmap.
+
+1. Import the required header files.
+  ```
+  #include <native_drawing/drawing_bitmap.h>
+  // ...
+  #include <native_drawing/drawing_canvas.h>
+  ```
+2. Create a canvas based on the CPU. You need to create a bitmap object by calling **OH_Drawing_BitmapCreate()** (for details, see [Drawing Images](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/pixelmap-drawing-c)) and bind the bitmap to the canvas by calling **OH_Drawing_CanvasBind()**. In this way, the content drawn on the canvas can be output to the bitmap.
+  ```
+  // Create an offscreen bitmap object.
+  cOffScreenBitmap_ = OH_Drawing_BitmapCreate();
+  // Set bitmap attributes.
+  OH_Drawing_BitmapFormat cFormat{COLOR_FORMAT_RGBA_8888, ALPHA_FORMAT_PREMUL};
+  // Set the bitmap width and height as required.
+  uint32_t width = 800;
+  uint32_t height = 800;
+  // Initialize the bitmap.
+  OH_Drawing_BitmapBuild(cOffScreenBitmap_, width, height, &cFormat);
+  // Create an offscreen canvas object.
+  cCPUCanvas_ = OH_Drawing_CanvasCreate();
+  // Bind the offscreen canvas to the offscreen bitmap. The content drawn on the offscreen canvas is output to the memory of the offscreen bitmap.
+  OH_Drawing_CanvasBind(cCPUCanvas_, cOffScreenBitmap_);
+  ```
+  To set the background to white, perform the following steps:
+  ```
+  // Set the background to white.
+  OH_Drawing_CanvasClear(cCPUCanvas_, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MAX, 0xFF));
+  ```
+3. Draw the bitmap created in the previous step to the [canvas](#obtaining-a-canvas-that-can-be-directly-displayed).
+  ```
+  // Draw the content in the offscreen bitmap to the screen canvas.
+  OH_Drawing_CanvasDrawBitmap(cScreenCanvas_, cOffScreenBitmap_, 0, 0);
+  ```
+
+Method 2: Create a canvas using a pixel map. This method is supported since API version 20.
+
+A pixel map is a unified data structure used to represent images in the system. Compared with bitmaps provided by the drawing module, pixel maps are more universal and can better leverage the system capabilities.
+
+1. Add link libraries.
+  Add the following link libraries to **src/main/cpp/CMakeLists.txt** of the Native project.
+  ```
+  // CMakeLists.txt
+  target_link_libraries(entry PUBLIC libhilog_ndk.z.so libpixelmap.so)
+  ```
+2. Import the required header files.
+  ```
+  #include <multimedia/image_framework/image/pixelmap_native.h>
+  ```
+  ```
+  #include <native_drawing/drawing_pixel_map.h>
+  ```
+3. You need to create a pixel map object by calling **OH_Drawing_PixelMapGetFromOhPixelMapNative()** (for details, see [Drawing Images](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/pixelmap-drawing-c)), and draw the pixel map object onto the canvas by calling **OH_Drawing_CanvasDrawPixelMapRect()**.
+  ```
+  // The image width x height is 600 x 400.
+  uint32_t width = 600;
+  uint32_t height = 400;
+  // Byte length. Each RGBA_8888 pixel occupies 4 bytes.
+  size_t bufferSize = width * height * 4;
+  uint8_t *pixels = new uint8_t[bufferSize];
+  for (uint32_t i = 0; i < width * height; ++i) {
+      // Traverse and edit each pixel to form red, green, and blue stripes.
+      uint32_t n = i / 20 % 3;
+      pixels[i * RGBA_SIZE] = RGBA_MIN; // Red channel.
+      pixels[i * RGBA_SIZE + 1] = RGBA_MIN; // Green channel.
+      pixels[i * RGBA_SIZE + 2] = RGBA_MIN; // Blue channel.
+      pixels[i * RGBA_SIZE + 3] = 0xFF; // Opacity channel.
+      if (n == 0) {
+          pixels[i * RGBA_SIZE] = 0xFF; // Assign a value to the red channel. The color is displayed in red.
+      } else if (n == 1) {
+          pixels[i * RGBA_SIZE + 1] = 0xFF; // Assign a value to the green channel while keeping other channels at 0. The color is displayed in green.
+      } else {
+          pixels[i * RGBA_SIZE + 2] = 0xFF; // Assign a value to the blue channel while keeping other channels at 0. The color is displayed in blue.
+      }
+  }
+  // Set the pixelmap format (width, height, color type, alpha type).
+  OH_Pixelmap_InitializationOptions *createOps = nullptr;
+  OH_PixelmapInitializationOptions_Create(&createOps);
+  OH_PixelmapInitializationOptions_SetWidth(createOps, width);
+  OH_PixelmapInitializationOptions_SetHeight(createOps, height);
+  OH_PixelmapInitializationOptions_SetPixelFormat(createOps, PIXEL_FORMAT_RGBA_8888);
+  OH_PixelmapInitializationOptions_SetAlphaType(createOps, PIXELMAP_ALPHA_TYPE_UNKNOWN);
+  // Create an OH_PixelmapNative object.
+  OH_PixelmapNative *pixelMapNative = nullptr;
+  OH_PixelmapNative_CreatePixelmap(pixels, bufferSize, createOps, &pixelMapNative);
+  OH_Drawing_PixelMap *pixelMap = OH_Drawing_PixelMapGetFromOhPixelMapNative(pixelMapNative);
+  // Cropping area of the pixels in the pixel map.
+  OH_Drawing_Rect *src = OH_Drawing_RectCreate(0, 0, 600, 400);
+  // Area displayed on the canvas.
+  OH_Drawing_Rect *dst = OH_Drawing_RectCreate(value200_, value200_, value800_, value600_);
+  // Sampling option object.
+  OH_Drawing_SamplingOptions* samplingOptions = OH_Drawing_SamplingOptionsCreate(
+      FILTER_MODE_LINEAR, MIPMAP_MODE_LINEAR);
+  // Draw the pixel map.
+  OH_Drawing_CanvasDrawPixelMapRect(canvas, pixelMap, src, dst, samplingOptions);
+  OH_PixelmapNative_Release(pixelMapNative);
+  OH_PixelmapInitializationOptions_Release(createOps);
+  OH_Drawing_PixelMapDissolve(pixelMap);
+  OH_Drawing_RectDestroy(src);
+  OH_Drawing_RectDestroy(dst);
+  OH_Drawing_SamplingOptionsDestroy(samplingOptions);
+  delete[] pixels;
+  ```
+  To set the background to white, perform the following steps:
+  ```
+  OH_Drawing_CanvasClear(pixelmapCanvas, OH_Drawing_ColorSetArgb(0xFF, 0xFF, 0xFF, 0xFF));
+  ```
+4. Draw the pixel map created in the previous step to the [canvas](#obtaining-a-canvas-that-can-be-directly-displayed).
+  ```
+  // Cropping area of the pixels in the pixel map.
+  OH_Drawing_Rect *src = OH_Drawing_RectCreate(0, 0, 600, 400);
+  // Area displayed on the canvas.
+  OH_Drawing_Rect *dst = OH_Drawing_RectCreate(value200_, value200_, value800_, value600_);
+  // Sampling option object.
+  OH_Drawing_SamplingOptions* samplingOptions = OH_Drawing_SamplingOptionsCreate(
+      FILTER_MODE_LINEAR, MIPMAP_MODE_LINEAR);
+  // Draw the pixel map.
+  OH_Drawing_CanvasDrawPixelMapRect(canvas, pixelMap, src, dst, samplingOptions);
+  ```
+
+#### Creating and Displaying a GPU Backend Canvas
+
+A GPU backend canvas is a canvas that is drawn based on the GPU. The parallel computing capability of the GPU is better than that of the CPU. It is suitable for scenarios where images or large areas are drawn. However, the GPU backend canvas currently has limitations in drawing complex paths. Similar to the CPU backend canvas, drawing using the C/C++ APIs depends on XComponent. The GPU backend canvas needs to be drawn offscreen and then displayed on the screen through XComponent.
+
+1. Currently, the creation of the GPU backend canvas depends on the EGL capability. You need to add the dynamic dependency library of the EGL to the **CMakeLists.txt** file.
+  ```
+  // CMakeLists.txt
+  libEGL.so
+  ```
+2. Import the required header files.
+  ```
+  #include <EGL/egl.h>
+  #include <EGL/eglext.h>
+  ```
+  ```
+  #include <native_drawing/drawing_gpu_context.h>
+  #include <native_drawing/drawing_surface.h>
+  ```
+3. Initialize the EGL context.
+  Initialize context-related parameters:
+  ```
+  EGLDisplay EGLDisplay_ = EGL_NO_DISPLAY;
+  EGLConfig EGLConfig_ = nullptr;
+  EGLContext EGLContext_ = EGL_NO_CONTEXT;
+  EGLSurface EGLSurface_ = nullptr;
+  ```
+  Initialize context-related configurations.
+  ```
+  EGLConfig getConfig(int version, EGLDisplay eglDisplay)
+  {
+      int attribList[] = {EGL_SURFACE_TYPE,
+                          EGL_WINDOW_BIT,
+                          EGL_RED_SIZE,
+                          8,
+                          EGL_GREEN_SIZE,
+                          8,
+                          EGL_BLUE_SIZE,
+                          8,
+                          EGL_ALPHA_SIZE,
+                          8,
+                          EGL_RENDERABLE_TYPE,
+                          EGL_OPENGL_ES2_BIT,
+                          EGL_NONE};
+      EGLConfig configs = NULL;
+      int configsNum;
+  
+      if (!eglChooseConfig(eglDisplay, attribList, &configs, 1, &configsNum)) {
+          SAMPLE_LOGE("eglChooseConfig ERROR");
+          return NULL;
+      }
+  
+      return configs;
+  }
+  
+  int32_t SampleGraphics::InitializeEglContext()
+  {
+      EGLDisplay_ = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+      if (EGLDisplay_ == EGL_NO_DISPLAY) {
+          SAMPLE_LOGE("unable to get EGL display.");
+          return -1;
+      }
+  
+      EGLint eglMajVers;
+      EGLint eglMinVers;
+      if (!eglInitialize(EGLDisplay_, &eglMajVers, &eglMinVers)) {
+          EGLDisplay_ = EGL_NO_DISPLAY;
+          SAMPLE_LOGE("unable to initialize display");
+          return -1;
+      }
+  
+      int version = 3;
+      EGLConfig_ = getConfig(version, EGLDisplay_);
+      if (EGLConfig_ == nullptr) {
+          SAMPLE_LOGE("GLContextInit config ERROR");
+          return -1;
+      }
+  
+      /* Create EGLContext from */
+      int attribList[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE}; // 2 size
+  
+      EGLContext_ = eglCreateContext(EGLDisplay_, EGLConfig_, EGL_NO_CONTEXT, attribList);
+  
+      EGLint attribs[] = {EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE};
+      EGLSurface_ = eglCreatePbufferSurface(EGLDisplay_, EGLConfig_, attribs);
+      if (!eglMakeCurrent(EGLDisplay_, EGLSurface_, EGLSurface_, EGLContext_)) {
+          SAMPLE_LOGE("eglMakeCurrent error = %{public}d", eglGetError());
+          return -1;
+      }
+  
+      SAMPLE_LOGI("Init success.");
+      return 0;
+  }
+  ```
+4. Create a GPU backend canvas. The GPU backend canvas needs to be obtained using the surface object. You need to create a surface object first. For details about the surface APIs, see [drawing_surface.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-drawing-surface-h). Create a drawing context by calling **OH_Drawing_GpuContextCreateFromGL**, create a surface object by passing the context as a parameter, and obtain the canvas from the surface by calling **OH_Drawing_SurfaceGetCanvas**.
+  ```
+  // Set the width and height as required.
+  int32_t cWidth = 800;
+  int32_t cHeight = 800;
+  // Set the image, including the width, height, color format, and alpha format.
+  OH_Drawing_Image_Info imageInfo = {cWidth, cHeight, COLOR_FORMAT_RGBA_8888, ALPHA_FORMAT_PREMUL};
+  // GPU context options.
+  OH_Drawing_GpuContextOptions options{true};
+      
+  // Create a drawing context that uses OpenGL (GL) as its GPU backend.
+  OH_Drawing_GpuContext *gpuContext = OH_Drawing_GpuContextCreateFromGL(options);
+  // Create a surface object.
+  OH_Drawing_Surface *surface = OH_Drawing_SurfaceCreateFromGpuContext(gpuContext, true, imageInfo);
+  // Create a canvas object.
+  cGPUCanvas_ = OH_Drawing_SurfaceGetCanvas(surface);
+  ```
+  To set the background to white, perform the following steps:
+  ```
+  // Set the background to white.
+  OH_Drawing_CanvasClear(cGPUCanvas_, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MAX, 0xFF));
+  ```
+5. Copy the drawing result in the previous step to the [canvas](#obtaining-a-canvas-that-can-be-directly-displayed).
+  ```
+  void* dstPixels = malloc(cWidth * cHeight * RGBA_SIZE); // 4 for rgba
+  OH_Drawing_CanvasReadPixels(cGPUCanvas_, &imageInfo, dstPixels, RGBA_SIZE * cWidth, 0, 0);
+  OH_Drawing_Bitmap* cOffScreenBitmap_ = OH_Drawing_BitmapCreateFromPixels(&imageInfo, dstPixels,
+      RGBA_SIZE * cWidth);
+  OH_Drawing_CanvasDrawBitmap(cScreenCanvas_, cOffScreenBitmap_, 0, 0);
+  ```
+6. Destroy the EGL context after using it.
+  ```
+  void SampleGraphics::DeInitializeEglContext()
+  {
+      EGLBoolean ret = eglDestroySurface(EGLDisplay_, EGLSurface_);
+      if (!ret) {
+          SAMPLE_LOGE("eglDestroySurface failure.");
+      }
+  
+      ret = eglDestroyContext(EGLDisplay_, EGLContext_);
+      if (!ret) {
+          SAMPLE_LOGE("eglDestroyContext failure.");
+      }
+  
+      ret = eglTerminate(EGLDisplay_);
+      if (!ret) {
+          SAMPLE_LOGE("eglTerminate failure.");
+      }
+  
+      EGLSurface_ = NULL;
+      EGLContext_ = NULL;
+      EGLDisplay_ = NULL;
+  }
+  ```
+
+#### Sample Code
+
+- Drawing (C/C++)

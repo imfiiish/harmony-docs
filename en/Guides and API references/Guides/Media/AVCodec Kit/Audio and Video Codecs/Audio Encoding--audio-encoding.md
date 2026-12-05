@@ -1,0 +1,521 @@
+---
+title: "Audio Encoding"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/audio-encoding
+fileName: audio-encoding
+lang: en
+section: "Guides and API references > Guides > Media > AVCodec Kit > Audio and Video Codecs"
+updated: "2026-12-02 11:47:33"
+---
+# Audio Encoding
+
+You can call native APIs to perform audio encoding, which compresses audio PCM data into a desired format.
+
+PCM data can be from any source. For example, you can use a microphone to record audio data or import edited PCM data. After audio encoding, you can output streams in the desired format and encapsulate the streams into a target file.
+
+For details about the supported encoding capabilities, see [AVCodec Supported Formats](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/avcodec-support-formats#audio-encoding).
+
+**When to Use**
+
+- Audio recording
+  Record PCM data, encode it into the desired format, and then [multiplex](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/audio-video-muxer) it into an audio file in the desired format.
+- Audio editing
+  Export edited PCM data, encode it into the corresponding audio format, and then [multiplex](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/audio-video-muxer) it into a file.
+
+- AAC encoders adopt the VBR mode by default. This may result in differences from the configured parameters.
+- By default, AAC encoders include an ADTS header in its output, which occupies the first 7 bytes of each frame.
+
+#### Development Guidelines
+
+For detailed API descriptions, refer to [native_avcodec_audiocodec.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-avcodec-audiocodec-h).
+
+Refer to the code snippet below to complete the entire audio encoding process, including creating an encoder, setting encoding parameters (such as the sample rate, bit rate, and audio channel count), and starting, refreshing, resetting, and destroying the encoder.
+
+The sample code uses custom utility macros and data structures defined in the sample project, such as CHECK_AND_RETURN_RET_LOG, AVCODEC_SAMPLE_ERR_*, AVCODEC_SAMPLE_LOG*, CodecUserData, CodecBufferInfo, SampleInfo. These are not SDK APIs. Refer to the sample project for their complete definitions, and implement or replace them when porting the code.
+
+During application development, you must call the APIs in the defined sequence. Otherwise, an exception or undefined behavior may occur.
+
+The figure below shows the call relationship of audio encoding.
+
+- The dotted line indicates an optional operation.
+- The solid line indicates a mandatory operation.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a4/v3/yXPC2GSySFivuHuLZeqo-Q/en-us_image_0000002828549889.png?HW-CC-KV=V1&HW-CC-Date=20261205T130446Z&HW-CC-Expire=31536000000&HW-CC-Sign=75B22C756B7954D9C1FA93E7E2AF9C5B3D28EBB76EED877A66C53B2DB8DCC79C)
+
+#### Linking the Dynamic Libraries in the CMake Script
+
+```
+target_link_libraries(sample PUBLIC libnative_media_codecbase.so)
+target_link_libraries(sample PUBLIC libnative_media_core.so)
+target_link_libraries(sample PUBLIC libnative_media_acodec.so)
+```
+
+The word **sample** in the preceding code snippet is only an example. Use the actual project directory name.
+
+#### How to Develop
+
+1. Add the required header files.
+  ```
+  #include <multimedia/player_framework/native_avcodec_audiocodec.h>
+  #include <multimedia/native_audio_channel_layout.h>
+  #include <multimedia/player_framework/native_avcapability.h>
+  #include <multimedia/player_framework/native_avcodec_base.h>
+  #include <multimedia/player_framework/native_avformat.h>
+  #include <multimedia/player_framework/native_avbuffer.h>
+  ```
+2. Create an encoder instance. In the code snippet below, OH_AVCodec * is the pointer to the encoder instance created.
+  You can create an encoder by MIME type or codec name.
+  - Method 1: Create a encoder by MIME type.
+  ```
+  int32_t AudioEncoder::Create(const std::string &codecMime)
+  {
+      // Set the encoding flag. true indicates encoding.
+      constexpr bool isEncoder = true;
+      // Create the encoder by MIME type. Use the MIME type of the actual encoding format.
+      encoder_ = OH_AudioCodec_CreateByMime(codecMime.c_str(), isEncoder);
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Create failed");
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+  - Method 2: Create a encoder by codec name.
+  ```
+  int32_t AudioEncoder::CreateByName(const std::string &codecMime)
+  {
+      // Create the encoder by codec name.
+      OH_AVCapability *capability = OH_AVCodec_GetCapability(codecMime.c_str(), true);
+      CHECK_AND_RETURN_RET_LOG(capability != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "GetCapability failed");
+      const char *name = OH_AVCapability_GetName(capability);
+      encoder_ = OH_AudioCodec_CreateByName(name);
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "CreateByName failed");
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+3. Call **OH_AudioCodec_RegisterCallback()** to register callback functions.
+  Register the **OH_AVCodecCallback** struct that defines the following callback function pointers:
+  - **OH_AVCodecOnError**, a callback used to report a codec operation error
+  - **OH_AVCodecOnStreamChanged**, a callback not supported by the audio encoder yet
+  - **OH_AVCodecOnNeedInputBuffer**, a callback used to report input data required, which means that the encoder is ready for receiving PCM data
+  - **OH_AVCodecOnNewOutputBuffer**, a callback used to report output data generated, which means that encoding is complete
+  You need to process the callback functions to ensure that the encoder runs properly.
+  CodecUserData in the sample is an app-defined passthrough data structure that passes buffer queues between callback and consumer threads.
+  Do not call the encoder APIs or perform time-consuming operations in the callbacks.
+  ```
+  void SampleCallback::OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *userData)
+  {
+      (void)codec;
+      auto *codecUserData = static_cast<CodecUserData *>(userData);
+      if (codecUserData != nullptr && !codecUserData->isDestroyed.load()) {
+          codecUserData->SignalError();
+      }
+      AVCODEC_SAMPLE_LOGE("On codec error, error code: %{public}d", errorCode);
+  }
+  ```
+  ```
+  void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
+  {
+      auto *codecUserData = static_cast<CodecUserData *>(userData);
+      if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+          return;
+      }
+      if (codec == nullptr || buffer == nullptr) {
+          AVCODEC_SAMPLE_LOGE("Invalid codec input callback argument");
+          codecUserData->SignalError();
+          return;
+      }
+      UpdateEncoderFirstInputDescription(codec, codecUserData);
+      // Enqueue the input frame buffer and its index in inputBufferQueue.
+      codecUserData->inputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
+  }
+  ```
+  UpdateEncoderFirstInputDescription() in OnNeedInputBuffer() obtains information about the first video encoding frame by calling OH_VideoEncoder_GetInputDescription(). It does not apply to audio encoding and can be ignored.
+  ```
+  void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
+  {
+      auto *codecUserData = static_cast<CodecUserData *>(userData);
+      if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+          return;
+      }
+      if (codec == nullptr || buffer == nullptr) {
+          AVCODEC_SAMPLE_LOGE("Invalid codec output callback argument");
+          codecUserData->SignalError();
+          return;
+      }
+      if (codecUserData->isDecFirstFrame) {
+          OH_AVFormat *format = OH_VideoDecoder_GetOutputDescription(codec);
+          if (format != nullptr) {
+              UpdateVideoOutputInfo(format, codecUserData);
+              OH_AVFormat_Destroy(format);
+          }
+          codecUserData->isDecFirstFrame = false;
+      }
+      // Enqueue the output frame buffer and its index in outputBufferQueue.
+      codecUserData->outputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
+  
+      // Obtain temporal layer information from AVBuffer.
+      int32_t layerID = GetTemporalLayerID(buffer);
+      if (layerID >= 0 && index % LIMIT_LOGD_FREQUENCY == 0) {
+          AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
+      }
+  }
+  ```
+  The isDecFirstFrame branch calls OH_VideoDecoder_GetOutputDescription(), which is declared in native_avcodec_videodecoder.h and belongs to the video decoding library. The isDecFirstFrame branch and temporal layer information retrieval (GetTemporalLayerID()) extend video processing. They do not apply to audio encoding and can be ignored.
+  Configure the callback:
+  ```
+  int32_t AudioEncoder::SetCallback(CodecUserData *codecUserData)
+  {
+      // The encoder accesses userData in callbacks on internal threads. Stop the encoder and wait for consumer threads to exit before releasing it.
+      int32_t ret = AV_ERR_OK;
+      ret = OH_AudioCodec_RegisterCallback(encoder_,
+                                           { SampleCallback::OnCodecError, SampleCallback::OnCodecFormatChange,
+                                             SampleCallback::OnNeedInputBuffer, SampleCallback::OnNewOutputBuffer },
+                                           codecUserData);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Set callback failed, ret: %{public}d", ret);
+  
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+4. Call **OH_AudioCodec_Configure** to configure the encoder.
+  Key values of configuration options are described as follows:
+  | Key | Description | AAC | FLAC | MPEG (MP3) | G711mu | Opus | AMR-NB | AMR-WB |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | OH_MD_KEY_AUD_SAMPLE_RATE | Sample rate. | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory |
+  | OH_MD_KEY_AUD_CHANNEL_COUNT | Audio channel count. | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory |
+  | OH_MD_KEY_AUDIO_SAMPLE_FORMAT | Output audio stream format. | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory | Mandatory |
+  | OH_MD_KEY_BITRATE | Bit rate. | Optional | Mandatory | Mandatory | - | Mandatory | Mandatory | Mandatory |
+  | OH_MD_KEY_CHANNEL_LAYOUT | Audio channel layout. | Optional | Mandatory | - | - | - | - | - |
+  | OH_MD_KEY_MAX_INPUT_SIZE | Maximum input length. | Optional | Optional | Optional | Optional | Optional | Optional | Optional |
+  | OH_MD_KEY_PROFILE | Encoding profile. | Optional | - | - | - | - | - | - |
+  | OH_MD_KEY_COMPLIANCE_LEVEL | Compatibility level. | - | Optional | - | - | - | - | - |
+  The sample below lists the value range of each audio encoding type.
+  | AAC-LC | 8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000, 64000, 88200, 96000 | 1, 2, 3, 4, 5, 6, 8 |
+  | HE-AAC, HE-AAC v2| 16000, 22050, 24000, 32000, 44100, 48000, 64000, 88200, 96000 | 1, 2, 3, 4, 5, 6, 8 |
+  | Opus |8000, 12000, 16000, 24000, 48000 | 1-2 |
+  | AMR (AMR-NB) | 8000 | 1 |
+  | AMR (AMR-WB) | 16000 | 1 |
+  The following example performs AAC encoding at 32000 bit/s on PCM audio with a 44100 Hz sample rate, two stereo channels, and the SAMPLE_S16LE sample format:
+  Example FLAC call flow:
+  Before configuration, use the OH_AVCapability query APIs to check whether the encoder supports the parameters, then write them to format and call OH_AudioCodec_Configure().
+  ```
+  int32_t ret;
+  // (Mandatory) Configure the audio sample rate.
+  constexpr uint32_t DEFAULT_SAMPLERATE = 44100;
+  // (Mandatory) Configure the audio bit rate.
+  constexpr uint64_t DEFAULT_BITRATE = 32000;
+  // (Mandatory) Configure the audio channel count.
+  constexpr uint32_t DEFAULT_CHANNEL_COUNT = 2;
+  // (Mandatory) Configure the audio channel types.
+  constexpr OH_AudioChannelLayout CHANNEL_LAYOUT = OH_AudioChannelLayout::CH_LAYOUT_STEREO;
+  // (Mandatory) Configure the audio bit depth.
+  constexpr OH_BitsPerSample SAMPLE_FORMAT = OH_BitsPerSample::SAMPLE_S16LE;
+  // (Optional) Configure the AAC profile. The default value is AAC_PROFILE_LC. Other values are AAC_PROFILE_HE and AAC_PROFILE_HE_V2.
+  constexpr int32_t AAC_PROFILE = OH_AACProfile::AAC_PROFILE_LC;
+  
+  OH_AVFormat *format = OH_AVFormat_Create();
+  // Set the format.
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_CHANNEL_COUNT, DEFAULT_CHANNEL_COUNT);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_SAMPLE_RATE, DEFAULT_SAMPLERATE);
+  OH_AVFormat_SetLongValue(format, OH_MD_KEY_BITRATE, DEFAULT_BITRATE);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_SAMPLE_FORMAT, SAMPLE_FORMAT);
+  OH_AVFormat_SetLongValue(format, OH_MD_KEY_CHANNEL_LAYOUT, CHANNEL_LAYOUT);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_PROFILE, AAC_PROFILE);
+  // Configure the encoder.
+  ret = OH_AudioCodec_Configure(audioEnc_, format);
+  if (ret != AV_ERR_OK) {
+      // Handle exceptions.
+  }
+  ```
+  AMR encoding process:
+  ```
+  int32_t ret;
+  // (Mandatory) Configure the audio sample rate. The input sample rate of AMR-NB is 8000 Hz (PCM), and that of AMR-WB is 16000 Hz (PCM).
+  constexpr uint32_t DEFAULT_SAMPLERATE = 8000;
+  // (Mandatory) Configure the audio bit rate.
+  // AMR-NB supports the bit rates 4750, 5150, 5900, 6700, 7400, 7950, 10200, and 12200.
+  // AMR-WB supports the bit rates 6600, 8850, 12650, 14250, 15850, 18250, 19850, 23050, and 23850.
+  constexpr uint64_t DEFAULT_BITRATE = 10200;
+  // (Mandatory) Configure the audio channel count.
+  constexpr uint32_t DEFAULT_CHANNEL_COUNT = 1;
+  // (Mandatory) Configure the audio channel types.
+  constexpr OH_AudioChannelLayout CHANNEL_LAYOUT = OH_AudioChannelLayout::CH_LAYOUT_MONO;
+  // (Mandatory) Configure the audio bit depth.
+  constexpr OH_BitsPerSample SAMPLE_FORMAT = OH_BitsPerSample::SAMPLE_S16LE;
+  OH_AVFormat *format = OH_AVFormat_Create();
+  // Set the format.
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_CHANNEL_COUNT, DEFAULT_CHANNEL_COUNT);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_SAMPLE_RATE, DEFAULT_SAMPLERATE);
+  OH_AVFormat_SetLongValue(format, OH_MD_KEY_BITRATE, DEFAULT_BITRATE);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_SAMPLE_FORMAT, SAMPLE_FORMAT);
+  OH_AVFormat_SetLongValue(format, OH_MD_KEY_CHANNEL_LAYOUT, CHANNEL_LAYOUT);
+  // Configure the encoder.
+  ret = OH_AudioCodec_Configure(audioEnc_, format);
+  if (ret != AV_ERR_OK) {
+      // Handle exceptions.
+  }
+  ```
+  Opus encoding process:
+  ```
+  int32_t ret;
+  // (Mandatory) Configure the audio sample rate.
+  // Sample rates supported by Opus: 8000, 12000, 16000, 24000, and 48000.
+  constexpr uint32_t DEFAULT_SAMPLERATE = 8000;
+  // (Mandatory) Configure the audio bit rate.
+  // Bit rates supported by Opus: [6000, 510000].
+  constexpr uint64_t DEFAULT_BITRATE = 6000;
+  // (Mandatory) Configure the audio channel count.
+  // Audio channel count supported by Opus: 1 and 2.
+  constexpr uint32_t DEFAULT_CHANNEL_COUNT = 1;
+  // (Mandatory) Configure the audio bit depth.
+  // Bit depth supported by Opus: SAMPLE_S16LE
+  constexpr OH_BitsPerSample SAMPLE_FORMAT = OH_BitsPerSample::SAMPLE_S16LE;
+  OH_AVFormat *format = OH_AVFormat_Create();
+  // Set the format.
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_CHANNEL_COUNT, DEFAULT_CHANNEL_COUNT);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_SAMPLE_RATE, DEFAULT_SAMPLERATE);
+  OH_AVFormat_SetLongValue(format, OH_MD_KEY_BITRATE, DEFAULT_BITRATE);
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_SAMPLE_FORMAT, SAMPLE_FORMAT);
+  // Configure the encoder.
+  ret = OH_AudioCodec_Configure(audioEnc_, format);
+  if (ret != AV_ERR_OK) {
+      // Handle exceptions.
+  }
+  ```
+  In addition to the parameters configured above, you can also configure the following optional parameters during the Configure phase:
+  - OH_MD_KEY_AUDIO_MAX_INPUT_BUFFER_SIZE: Configures the maximum input buffer size (in bytes) for the audio encoder. For frame-aligned encoders such as FLAC and MP3, setting this parameter enables the internal PCM caching mechanism, allowing input data to be submitted without frame-size alignment; the encoder automatically caches and splits frames. The actual buffer size is subject to encoder implementation limits. If the configured value exceeds the upper limit, it is capped at the upper limit (10 MB).
+  - OH_MD_KEY_AUDIO_ENCODER_PTS_MODE: Configures the output PTS mode of the audio encoder. The value type is [OH_AudioEncoderPTSMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-avcodec-base-h#oh_audioencoderptsmode). The PTS calculation method for output frames varies by mode:
+    - OH_AUDIO_ENCODER_PTS_MODE_DEFAULT: Default behavior. The PTS output method may vary across different encoders.
+    - OH_AUDIO_ENCODER_PTS_MODE_ZERO_START: PTS starts from 0 and increments by frame duration. This mode is suitable for scenarios where input PTS is not relied upon and timing needs to start from 0.
+    - OH_AUDIO_ENCODER_PTS_MODE_FIRST_INPUT_START: PTS starts from the PTS of the first input frame and increments by frame duration. This mode is suitable for scenarios where PTS continuity with the input stream must be maintained.
+  - OH_MD_KEY_AUDIO_ENCODER_ENABLE_SAMPLE_FORMAT_CONVERT: Configures the sample format conversion switch for the audio encoder. The value **1** enables conversion, and **0** disables it (default). The audio encoder natively supports a limited set of sample formats (for example, G711mu supports only SAMPLE_S16LE). When enabled, the encoder automatically converts the input PCM data to a format supported by the encoder for encoding, extending the supported input sample formats to SAMPLE_U8, SAMPLE_S16LE, SAMPLE_S24LE, SAMPLE_S32LE, and SAMPLE_F32LE. This is suitable for scenarios where the input PCM format differs from the encoder's native format.
+  ```
+  // Configure the maximum input buffer size of the encoder (optional). After this is set for FLAC/MP3, non-frame-aligned input data can be accepted. The value 4096 here is only a reference, and you can dynamically set it as needed.
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_MAX_INPUT_BUFFER_SIZE, 4096);
+  // Configure the encoder PTS output mode (optional).
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_ENCODER_PTS_MODE,
+      OH_AUDIO_ENCODER_PTS_MODE_FIRST_INPUT_START);
+  // Configure the encoder sample format conversion switch (optional). After this is enabled, more sample formats are supported for input.
+  OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_ENCODER_ENABLE_SAMPLE_FORMAT_CONVERT, 1);
+  ```
+5. Call **OH_AudioCodec_Prepare()** to prepare internal resources for the encoder.
+  The sample project wraps OH_AudioCodec_Prepare() in Config(). Config() first completes Configure() and callback registration, then calls OH_AudioCodec_Prepare() to prepare the encoder. The following snippet shows the preparation part:
+  ```
+  {
+      // Prepare the encoder.
+      int ret = OH_AudioCodec_Prepare(encoder_);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Prepare failed, ret: %{public}d", ret);
+  }
+  ```
+6. Call **OH_AudioCodec_Start()** to start the encoder.
+  ```
+  int32_t AudioEncoder::Start()
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      int ret = OH_AudioCodec_Start(encoder_);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Start failed, ret: %{public}d", ret);
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+7. Call **OH_AudioCodec_PushInputBuffer()** to write the data to encode. You should fill in complete input data before calling this API.
+  The method for determining the number of samples per frame (**SAMPLES_PER_FRAME**) is as follows:
+  AAC-LC encodes 1024 PCM samples per frame. Therefore, you are advised to input exactly 1024 samples at a time.
+  HE-AAC encodes 2048 PCM samples per frame. Therefore, you are advised to input exactly 2048 samples at a time.
+  For FLAC encoding, set **SAMPLES_PER_FRAME** based on the table below.
+  | Sample Rate | Sample Count |
+  | --- | --- |
+  | 8000 | 576 |
+  | 16000 | 1152 |
+  | 22050 | 2304 |
+  | 24000 | 2304 |
+  | 32000 | 2304 |
+  | 44100 | 4608 |
+  | 48000 | 4608 |
+  | 88200 | 8192 |
+  | 96000 | 8192 |
+  Data volume (in bytes) of a single encoding input: Number of samples (**SAMPLES_PER_FRAME**) * Number of channels * Number of bytes per sample.
+  In the case of FLAC encoding, use the table below to set the number of samples based on the sample rate to prevent possible file corruption.
+  ```
+  int32_t AudioEncoder::PushInputData(CodecBufferInfo &info)
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+      CHECK_AND_RETURN_RET_LOG(info.buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer is null");
+      int32_t ret = OH_AVBuffer_SetBufferAttr(info.buffer, &info.attr);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Set avbuffer attr failed");
+      ret = OH_AudioCodec_PushInputBuffer(encoder_, info.bufferIndex);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Push input data failed");
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+  This sample uses microphone recording (AudioCapturer) as the PCM data source. Recorded data is first written to an app-defined PCM cache. Once enough data is available for an input buffer, it is copied to an encoder input buffer and submitted to the encoder. The following example shows the input thread:
+  ```
+  void Recorder::AudioEncInputThread()
+  {
+      while (true) {
+          CHECK_AND_BREAK_LOG(!isEos_, "Work done, thread out");
+          CHECK_AND_BREAK_LOG(isStarted_, "Encoder input thread out");
+          if (isStopping_.load()) {
+              std::this_thread::sleep_for(std::chrono::milliseconds(AUDIO_INPUT_STOP_POLL_INTERVAL_MS));
+              continue;
+          }
+          if (!WaitForAudioInputFrame(5s)) {
+              continue;
+          }
+          std::shared_ptr<CodecBufferInfo> bufferInfo = audioEncContext_->inputBufferQueue.Dequeue();
+          std::shared_lock<std::shared_mutex> codecLock(audioEncContext_->codecMutex);
+          CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Audio buffer queue is empty, continue");
+          if (!SubmitAudioInputFrame(*bufferInfo, bufferInfo->buffer, false)) {
+              break;
+          }
+      }
+  }
+  ```
+  In the preceding example, **attr.flags** indicates the type of the buffer flag.
+  At the end, set flags to AVCODEC_BUFFER_FLAGS_EOS. In this sample, when recording ends, an input buffer is obtained, filled with zero-length data, marked with EOS, and submitted to the encoder.
+  ```
+  int32_t AudioEncoder::NotifyEndOfStream()
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      // Use an empty input buffer to carry EOS. Submit it even if there is no media data so that the encoder outputs the trailing data.
+      CodecBufferInfo bufferInfo;
+      auto buffer = GetInputBuffer(bufferInfo, TIMEOUT_US);
+      if (buffer == nullptr) {
+          AVCODEC_SAMPLE_LOGW("GetInputBuffer for EOS failed");
+          return AVCODEC_SAMPLE_ERR_ERROR;
+      }
+  
+      // EOS contains no valid audio bytes. The buffer returns to codec ownership immediately after PushInputBuffer is called.
+      bufferInfo.attr.size = 0;
+      bufferInfo.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+      int32_t ret = OH_AVBuffer_SetBufferAttr(buffer, &bufferInfo.attr);
+      if (ret != AV_ERR_OK) {
+          AVCODEC_SAMPLE_LOGE("SetBufferAttr for EOS failed, ret: %{public}d", ret);
+          return AVCODEC_SAMPLE_ERR_ERROR;
+      }
+  
+      bufferInfo.buffer = buffer;
+      ret = OH_AudioCodec_PushInputBuffer(encoder_, bufferInfo.bufferIndex);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+                               "PushInputBuffer for EOS failed, ret: %{public}d", ret);
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+  | Value | Description |
+  | --- | --- |
+  | AVCODEC_BUFFER_FLAGS_NONE | Indicates a common frame. |
+  | AVCODEC_BUFFER_FLAGS_EOS | Indicates an end-of-stream frame. |
+  | AVCODEC_BUFFER_FLAGS_CODEC_DATA | Indicates that the buffer contains codec-specific data. |
+8. Call **OH_AudioCodec_FreeOutputBuffer()** to release the encoded data.
+  Once you have retrieved the encoded stream, call **OH_AudioCodec_FreeOutputBuffer()** to free up the data.
+  ```
+  int32_t AudioEncoder::FreeOutputData(uint32_t bufferIndex)
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      int32_t ret = AVCODEC_SAMPLE_ERR_OK;
+      ret = OH_AudioCodec_FreeOutputBuffer(encoder_, bufferIndex);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Free output data failed");
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+  In this sample, encoded output is written to the muxer. Release the output buffer promptly after writing each frame. The following example shows output consumption:
+  ```
+  void Recorder::AudioEncOutputThread()
+  {
+      while (true) {
+          CHECK_AND_BREAK_LOG(isStarted_, "Work done, thread out");
+  
+          std::shared_ptr<CodecBufferInfo> bufferInfo = audioEncContext_->outputBufferQueue.Dequeue();
+          std::shared_lock<std::shared_mutex> codecLock(audioEncContext_->codecMutex);
+          CHECK_AND_BREAK_LOG(isStarted_, "Work done, thread out");
+          CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
+  
+          audioEncContext_->outputFrameCount++;
+          AVCODEC_SAMPLE_LOGW(
+              "Audio Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
+              audioEncContext_->outputFrameCount, bufferInfo->attr.size, bufferInfo->attr.flags, bufferInfo->attr.pts);
+          const bool isEosBuffer = (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+          int32_t writeRet = AVCODEC_SAMPLE_ERR_OK;
+          if (!isEosBuffer && bufferInfo->attr.size > 0) {
+              // Encode AAC only once. Write the same output buffer to the two muxers in sequence, then return it using its original index.
+              writeRet = muxer_->WriteSample(muxer_->GetAudioTrackId(), bufferInfo->buffer, bufferInfo->attr);
+              if (writeRet == AVCODEC_SAMPLE_ERR_OK && secondaryMuxer_ != nullptr) {
+                  writeRet = secondaryMuxer_->WriteSample(secondaryMuxer_->GetAudioTrackId(), bufferInfo->buffer,
+                      bufferInfo->attr);
+              }
+          }
+          int32_t ret = audioEncoder_->FreeOutputData(bufferInfo->bufferIndex);
+          CHECK_AND_BREAK_LOG(ret == AVCODEC_SAMPLE_ERR_OK, "Encoder output thread out");
+          if (writeRet != AVCODEC_SAMPLE_ERR_OK) {
+              AbortRecording("Write encoded audio sample failed");
+              break;
+          }
+          if (isEosBuffer) {
+              AVCODEC_SAMPLE_LOGI("Audio EOS processed, exiting output thread");
+              isAudioEos_.store(true);
+              videoEosCond_.notify_all();
+              break;
+          }
+      }
+      AVCODEC_SAMPLE_LOGI("Exit, frame count: %{public}u", audioEncContext_->inputFrameCount);
+  }
+  ```
+9. (Optional) Call **OH_AudioCodec_Flush()** to flush the encoder.
+  After **OH_AudioCodec_Flush()** is called, the current encoding queue is cleared.
+  To continue encoding, you must call **OH_AudioCodec_Start()** again.
+  Usage:
+  - To use the same encoder configuration after **AVCODEC_BUFFER_FLAGS_EOS** of the output buffer is set, call **OH_AudioCodec_Flush()** to refresh the encoder.
+  - If a recoverable error occurs during the execution (**OH_AudioCodec_IsValid()** returns **true**), you can call **OH_AudioCodec_Flush()** to refresh the encoder and then call **OH_AudioCodec_Start()** to start encoding again.
+  ```
+  int32_t AudioEncoder::Flush()
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      // Flush the encoder and clear the current queue. Call Start() afterward to restart encoding.
+      int32_t ret = OH_AudioCodec_Flush(encoder_);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Flush failed, ret: %{public}d", ret);
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+10. (Optional) Call **OH_AudioCodec_Reset()** to reset the encoder.
+  After **OH_AudioCodec_Reset()** is called, the encoder returns to the initialized state. The input and output buffers obtained before the reset cannot be used. You must call **OH_AudioCodec_Configure()** to reconfigure the encoder and then call **OH_AudioCodec_Start()** to start encoding again. Obtain the input and output buffers again after the encoder is started.
+  ```
+  int32_t AudioEncoder::Reset()
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      // Reset the encoder. Call Configure() again to configure it, and Start() to start it.
+      int32_t ret = OH_AudioCodec_Reset(encoder_);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Reset failed, ret: %{public}d", ret);
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+11. Call **OH_AudioCodec_Stop()** to stop the encoder.
+  After the encoder is stopped, you can call **OH_AudioCodec_Start()** to start it again. The input and output buffers obtained before the encoder is stopped cannot be reused. You must obtain them again after the encoder is started.
+  ```
+  int32_t AudioEncoder::Stop()
+  {
+      CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+  
+      int ret = Flush();
+      CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+                               "Flush failed, ret: %{public}d", ret);
+  
+      ret = OH_AudioCodec_Stop(encoder_);
+      CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Stop failed, ret: %{public}d", ret);
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```
+12. Call **OH_AudioCodec_Destroy()** to destroy the encoder instance and release resources.
+  Do not repeatedly destroy the encoder.
+  ```
+  int32_t AudioEncoder::Release()
+  {
+      if (encoder_ != nullptr) {
+          // Flush and stop the encoder before destruction. Do not destroy it more than once.
+          Flush();
+          Stop();
+          OH_AudioCodec_Destroy(encoder_);
+          encoder_ = nullptr;
+      }
+      return AVCODEC_SAMPLE_ERR_OK;
+  }
+  ```

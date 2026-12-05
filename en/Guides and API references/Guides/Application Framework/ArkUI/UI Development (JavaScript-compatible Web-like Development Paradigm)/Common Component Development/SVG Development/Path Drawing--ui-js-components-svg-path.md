@@ -1,0 +1,48 @@
+---
+title: "Path Drawing"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ui-js-components-svg-path
+fileName: ui-js-components-svg-path
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (JavaScript-compatible Web-like Development Paradigm) > Common Component Development > SVG Development"
+updated: "2026-12-02 11:51:45"
+---
+# Path Drawing
+
+The [<svg>](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-components-svg) component uses instructions **M** (start point), **H** (horizontal line), and **a** (drawing an arc to a specified position) to control a path and sets the fill colors to create a pie chart.
+
+```
+<!-- xxx.hml -->
+<div class="container">
+  <svg fill="#00FF00" x="100" y="400">
+    <path d="M300,200 h-150 a150 150 0 1 0 150 -150 z" fill="red" stroke="blue" stroke-width="5" >    
+    </path> 
+    <path d="M275,175 v-150 a150 150 0 0 0 -150 150 z" fill="yellow" stroke="blue" stroke-width="5">    
+    </path>
+  </svg>
+</div>
+```
+
+```
+/* xxx.css */
+.container {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  height: 1200px;
+  width: 600px;
+  background-color: #F1F3F5;
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/6c/v3/9LEhrQ_3SSuOD7HaOidMmg/en-us_image_0000002800109524.png?HW-CC-KV=V1&HW-CC-Date=20261205T130424Z&HW-CC-Expire=31536000000&HW-CC-Sign=1A4D7BDD272481991EB0691A26EBBBCCD36495CF83A0DB1426658DC43E16B2AD)
+
+- M/m = moveto. The parameters x and y indicate the x-axis and y-axis coordinates of the point to move to. After the pen is moved with the M command, only the pen is moved, and no line is drawn between the two points. Therefore, the M command often appears at the beginning of a path to indicate where to start drawing.
+- L/l = lineto. The parameters x and y indicate the x-axis and y-axis coordinates of a point. The L command draws a line segment between the current position and the new position (the point where the pen was before L).
+- H/h = horizontal lineto. Draws a horizontal line.
+- V/v = vertical lineto. Draws a vertical line.
+- C/c = curveto. Cubic Bezier curve. Sets three groups of coordinate parameters: x1 y1, x2 y2, x y.
+- S/s = smooth curveto. Cubic Bezier curve command. Sets two groups of coordinate parameters: x2 y2, x y.
+- Q/q = quadratic Bezier curve. Sets two groups of coordinate parameters: x1 y1, x y.
+- T/t = smooth quadratic Bezier curveto. Quadratic Bezier curve command. Sets the parameters: x y.
+- A/a = elliptical Arc. Arc command. Sets the parameters: rx ry x-axis-rotation (rotation angle) large-arc-flag (angle size) sweep-flag (arc direction) x y. large-arc-flag determines whether the arc is greater than or less than 180 degrees, where 0 indicates a small-angle arc and 1 indicates a large-angle arc. sweep-flag indicates the direction of the arc, where 0 indicates drawing the arc counterclockwise from the start point to the end point, and 1 indicates drawing the arc clockwise from the start point to the end point.
+- Z/z = closepath. Draws a straight line from the current point to the start point of the path.

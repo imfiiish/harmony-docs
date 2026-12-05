@@ -1,0 +1,434 @@
+---
+title: "Soft Keyboard Management"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-manage-keyboard
+fileName: arkts-manage-keyboard
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (ArkTS-based Declarative Development Paradigm) > Using Text"
+updated: "2026-12-02 11:51:15"
+---
+# Soft Keyboard Management
+
+The soft keyboard serves as a critical user interaction channel for text input. This topic explains how to control soft keyboard display and hiding when using system input components ([TextInput](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput), [TextArea](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textarea), [Search](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-search), and [RichEditor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-richeditor)).
+
+#### Displaying the Soft Keyboard
+
+By default, the soft keyboard automatically appears when an input component gains focus
+
+The following methods are as follows:
+
+1. Interactive focus: tapping, double-tapping, or long-pressing the input field
+2. Programmatic focus: using the [requestFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-uicontext-focuscontroller#requestfocus12) method or the [defaultFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-focus#defaultfocus9) attribute to transfer focus to the input box.
+3. External keyboard navigation: pressing **Tab**, **Shift+Tab**, or arrow keys (which shows the physical keyboard toolbar instead of the soft keyboard)
+
+The system distinguishes between system soft keyboards and custom keyboards. The [enableKeyboardOnFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textarea#enablekeyboardonfocus10) attribute affects system keyboard display but not custom keyboards. When **enableKeyboardOnFocus** is set to **false**, the system soft keyboard only appears when focus is acquired through clicking or key press interactions. **enableKeyboardOnFocus** does not affect custom keyboards. External physical keyboards suppress system soft keyboards but do not affect custom keyboards.
+
+#### Interactive Focus
+
+The following demonstrates soft keyboard behavior during input field tapping, double-tapping, or long-pressing.
+
+#### Programmatic Focus
+
+You can programmatically transfer focus to the input box, including using the [defaultFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-focus#defaultfocus9) attribute and the [requestFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-uicontext-focuscontroller#requestfocus12) method. For more details, see [Focus Handling](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-common-events-focus-event).
+
+The following example demonstrates transferring focus to a text input field and displaying the soft keyboard when a button is clicked.
+
+```
+struct RequestFocusShowKeyboard {
+  controller: TextInputController = new TextInputController();
+  @State inputValue: string = '';
+
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        Button('Input box requests focus').onClick(() => {
+          this.getUIContext().getFocusController().requestFocus('textInput1')
+        })
+        TextInput({ controller: this.controller, text: this.inputValue })
+          .id('textInput1')
+      }
+      .height('100%')
+      .width('80%')
+      .margin('10%')
+      .justifyContent(FlexAlign.Center)
+    }
+  }
+}
+```
+
+#### External Keyboard Navigation
+
+When a physical keyboard is connected, users can use **Tab**, **Shift+Tab**, or arrow keys to navigate focus. When focus moves to a input field, the physical keyboard's floating toolbar appears. For details, see [Focus Traversal Guidelines](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-common-events-focus-event#focus-traversal-guidelines).
+
+The following example demonstrates a scenario where, when an external keyboard is connected, pressing the **Tab** key multiple times transfers focus to the **TextInput** and displays the physical keyboard floating bar. Repeatedly pressing the **Tab** key cycles focus among the three page components. Focus transitions are visually indicated by the **Text** component's blue border and the **TextInput** component's blinking cursor. When the **TextInput** component gains focus, the cursor appears and the physical keyboard's floating toolbar is displayed.
+
+```
+struct TabKeyFocusShowKeyboard {
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        Text('Text.focusable(true)')
+          .focusable(true)
+
+        TextInput({ placeholder: 'TextInput' })
+
+        TextInput({ placeholder: 'TextInput' })
+      }
+      .height('100%')
+      .width('80%')
+      .margin('10%')
+      .justifyContent(FlexAlign.Center)
+    }
+  }
+}
+```
+
+#### Hiding the Soft Keyboard
+
+When a text input field gains focus, the soft keyboard appears. However, the keyboard does not automatically hide when the text input field loses focus. Instead, the keyboard's visibility depends on the next focused component: It remains visible if the new component requires text input, but hides if the component does not need the keyboard. Typically, only text input components require soft keyboard access.
+
+The soft keyboard hides in the following common scenarios when focus moves to components that do not require text input:
+
+1. Tapping the keyboard's close button
+2. Dragging selected text
+3. Swipe gestures on the text input field
+4. Page navigation
+5. Calling [TextInputController](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#textinputcontroller8)
+6. Moving focus to non-text-input components
+
+#### Keyboard Close Button
+
+The soft keyboard provides a close button that users can tap to hide the keyboard.
+
+The following example demonstrates this dismissal scenario:
+
+```
+struct CloseButtonClickKeyboard {
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        Blank()
+          .height(350)
+        Flex({ direction: FlexDirection.Row }) {
+          TextInput({ placeholder: 'TextInput' })
+        }
+        .width(250)
+      }
+      .height('100%')
+      .width('90%')
+      .padding('5%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/88/v3/Czd65D3rQHSDZTNtx59FHg/en-us_image_0000002800269108.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130419Z&HW-CC-Expire=31536000000&HW-CC-Sign=1CA1C2592E624ECE0068C0C95925AE1528A1CBBABF303D5A19DE0CDD39C2E2C5)
+
+#### Text Dragging
+
+Dragging selected text in the text input field automatically hides the keyboard. For details, see [Implementing Unified Drag and Drop](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-common-events-drag-event).
+
+The following example demonstrates keyboard dismissal during text dragging operations:
+
+```
+struct DragTextCloseKeyboard {
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        Blank()
+          .height(350)
+        Flex({ direction: FlexDirection.Row }) {
+          TextInput({ text: 'User actively drags text' })
+            .selectAll(true)
+            .defaultFocus(true)
+        }
+        .width(250)
+      }
+      .height('100%')
+      .width('90%')
+      .padding('5%')
+    }
+  }
+}
+```
+
+#### Swipe Gestures
+
+Swipe gestures hide the soft keyboard. The figure below demonstrates this dismissal scenario.
+
+#### Page Navigation
+
+Navigating away from the text input pages hides the keyboard.
+
+For details about the page navigation syntax, see [Page Routing](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-navigation-jump).
+
+Source page:
+
+```
+struct PageChangeSource {
+  // Create a navigation controller object and pass it to the Navigation component.
+  pathStack: NavPathStack = new NavPathStack()
+
+  build() {
+    NavDestination() {
+      Navigation(this.pathStack) {
+        Column({ space: 30 }) {
+          Blank().height(150)
+          TextInput({ placeholder: 'TextInput' })
+          Button('Jump to the next page')
+            .onClick(() => {
+              this.pathStack.pushPath({ name: 'pageChangeDestination' })
+            })
+        }
+        .height('100%')
+        .width('80%')
+        .margin('10%')
+      }
+      .title('Implement page navigation with Navigation')
+      .navDestination(pageChangeNavDestination)
+    }
+  }
+}
+```
+
+Destination page:
+
+```
+@Builder
+export function pageChangeDestinationBuilder() {
+  PageChangeDestination()
+}
+
+@Component
+struct PageChangeDestination {
+  pathStack: NavPathStack = new NavPathStack()
+  // Destination page
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        Text('This page contains no keyboard-requiring components')
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+    }
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
+  }
+}
+```
+
+Route configuration:
+
+Add the route table configuration to the **module.json5** file of the redirection target module.
+
+```
+{
+  "module": {
+    // ...
+    "routerMap": "$profile:route_map",
+    // ...
+  }
+}
+```
+
+Create the **route_map.json** file in the **resources/base/profile** directory of the project. Add the following configuration information:
+
+```
+// route_map.json
+{
+  "routerMap": [
+    {
+      "name": "pageChangeDestination",
+      "pageSourceFile": "src/main/ets/pages/PageChangeDestination.ets",
+      "buildFunction": "pageChangeDestinationBuilder"
+    }
+  ]
+}
+```
+
+#### TextInputController-Based Dismissal
+
+You can use [TextInputController](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#textinputcontroller8) to call [stopEditing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#stopediting10) to programmatically hide the keyboard.
+
+The following example shows how to hide the soft keyboard using the [TextInputController](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#textinputcontroller8).
+
+```
+struct TextInputControllerCloseKeyboard {
+  controller: TextInputController = new TextInputController();
+  @State inputValue: string = '';
+
+  build() {
+    NavDestination() {
+    Column({ space: 30 }) {
+      // Replace $r('app.string.close_keyboard') with the actual resource file. In this example, the value in the resource file is "close keyboard."
+      Button($r('app.string.close_keyboard')).onClick(() => {
+        this.controller.stopEditing()
+      })
+      TextInput({ controller: this.controller, text: this.inputValue })
+    }
+    .width('80%')
+    .height('100%')
+    .margin('10%')
+    .justifyContent(FlexAlign.Center)
+    }
+  }
+}
+```
+
+#### Focus Transfer
+
+Moving focus to non-input components automatically hides the soft keyboard.
+
+Methods for programmatically controlling focus transfer include [requestFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-uicontext-focuscontroller#requestfocus12) and [clearFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-uicontext-focuscontroller#clearfocus12). For more details, see [Focus Handling](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-common-events-focus-event).
+
+Compared with using text input controllers to exit edit mode, focus transfer offers better scalability for pages with multiple input fields, eliminating the need for configuring individual controllers for each text input.
+
+The following example demonstrates keyboard dismissal by transferring focus to a button using [requestFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-attributes-focus#requestfocus9):
+
+```
+struct RequestFocusCloseKeyBoard {
+  controller: TextInputController = new TextInputController();
+  @State inputValue: string = '';
+
+  build() {
+    NavDestination() {
+    Column({ space: 20 }) {
+      // Replace $r('app.string.button_get_focus') with the actual resource file. In this example, the value in the resource file is "Focused."
+      Button($r('app.string.button_get_focus')).onClick(() => {
+        this.getUIContext().getFocusController().requestFocus('button')
+      }).id('button')
+      TextInput({ controller: this.controller, text: this.inputValue })
+    }
+    .justifyContent(FlexAlign.Center)
+    .height('100%')
+    .width('80%')
+    .margin('10%')
+  }
+  }
+}
+```
+
+The following example demonstrates automatic soft keyboard dismissal when scrolling begins. As the scroll container [List](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-container-list) starts scrolling, the [clearFocus](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-uicontext-focuscontroller#clearfocus12) API clears current focus, transferring it to the page's root container node. Since root containers do not require soft keyboard input, the keyboard automatically hides.
+
+```
+struct ListScrollClearFocus {
+  private arr: number[] = Array.from<number, number>(
+    { length: 100 } as ArrayLike<number>,
+    (_, i: number) => i + 1
+  );
+
+  build() {
+    NavDestination() {
+      Column() {
+        List({ space: 20, initialIndex: 0 }) {
+          ForEach(this.arr, (item: number, index?: number) => {
+            ListItem() {
+              Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Center }) {
+                TextInput({ placeholder: 'TextInput ' + item })
+              }
+            }
+          }, (item: string) => item)
+        }
+        .onScrollStart(() => {
+          // Clear focus when the List starts scrolling to dismiss the keyboard.
+          this.getUIContext().getFocusController().clearFocus()
+        })
+        .width('80%')
+        .height('80%')
+        .margin('10%')
+      }
+      .justifyContent(FlexAlign.Center)
+    }
+  }
+}
+```
+
+#### FAQs
+
+You may encounter specific scenarios or customization requirements when working with soft keyboards. This section addresses common challenges to help you better manage keyboard behavior.
+
+#### Preventing Soft Keyboard Display When the Text Input Field Gains Focus
+
+**Question**
+
+How do I prevent the soft keyboard from appearing when tapping a text input field?
+
+**Analysis**
+
+By default, tapping a text input field triggers focus acquisition and automatically displays the system soft keyboard. However, when a custom keyboard is configured using [customKeyboard](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#customkeyboard10), the system keyboard is suppressed and the custom keyboard appears instead.
+
+**Answer**
+
+Configure an empty custom keyboard to prevent any keyboard display while maintaining the input field focus.
+
+The sample code is as follows:
+
+```
+struct EmptyCustomKeyboard {
+  controller: TextInputController = new TextInputController();
+  @State inputValue: string = '';
+
+  // Create a custom keyboard component.
+  @Builder
+  CustomKeyboardBuilder() {
+    Column() {
+    }
+  }
+
+  build() {
+    NavDestination() {
+      Column() {
+        TextInput({ placeholder: 'TextInput', controller: this.controller, text: this.inputValue })// Bind the custom keyboard.
+          .customKeyboard(this.CustomKeyboardBuilder())
+      }
+      .justifyContent(FlexAlign.Center)
+      .width('80%')
+      .margin('10%')
+      .height('100%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a9/v3/OogNU4cqSV-u5EKjLZ56Kw/en-us_image_0000002800109170.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130419Z&HW-CC-Expire=31536000000&HW-CC-Sign=433ECA9EE6F7772F1746F1D33FBCD43A6C521421AF15A46C9A1B1ED301D97716)
+
+#### Maintaining the Keyboard After the Send Action
+
+**Question**
+
+How do I keep the keyboard visible after the send button is tapped?
+
+**Analysis**
+
+The [enterKeyType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textarea#enterkeytype11) attribute configures the Enter key style, including send variants. Tapping the Enter key typically causes input fields to lose focus and dismiss the keyboard on non-TV devices.
+
+**Answer**
+
+Configure [enterKeyType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textarea#enterkeytype11) for the soft keyboard based on your needs. When **enterKeyType** is set to any value except **EnterKeyType.NEW_LINE**, the [onSubmit](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textarea#onsubmit14) event triggers on return key press. In the **onSubmit** callback of **TextArea**, call [keepEditableState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-textinput#keepeditablestate11) to maintain the edit state and keyboard visibility.
+
+The following example demonstrates a send-style Enter key that maintains keyboard visibility after being tapped:
+
+```
+struct KeepEditableStateOnSubmit {
+  build() {
+    NavDestination() {
+      Column({ space: 20 }) {
+        TextArea({ placeholder: 'Tap send to dismiss the keyboard' })
+          .enterKeyType(EnterKeyType.Send)
+
+        TextArea({ placeholder: 'Set keepEditableState in onSubmit; tapping send does not dismiss the keyboard' })
+          .enterKeyType(EnterKeyType.Send)
+          .onSubmit((enterKey: EnterKeyType, event: SubmitEvent) => {
+            // Call the keepEditableState method to keep the input box in editing state.
+            event.keepEditableState();
+          })
+      }
+      .justifyContent(FlexAlign.Center)
+      .height('100%')
+      .width('80%')
+      .margin('10%')
+    }
+  }
+}
+```

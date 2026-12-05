@@ -1,0 +1,361 @@
+---
+title: "image_animator.h"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-image-animator-h
+fileName: capi-image-animator-h
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkUI > C API > Header Files"
+updated: "2026-12-02 11:57:40"
+---
+# image_animator.h
+
+#### Overview
+
+Defines **ImageAnimator** node types for **NativeNode** APIs.
+
+**File to include:** <arkui/node_attributes/image_animator.h>
+
+**Library:** libace_ndk.z.so
+
+**System capability:** SystemCapability.ArkUI.ArkUI.Full
+
+**Since:** 12
+
+**Related module:** [ArkUI_NativeModule](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule)
+
+**Sample**: [NativeTypeSample](https://gitcode.com/HarmonyOS_Samples/guide-snippets/tree/master/ArkUISample/NativeType/native_type_sample)
+
+#### Summary
+
+#### Structs
+
+| Name | typedef Keyword | Description |
+| --- | --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo) | ArkUI_ImageAnimatorFrameInfo | Defines the image animation frame information. |
+
+#### Enums
+
+| Name | typedef Keyword | Description |
+| --- | --- | --- |
+| [ArkUI_AnimationStatus](#arkui_animationstatus) | ArkUI_AnimationStatus | Enumerates the playback states of the frame-by-frame animation. |
+
+#### Functions
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo* OH_ArkUI_ImageAnimatorFrameInfo_CreateFromString(char* src)](#oh_arkui_imageanimatorframeinfo_createfromstring) | Creates an image frame information object based on an image path, with the image format being SVG, PNG, or JPG. Both relative and absolute paths in the application sandbox are supported. |
+| [ArkUI_ImageAnimatorFrameInfo* OH_ArkUI_ImageAnimatorFrameInfo_CreateFromDrawableDescriptor(ArkUI_DrawableDescriptor* drawable)](#oh_arkui_imageanimatorframeinfo_createfromdrawabledescriptor) | Creates an image frame information object based on a **DrawableDescriptor** object, with the image format being Resource or PixelMap. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_Dispose(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_dispose) | Disposes of the pointer to an image frame information object. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_SetWidth(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t width)](#oh_arkui_imageanimatorframeinfo_setwidth) | Sets the image width. |
+| [int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetWidth(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_getwidth) | Obtains the image width. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_SetHeight(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t height)](#oh_arkui_imageanimatorframeinfo_setheight) | Sets the image height. |
+| [int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetHeight(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_getheight) | Obtains the image height. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_SetTop(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t top)](#oh_arkui_imageanimatorframeinfo_settop) | Sets the vertical coordinate of an image relative to the upper left corner of the component. |
+| [int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetTop(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_gettop) | Obtains the vertical coordinate of an image relative to the upper left corner of the component. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_SetLeft(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t left)](#oh_arkui_imageanimatorframeinfo_setleft) | Sets the horizontal coordinate of an image relative to the upper left corner of the component. |
+| [int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetLeft(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_getleft) | Obtains the horizontal coordinate of an image relative to the upper left corner of the component. |
+| [void OH_ArkUI_ImageAnimatorFrameInfo_SetDuration(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t duration)](#oh_arkui_imageanimatorframeinfo_setduration) | Sets the playback duration of an image. |
+| [int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetDuration(ArkUI_ImageAnimatorFrameInfo* imageInfo)](#oh_arkui_imageanimatorframeinfo_getduration) | Obtains the playback duration of an image. |
+
+#### Enumeration Description
+
+#### ArkUI_AnimationStatus
+
+```
+enum ArkUI_AnimationStatus
+```
+
+**Description**
+
+Enumerates the playback states of the frame-by-frame animation.
+
+**Since:** 12
+
+| Value | Description |
+| --- | --- |
+| ARKUI_ANIMATION_STATUS_INITIAL = 0 | The animation is in the initial state. |
+| ARKUI_ANIMATION_STATUS_RUNNING = 1 | The animation is being played. |
+| ARKUI_ANIMATION_STATUS_PAUSED = 2 | The animation is paused. |
+| ARKUI_ANIMATION_STATUS_STOPPED = 3 | The animation is stopped. |
+
+#### Function Description
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_CreateFromString()
+
+```
+ArkUI_ImageAnimatorFrameInfo* OH_ArkUI_ImageAnimatorFrameInfo_CreateFromString(char* src)
+```
+
+**Description**
+
+Creates an image frame information object based on an image path, with the image format being SVG, PNG, or JPG. Both relative and absolute paths in the application sandbox are supported. After the returned image frame information object is used, call [OH_ArkUI_ImageAnimatorFrameInfo_Dispose](#oh_arkui_imageanimatorframeinfo_dispose) to release it to prevent memory leakage.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| char* src | Pointer to the image path, which can be a relative or absolute path in the application sandbox. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* | Pointer to the image frame information object. After the object is used, call [OH_ArkUI_ImageAnimatorFrameInfo_Dispose](#oh_arkui_imageanimatorframeinfo_dispose) to release it to prevent memory leakage. If **src** is **NULL**, **NULL** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_CreateFromDrawableDescriptor()
+
+```
+ArkUI_ImageAnimatorFrameInfo* OH_ArkUI_ImageAnimatorFrameInfo_CreateFromDrawableDescriptor(ArkUI_DrawableDescriptor* drawable)
+```
+
+**Description**
+
+Creates an image frame information object based on an [ArkUI_DrawableDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-drawabledescriptor) object, with the image format being Resource or PixelMap. After the returned image frame information object is used, call [OH_ArkUI_ImageAnimatorFrameInfo_Dispose](#oh_arkui_imageanimatorframeinfo_dispose) to release it to prevent memory leakage.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_DrawableDescriptor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-drawabledescriptor)* drawable | Pointer to an **ArkUI_DrawableDescriptor** object created using Resource or PixelMap. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* | Pointer to the image frame information object. After the object is used, call [OH_ArkUI_ImageAnimatorFrameInfo_Dispose](#oh_arkui_imageanimatorframeinfo_dispose) to release it to prevent memory leakage. If **drawable** is **NULL**, **NULL** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_Dispose()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_Dispose(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Disposes of the pointer to an image frame information object.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_SetWidth()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_SetWidth(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t width)
+```
+
+**Description**
+
+Sets the image width.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+| int32_t width | Image width, in px. The value range is [0, +∞). |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_GetWidth()
+
+```
+int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetWidth(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Obtains the image width.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Image width, in px. If **imageInfo** is a null pointer or this parameter is not set, **0** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_SetHeight()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_SetHeight(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t height)
+```
+
+**Description**
+
+Sets the image height.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+| int32_t height | Image height, in px. The value range is [0, +∞). |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_GetHeight()
+
+```
+int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetHeight(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Obtains the image height.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Image height, in px. If **imageInfo** is a null pointer or this parameter is not set, **0** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_SetTop()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_SetTop(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t top)
+```
+
+**Description**
+
+Sets the vertical coordinate of an image relative to the upper left corner of the component.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+| int32_t top | Vertical coordinate of the image relative to the upper left corner of the component, in px. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_GetTop()
+
+```
+int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetTop(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Obtains the vertical coordinate of an image relative to the upper left corner of the component.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Vertical coordinate of the image relative to the upper left corner of the component, in px. If **imageInfo** is a null pointer or this parameter is not set, **0** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_SetLeft()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_SetLeft(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t left)
+```
+
+**Description**
+
+Sets the horizontal coordinate of an image relative to the upper left corner of the component.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+| int32_t left | Horizontal coordinate of the image relative to the upper left corner of the component, in px. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_GetLeft()
+
+```
+int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetLeft(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Obtains the horizontal coordinate of an image relative to the upper left corner of the component.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Horizontal coordinate of the image relative to the upper left corner of the component, in px. If **imageInfo** is a null pointer or this parameter is not set, **0** is returned. |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_SetDuration()
+
+```
+void OH_ArkUI_ImageAnimatorFrameInfo_SetDuration(ArkUI_ImageAnimatorFrameInfo* imageInfo, int32_t duration)
+```
+
+**Description**
+
+Sets the playback duration of an image.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+| int32_t duration | Playback duration of an image, in ms. The value range is [0, +∞). |
+
+#### OH_ArkUI_ImageAnimatorFrameInfo_GetDuration()
+
+```
+int32_t OH_ArkUI_ImageAnimatorFrameInfo_GetDuration(ArkUI_ImageAnimatorFrameInfo* imageInfo)
+```
+
+**Description**
+
+Obtains the playback duration of an image.
+
+**Since:** 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_ImageAnimatorFrameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-imageanimatorframeinfo)* imageInfo | Pointer to the image frame information object. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Playback duration of the image, in ms. If **imageInfo** is a null pointer or this parameter is not set, **0** is returned. |

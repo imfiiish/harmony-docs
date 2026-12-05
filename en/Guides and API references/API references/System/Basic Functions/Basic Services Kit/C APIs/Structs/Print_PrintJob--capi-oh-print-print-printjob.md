@@ -1,0 +1,47 @@
+---
+title: "Print_PrintJob"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-oh-print-print-printjob
+fileName: capi-oh-print-print-printjob
+lang: en
+section: "Guides and API references > API references > System > Basic Functions > Basic Services Kit > C APIs > Structs"
+updated: "2026-12-02 12:02:41"
+---
+# Print_PrintJob
+
+```
+typedef struct {...} Print_PrintJob
+```
+
+#### Overview
+
+Represents a print job, which is used to configure the attributes of a print job, including the number of copies, paper source, color mode, duplex mode, resolution, margin, orientation mode, print quality, document format, and advanced options. You can initiate a print job by populating this struct and submitting it to the print module API.
+
+**Since**: 12
+
+**Related module**: [OH_Print](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-oh-print)
+
+**Header file**: [ohprint.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h)
+
+#### Summary
+
+#### Member Variables
+
+| Name | Description |
+| --- | --- |
+| char *jobName | Task name, which identifies the print task and distinguishes it from other tasks. |
+| uint32_t *fdList | Array of file descriptors to be printed. This parameter must be used together with **fdListCount**. The value of **fdListCount** must be equal to the number of elements in this array. |
+| uint32_t fdListCount | Number of file descriptors to be printed. The value must be greater than or equal to 1, and must be the same as the length of the **fdList** array. |
+| char *printerId | Printer ID, which specifies the target printer. You can obtain a valid printer ID by calling the related query API, for example, [OH_Print_QueryPrinterList](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#oh_print_queryprinterlist). |
+| uint32_t copyNumber | Number of copies to print. The value must be greater than or equal to 1. |
+| char *paperSource | Paper source, which specifies the paper feeding mode. The available values depend on the paper source options supported by the printer. |
+| char *mediaType | Media type, which specifies the type of the printing media, such as ordinary paper, glossy paper, and photo paper. The available values depend on the media type options supported by the printer. |
+| char *pageSizeId | Paper size ID, which specifies the size of the paper to be printed, such as **ISO A4**, **Letter**, and **A3**. The available values depend on the size options supported by the printer. |
+| [Print_ColorMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#print_colormode) colorMode | Color mode. The color mode is suitable for documents (such as images) that require color display. The monochrome mode is suitable for printing plain text or drafts to save consumables. The automatic mode allows the system to automatically select the color mode. |
+| [Print_DuplexMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#print_duplexmode) duplexMode | Duplex mode. The single-sided mode is suitable for single-sided printing. The long-edge flip mode is suitable for documents that are turned vertically (such as books). The short-edge flip mode is suitable for documents that are turned horizontally (such as calendars). |
+| [Print_Resolution](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-oh-print-print-resolution) resolution | Print resolution, in dpi. A high resolution is suitable for printing fine content such as images, while a low resolution is suitable for printing plain text or drafts to save on consumables and printing time. |
+| [Print_Margin](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-oh-print-print-margin) printMargin | Print margin, in millimeters. You are advised to set the margin based on the document type and the minimum margin supported by the printer. If the margin is too small, the printed content may be cropped. |
+| bool borderless | Whether to print without margins. The value **true** means to print without margins, and **false** means the opposite. |
+| [Print_OrientationMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#print_orientationmode) orientationMode | Orientation mode. The portrait mode is suitable for printing regular documents. The landscape mode is suitable for printing wide content such as tables and charts. The reverse landscape mode is suitable for printing horizontal content that requires mirroring. The reverse portrait mode is suitable for printing vertical content that requires mirroring. If no mode is specified, the system automatically selects an orientation. |
+| [Print_Quality](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#print_quality) printQuality | Print quality. The high-quality mode is suitable for final output or formal documents. The normal mode is suitable for daily printing. The draft mode is suitable for quick preview to save consumables. |
+| [Print_DocumentFormat](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohprint-h#print_documentformat) documentFormat | MIME media type of the document, for example, PDF (application/pdf) or JPEG (image/jpeg). |
+| char *advancedOptions | Advanced options in JSON format. The following keys are supported: - **isReverse**: Boolean type, indicating whether to print in reverse order. - **isCollate**: Boolean type, indicating whether to print copies one by one. - **printPages**: integer type, indicating the number of pages to be printed. The value must be greater than or equal to 1. The default value is **1**. |

@@ -1,0 +1,26 @@
+---
+title: "Localization Kit"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/js-apidiff-localizationkit-5111
+fileName: js-apidiff-localizationkit-5111
+lang: en
+section: "Release Notes > HarmonyOS Version > More Versions > Earlier Versions > 5.1.1(19) > OS Capabilities > API Change List > APIs Introduced in 5.1.1(19) Beta1"
+updated: "2026-09-14 03:12:14"
+---
+# Localization Kit
+
+| Change Type | Old Version | New Version | d.ts File |
+| --- | --- | --- | --- |
+| Error code deleted | Class Name: System; API declaration: static getTemperatureName(type: TemperatureType): string; Difference: 401 | Class Name: System; API declaration: static getTemperatureName(type: TemperatureType): string; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: I18NUtil; API declaration: static getUnicodeWrappedFilePath(path: string, delimiter?: string, locale?: intl.Locale): string; Difference: 401 | Class Name: I18NUtil; API declaration: static getUnicodeWrappedFilePath(path: string, delimiter?: string, locale?: intl.Locale): string; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatByPattern(pattern: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: 401 | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatByPattern(pattern: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: 401 | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: SimpleDateTimeFormat; API declaration: format(date: Date): string; Difference: 401 | Class Name: SimpleDateTimeFormat; API declaration: format(date: Date): string; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: i18n; API declaration: export function getSimpleNumberFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleNumberFormat; Difference: 401 | Class Name: i18n; API declaration: export function getSimpleNumberFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleNumberFormat; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: SimpleNumberFormat; API declaration: format(value: number): string; Difference: 401 | Class Name: SimpleNumberFormat; API declaration: format(value: number): string; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: StyledNumberFormat; API declaration: format(value: number): StyledString; Difference: 401 | Class Name: StyledNumberFormat; API declaration: format(value: number): StyledString; Difference: NA | api/@ohos.i18n.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getIntPluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getIntPluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |
+| Error code deleted | Class Name: ResourceManager; API declaration: getDoublePluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: 401 | Class Name: ResourceManager; API declaration: getDoublePluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: NA | api/@ohos.resourceManager.d.ts |

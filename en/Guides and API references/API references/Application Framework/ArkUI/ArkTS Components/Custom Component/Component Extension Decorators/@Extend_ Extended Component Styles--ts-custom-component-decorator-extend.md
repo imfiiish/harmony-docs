@@ -1,0 +1,60 @@
+---
+title: "@Extend: Extended Component Styles"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-custom-component-decorator-extend
+fileName: ts-custom-component-decorator-extend
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkUI > ArkTS Components > Custom Component > Component Extension Decorators"
+updated: "2026-12-02 11:59:52"
+---
+# @Extend: Extended Component Styles
+
+The **@Extend** decorator is used to extend the styles of specified components. It supports defining multiple style attributes in a unified manner within the decorated function, and enables flexible style reuse through parameter passing. This is suitable for scenarios where the same styles need to be applied to multiple components, reducing style code duplication.
+
+See the development guide: [@Extend Decorator: Defining Extended Component Styles](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-extend).
+
+- The initial APIs of this decorator are supported since API version 7. Newly added APIs will be marked with a superscript to indicate their earliest API version.
+
+#### @Extend
+
+const Extend: MethodDecorator & ((value: any) => MethodDecorator)
+
+**Widget capability**: This API can be used in ArkTS widgets since API version 9.
+
+**Atomic service API**: This API can be used in atomic services since API version 11.
+
+**System capability:** SystemCapability.ArkUI.ArkUI.Full
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| value | any | Yes | Target built-in UI component type (such as **Text** and **Column**) for which the style is to be extended. Pass in the component type rather than a component instance. Custom components are not supported. The style attributes defined in the **@Extend** decorator will be bound to this component type, so that they can be called on the component in a chained manner. |
+
+**Return value**
+
+| Type | Description |
+| --- | --- |
+| MethodDecorator | Method decorator. Developers do not need to pay attention to this return value. |
+
+**Example**
+
+```
+@Extend(Text)
+function fancy(fontSize: number) {
+  .fontColor(Color.Red)
+  .fontSize(fontSize)
+}
+
+@Entry
+@Component
+struct FancyUse {
+  build() {
+    Row({ space: 10 }) {
+      Text('Fancy')
+        .fancy(16)
+      Text('Fancy')
+        .fancy(24)
+    }
+  }
+}
+```

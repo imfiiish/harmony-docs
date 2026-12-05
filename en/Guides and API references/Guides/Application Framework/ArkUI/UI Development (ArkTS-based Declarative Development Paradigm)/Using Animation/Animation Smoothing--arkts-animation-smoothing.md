@@ -1,0 +1,144 @@
+---
+title: "Animation Smoothing"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-animation-smoothing
+fileName: arkts-animation-smoothing
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (ArkTS-based Declarative Development Paradigm) > Using Animation"
+updated: "2026-12-02 11:51:14"
+---
+# Animation Smoothing
+
+In addition to running animations, the UI also interacts with users in real time. It must respond immediately to changes in user behavior. For example, if the user swipes up to exit during an application launch, the UI should immediately transition from the startup animation to the exit animation, rather than finishing the startup animation before exiting. For scenarios such as desktop page-turning, where an animation is triggered from finger-following to finger-lift, the initial velocity of the post-lift animation should inherit the gesture velocity to avoid a sense of stutter caused by velocity discontinuity. For these and similar scenarios, the system provides capabilities for smooth transitions between animations and between gestures and animations, while minimizing development complexity.
+
+#### Animation-to-Animation Continuity
+
+Assume that there is a running animation for an animatable property. If the end value of the property changes due to an operation on the UI, you can create a new animation for it, by changing the property value in the [animateTo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-explicit-animation) closure or by changing the input parameter value of the [animation](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-animatorproperty) API. The system then automatically connects the previous animation with the new animation. You only need to focus on the implementation of the current single animation.
+
+The following example demonstrates how clicking the **Click** button changes the scale property of the red square. When you click **Click** repeatedly, the target value of the **scale** property changes continuously, and the animation smoothly moves toward the new target value.
+
+```
+import { curves } from '@kit.ArkUI';
+
+class SetAnimationVariables {
+  isAnimation: boolean = true
+
+  set(): void {
+    this.isAnimation = !this.isAnimation;
+  }
+}
+
+@Entry
+@Component
+struct AnimationToAnimationDemo {
+  // Step 1: Declare the related state variable.
+  @State animationController: SetAnimationVariables = new SetAnimationVariables();
+
+  build() {
+    Column() {
+      Text('ArkUI')
+        .fontWeight(FontWeight.Bold)
+        .fontSize(12)
+        .fontColor(Color.White)
+        .textAlign(TextAlign.Center)
+        .borderRadius(10)
+        .backgroundColor(0xf56c6c)
+        .width(100)
+        .height(100)
+        .scale({
+          // Step 2: Set the declared state variable to the related animatable property.
+          x: this.animationController.isAnimation ? 2 : 1,
+          y: this.animationController.isAnimation ? 2 : 1
+        })
+        .animation({ curve: curves.springMotion(0.4, 0.8) }) // Step 4: Enable animation. When the animation target value changes, the system automatically applies smooth transition.
+
+      Button('Click')
+        .margin({ top: 200 })
+        .onClick(() => {
+          // Step 3: Change the state variable value through the click event, which updates the property value.
+          this.animationController.set()
+        })
+    }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.Center)
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/13/v3/GPDg5RV3QR6SyYFl5gbG_Q/en-us_image_0000002800109350.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130421Z&HW-CC-Expire=31536000000&HW-CC-Sign=123FF109BDA15257A1D2B961FE9FCB5E481B6217FE45F7CBE40AAADE65B6D402)
+
+#### Smoothing Between Gestures and Animations
+
+In scenarios where gestures are used, a property change is generally triggered when the user places or moves their finger (or fingers) on the screen, and continues after the user lifts their finger (or fingers) off the screen until the end value of the property is reached.
+
+The initial velocity of the property change after the user lifts their finger (or fingers) should be consistent with the velocity of the property change at the moment before the user lifts their finger (or fingers). If the former is **0**, it feels like a running car stops suddenly, an unusual abrupt change not comfortable to users.
+
+For scenarios where a transition is needed between [touch events](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-universal-events-touch) and [animations](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-animation) (such as list scrolling), a property animation using the follow-hand spring curve can be applied each time a component attribute is changed during the follow-hand phase. When the user lifts their finger, the lift-finger spring curve is used to generate the property animation for the lift-finger phase. For animations that use the [springMotion](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-curve#curvesspringmotion9) curve, the animation in the lift-finger phase automatically inherits the velocity from the follow-hand phase animation, starting from the current position of the follow-hand animation and moving to the specified target attribute value.
+
+The following example implements a ball moving smoothly with the gesture.
+
+```
+import { curves } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
+const TAG: string = '[AnimatorTest]';
+
+@Entry
+@Component
+struct SpringMotionDemo {
+  // Step 1: Declare the related state variable.
+  @State positionX: number = 100;
+  @State positionY: number = 100;
+  diameter: number = 50;
+
+  build() {
+    Column() {
+      Row() {
+        Circle({ width: this.diameter, height: this.diameter })
+          .fill(Color.Blue)
+          .position ({x: this.positionX, y: this.positionY})// Step 2: Set the declared state variable to the related animatable property.
+          .onTouch((event?: TouchEvent) => {
+            // Step 3: Change the state variable value for the time when the user places or moves their finger (or fingers) on the screen and use responsiveSpringMotion for movement toward the new value.
+            if (event) {
+              if (event.type === TouchType.Move) {
+                // When the user places or moves their finger on the screen, use the responsiveSpringMotion curve.
+                this.getUIContext()?.animateTo({ curve: curves.responsiveSpringMotion() }, () => {
+                  // Subtract the radius so that the center of the ball moves to where the finger is placed.
+                  this.positionX = event.touches[0].windowX - this.diameter / 2;
+                  this.positionY = event.touches[0].windowY - this.diameter / 2;
+                  hilog.info(DOMAIN, TAG, `move, animateTo x:${this.positionX}, y:${this.positionY}`);
+                })
+              } else if (event.type === TouchType.Up) {
+                // Step 4: Set the end value of the state variable for after the user lifts their finger (or fingers), and use springMotion for movement toward the new value. The springMotion animation inherits the previous velocity.
+                this.getUIContext()?.animateTo({ curve: curves.springMotion() }, () => {
+                  this.positionX = 100;
+                  this.positionY = 100;
+                  hilog.info(DOMAIN, TAG, `touchUp, animateTo x:100, y:100`);
+                })
+              }
+            }
+          })
+      }
+      .width('100%').height('80%')
+      .clip(true) // If the ball moves beyond the parent component, it is invisible.
+      .backgroundColor(Color.Orange)
+
+      Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Start, justifyContent: FlexAlign.Center }) {
+        // Replace $r('app.string.drag') with the actual resource file. In this example, the value in the resource file is "Drag the ball."
+        Text($r('app.string.drag')).fontSize(16)
+      }
+      .width('100%')
+
+      Row() {
+        // Replace $r('app.string.location') with the actual resource file. In this example, the value in the resource file is "Clicked at:".
+        Text($r('app.string.location') + ' [x: ' + Math.round(this.positionX) + ', y:' + Math.round(this.positionY) + ']').fontSize(16)
+      }
+      .padding(10)
+      .width('100%')
+    }.height('100%').width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/f6/v3/6Y_7LuM0T_GR9EM7cdLB5A/en-us_image_0000002828549247.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130421Z&HW-CC-Expire=31536000000&HW-CC-Sign=4126B65095BF0462D3D34BB097CBF015DB3B56DF14BE0024FB2944F795A47339)

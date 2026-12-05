@@ -1,0 +1,233 @@
+---
+title: "arkweb_type.h"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkweb-type-h
+fileName: capi-arkweb-type-h
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkWeb > C API > Header Files"
+updated: "2026-12-02 11:57:19"
+---
+# arkweb_type.h
+
+#### Overview
+
+Defines the native common types of ArkWeb.
+
+**File to include**: <web/arkweb_type.h>
+
+**Library**: libohweb.so
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+**Since**: 12
+
+**Related module**: [Web](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web)
+
+#### Summary
+
+#### Structs
+
+| Name | typedef Keyword | Description |
+| --- | --- | --- |
+| [ArkWeb_JavaScriptBridgeData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptbridgedata) | ArkWeb_JavaScriptBridgeData | Defines the JavaScript Bridge data. |
+| [ArkWeb_WebMessage*](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessage8h) | ArkWeb_WebMessagePtr | Defines a pointer to the post message. |
+| [ArkWeb_JavaScriptValue*](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptvalue8h) | ArkWeb_JavaScriptValuePtr | Defines a pointer to the JavaScript data. |
+| [ArkWeb_WebMessagePort*](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessageport8h) | ArkWeb_WebMessagePortPtr | Defines a pointer to the message port. |
+| [ArkWeb_JavaScriptObject](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptobject) | ArkWeb_JavaScriptObject | Defines a JavaScript object to inject. |
+| [ArkWeb_ProxyMethod](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-proxymethod) | ArkWeb_ProxyMethod | Defines a proxy method to inject. |
+| [ArkWeb_ProxyMethodWithResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-proxymethodwithresult) | ArkWeb_ProxyMethodWithResult | Defines a proxy method with result to inject. |
+| [ArkWeb_ProxyObject](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-proxyobject) | ArkWeb_ProxyObject | Defines a proxy object to inject. |
+| [ArkWeb_ProxyObjectWithResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-proxyobjectwithresult) | ArkWeb_ProxyObjectWithResult | Defines a proxy object with result to inject. |
+| [ArkWeb_ControllerAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-controllerapi) | ArkWeb_ControllerAPI | Defines a native controller API. Before calling the API, you are advised to use **ARKWEB_MEMBER_MISSING** to check whether the function struct has the corresponding pointer to avoid crash caused by mismatch between the SDK and the device ROM. The controller APIs must be called on the UI thread through **OH_ArkWeb_GetNativeAPI**. |
+| [ArkWeb_ComponentAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-componentapi) | ArkWeb_ComponentAPI | Defines a native component API. |
+| [ArkWeb_WebMessagePortAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessageportapi) | ArkWeb_WebMessagePortAPI | Defines a native message port API. Before calling the API, you are advised to use **ARKWEB_MEMBER_MISSING** to check whether the function struct has the corresponding pointer to avoid crash caused by mismatch between the SDK and the device ROM. The WebMessagePort APIs must be called on the UI thread through **OH_ArkWeb_GetNativeAPI**. |
+| [ArkWeb_WebMessageAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessageapi) | ArkWeb_WebMessageAPI | Defines a native post message API. Before calling the API, you are advised to use **ARKWEB_MEMBER_MISSING** to check whether the function struct has the corresponding pointer to avoid crash caused by mismatch between the SDK and the device ROM. The WebMessage APIs must be called on the UI thread through **OH_ArkWeb_GetNativeAPI**. |
+| [ArkWeb_CookieManagerAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-cookiemanagerapi) | ArkWeb_CookieManagerAPI | Defines the CookieManager API of ArkWeb. Before calling the API, you are advised to use **ARKWEB_MEMBER_MISSING** to check whether the function struct has the corresponding pointer to avoid crash caused by mismatch between the SDK and the device ROM. The CookieManager APIs must be called on the UI thread through **OH_ArkWeb_GetNativeAPI**. |
+| [ArkWeb_JavaScriptValueAPI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptvalueapi) | ArkWeb_JavaScriptValueAPI | Defines the JavaScriptValue API of ArkWeb. Before calling the API, you are advised to use **ARKWEB_MEMBER_MISSING** to check whether the function struct has the corresponding pointer to avoid crash caused by mismatch between the SDK and the device ROM. |
+
+#### Enums
+
+| Name | typedef Keyword | Description |
+| --- | --- | --- |
+| [ArkWeb_WebMessageType](#arkweb_webmessagetype) | ArkWeb_WebMessageType | Enumerates the data types of post message. |
+| [ArkWeb_JavaScriptValueType](#arkweb_javascriptvaluetype) | ArkWeb_JavaScriptValueType | Enumerates the JavaScript data types. |
+
+#### Functions
+
+| Name | typedef Keyword | Description |
+| --- | --- | --- |
+| [typedef void (*ArkWeb_OnJavaScriptCallback)(const char* webTag, const ArkWeb_JavaScriptBridgeData* data, void* userData)](#arkweb_onjavascriptcallback) | ArkWeb_OnJavaScriptCallback | Called when the injected JavaScript is executed. |
+| [typedef void (*ArkWeb_OnJavaScriptProxyCallback)(const char* webTag, const ArkWeb_JavaScriptBridgeData* dataArray, size_t arraySize, void* userData)](#arkweb_onjavascriptproxycallback) | ArkWeb_OnJavaScriptProxyCallback | Called when the proxy method is executed. |
+| [typedef ArkWeb_JavaScriptValuePtr (*ArkWeb_OnJavaScriptProxyCallbackWithResult)(const char* webTag, const ArkWeb_JavaScriptBridgeData* dataArray, size_t arraySize, void* userData)](#arkweb_onjavascriptproxycallbackwithresult) | ArkWeb_OnJavaScriptProxyCallbackWithResult | Called when the proxy method is executed. |
+| [typedef void (*ArkWeb_OnComponentCallback)(const char* webTag, void* userData)](#arkweb_oncomponentcallback) | ArkWeb_OnComponentCallback | Called when a component event notification is sent. |
+| [typedef void (*ArkWeb_OnScrollCallback)(const char* webTag, void* userData, double x, double y)](#arkweb_onscrollcallback) | ArkWeb_OnScrollCallback | Called when the **Web** component is scrolled. |
+| [typedef void (*ArkWeb_OnMessageEventHandler)(const char* webTag, const ArkWeb_WebMessagePortPtr port, const ArkWeb_WebMessagePtr message, void* userData)](#arkweb_onmessageeventhandler) | ArkWeb_OnMessageEventHandler | Called when a post message is sent from the HTML page. |
+
+#### Macros
+
+| Name | Description |
+| --- | --- |
+| ARKWEB_MEMBER_EXISTS(s, f) ((intptr_t) & ((s)->f) - (intptr_t)(s) + sizeof((s)->f) <= *reinterpret_cast<size_t*>(s)) | Whether a member variable exists in the struct. **Since**: 12 |
+| ARKWEB_MEMBER_MISSING(s, f) (!ARKWEB_MEMBER_EXISTS(s, f) \|\| !((s)->f)) | If the member variable exists in the struct, **false** is returned. Otherwise, **true** is returned. **Since**: 12 |
+
+#### Enum Description
+
+#### ArkWeb_WebMessageType
+
+```
+enum ArkWeb_WebMessageType
+```
+
+**Description**
+
+Enumerates the data types of post message.
+
+**Since**: 12
+
+| Enumerated Value | Description |
+| --- | --- |
+| ARKWEB_NONE = 0 | Error data. |
+| ARKWEB_STRING | String data. |
+| ARKWEB_BUFFER | Byte stream data. |
+
+#### ArkWeb_JavaScriptValueType
+
+```
+enum ArkWeb_JavaScriptValueType
+```
+
+**Description**
+
+Enumerates the JavaScript data types.
+
+**Since**: 18
+
+| Enumerated Value | Description |
+| --- | --- |
+| ARKWEB_JAVASCRIPT_NONE = 0 | Error data. |
+| ARKWEB_JAVASCRIPT_STRING | String data. |
+| ARKWEB_JAVASCRIPT_BOOL | Boolean data. |
+
+#### Function Description
+
+#### ArkWeb_OnJavaScriptCallback()
+
+```
+typedef void (*ArkWeb_OnJavaScriptCallback)(const char* webTag, const ArkWeb_JavaScriptBridgeData* data, void* userData)
+```
+
+**Description**
+
+Called when the injected JavaScript is executed.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| const [ArkWeb_JavaScriptBridgeData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptbridgedata)* data | JavaScriptBridge data. |
+| void* userData | Pointer to user-defined data. |
+
+#### ArkWeb_OnJavaScriptProxyCallback()
+
+```
+typedef void (*ArkWeb_OnJavaScriptProxyCallback)(const char* webTag, const ArkWeb_JavaScriptBridgeData* dataArray, size_t arraySize, void* userData)
+```
+
+**Description**
+
+Called when the proxy method is executed.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| const [ArkWeb_JavaScriptBridgeData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptbridgedata)* dataArray | Pointer to data array. |
+| size_t arraySize | Array size. |
+| void* userData | Pointer to user-defined data. |
+
+#### ArkWeb_OnJavaScriptProxyCallbackWithResult()
+
+```
+typedef ArkWeb_JavaScriptValuePtr (*ArkWeb_OnJavaScriptProxyCallbackWithResult)(const char* webTag, const ArkWeb_JavaScriptBridgeData* dataArray, size_t arraySize, void* userData)
+```
+
+**Description**
+
+Called when the proxy method is executed.
+
+**Since**: 18
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| const [ArkWeb_JavaScriptBridgeData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-javascriptbridgedata)* dataArray | Pointer to data array. |
+| size_t arraySize | Array size. |
+| void* userData | Pointer to user-defined data. |
+
+#### ArkWeb_OnComponentCallback()
+
+```
+typedef void (*ArkWeb_OnComponentCallback)(const char* webTag, void* userData)
+```
+
+**Description**
+
+Called when a component event notification is sent.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| void* userData | Pointer to user-defined data. |
+
+#### ArkWeb_OnScrollCallback()
+
+```
+typedef void (*ArkWeb_OnScrollCallback)(const char* webTag, void* userData, double x, double y)
+```
+
+**Description**
+
+Called when the **Web** component is scrolled.
+
+**Since**: 18
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| void* userData | Pointer to user-defined data. |
+| double x | Scrolling offset of the X axis. |
+| double y | Scrolling offset of the Y axis. |
+
+#### ArkWeb_OnMessageEventHandler()
+
+```
+typedef void (*ArkWeb_OnMessageEventHandler)(const char* webTag, const ArkWeb_WebMessagePortPtr port, const ArkWeb_WebMessagePtr message, void* userData)
+```
+
+**Description**
+
+Called when a post message is sent from the HTML page.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| const char* webTag | Name of the **Web** component. |
+| const [ArkWeb_WebMessagePortPtr](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessageport8h) port | Post message port. |
+| const [ArkWeb_WebMessagePtr](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-web-arkweb-webmessage8h) message | Post message data. |
+| void* userData | Pointer to user-defined data. |

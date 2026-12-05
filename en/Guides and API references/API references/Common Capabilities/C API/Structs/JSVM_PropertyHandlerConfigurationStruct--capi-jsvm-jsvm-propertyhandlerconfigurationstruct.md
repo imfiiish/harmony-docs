@@ -1,0 +1,135 @@
+---
+title: "JSVM_PropertyHandlerConfigurationStruct"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-jsvm-jsvm-propertyhandlerconfigurationstruct
+fileName: capi-jsvm-jsvm-propertyhandlerconfigurationstruct
+lang: en
+section: "Guides and API references > API references > Common Capabilities > C API > Structs"
+updated: "2026-12-02 11:53:38"
+---
+# JSVM_PropertyHandlerConfigurationStruct
+
+```
+typedef struct {...} JSVM_PropertyHandlerConfigurationStruct
+```
+
+#### Overview
+
+Defines a struct for triggering the corresponding callback when the getter, setter, deleter, or enumerator of an object is executed.
+
+**Use scenario**: Scenarios where the property operations of JavaScript objects need to be intercepted and processed, such as implementing dynamic property access control and building proxy objects or property listening mechanisms.
+
+**Problem solved**: Provides a mechanism to intercept and customize the property operation behavior of objects, allowing custom logic to be executed during operations such as property read, write, and delete.
+
+**Benefits**: Enhances the flexibility and controllability of object operations, and simplifies the implementation logic of property interception.
+
+**System capability:** SystemCapability.ArkCompiler.JSVM
+
+**Since**: 12
+
+**Related module**: [JSVM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-jsvm)
+
+**Header file**: [jsvm_types.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-jsvm-types-h)
+
+#### Summary
+
+#### Member Variables
+
+| Name | Description |
+| --- | --- |
+| [JSVM_Value](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-jsvm-jsvm-value--8h) namedPropertyData | Data used for name property callback. |
+| [JSVM_Value](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-jsvm-jsvm-value--8h) indexedPropertyData | Data used for index property callback. |
+
+#### Callback Members
+
+| Name | Description |
+| --- | --- |
+| [JSVM_Value (JSVM_CDECL* genericNamedPropertyGetterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value thisArg,JSVM_Value namedPropertyData)](#genericnamedpropertygettercallback) | Callback triggered by obtaining the name property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericNamedPropertySetterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value property,JSVM_Value thisArg,JSVM_Value namedPropertyData)](#genericnamedpropertysettercallback) | Callback triggered by setting the name property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericNamedPropertyDeleterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value thisArg,JSVM_Value namedPropertyData)](#genericnamedpropertydeletercallback) | Callback triggered by deleting the name property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericNamedPropertyEnumeratorCallback)(JSVM_Env env,JSVM_Value thisArg,JSVM_Value namedPropertyData)](#genericnamedpropertyenumeratorcallback) | Callback triggered by obtaining all name properties of an object. |
+| [JSVM_Value (JSVM_CDECL* genericIndexedPropertyGetterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value thisArg,JSVM_Value indexedPropertyData)](#genericindexedpropertygettercallback) | Callback triggered by obtaining the index property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericIndexedPropertySetterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value property,JSVM_Value thisArg,JSVM_Value indexedPropertyData)](#genericindexedpropertysettercallback) | Callback triggered by setting the index property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericIndexedPropertyDeleterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value thisArg,JSVM_Value indexedPropertyData)](#genericindexedpropertydeletercallback) | Callback triggered by deleting the index property of an instance object. |
+| [JSVM_Value (JSVM_CDECL* genericIndexedPropertyEnumeratorCallback)(JSVM_Env env,JSVM_Value thisArg,JSVM_Value indexedPropertyData)](#genericindexedpropertyenumeratorcallback) | Callback triggered by obtaining all index properties of an object. |
+
+#### Callback Member Description
+
+#### genericNamedPropertyGetterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericNamedPropertyGetterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value thisArg,JSVM_Value namedPropertyData)
+```
+
+**Description**
+
+Callback triggered by obtaining the name property of an instance object.
+
+#### genericNamedPropertySetterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericNamedPropertySetterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value property,JSVM_Value thisArg,JSVM_Value namedPropertyData)
+```
+
+**Description**
+
+Callback triggered by setting the name property of an instance object.
+
+#### genericNamedPropertyDeleterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericNamedPropertyDeleterCallback)(JSVM_Env env,JSVM_Value name,JSVM_Value thisArg,JSVM_Value namedPropertyData)
+```
+
+**Description**
+
+Callback triggered by deleting the name property of an instance object.
+
+#### genericNamedPropertyEnumeratorCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericNamedPropertyEnumeratorCallback)(JSVM_Env env,JSVM_Value thisArg,JSVM_Value namedPropertyData)
+```
+
+**Description**
+
+Callback triggered by obtaining all name properties on an object.
+
+#### genericIndexedPropertyGetterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericIndexedPropertyGetterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value thisArg,JSVM_Value indexedPropertyData)
+```
+
+**Description**
+
+Callback triggered by obtaining the index property of an instance object.
+
+#### genericIndexedPropertySetterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericIndexedPropertySetterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value property,JSVM_Value thisArg,JSVM_Value indexedPropertyData)
+```
+
+**Description**
+
+Callback triggered by setting the index property of an instance object.
+
+#### genericIndexedPropertyDeleterCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericIndexedPropertyDeleterCallback)(JSVM_Env env,JSVM_Value index,JSVM_Value thisArg,JSVM_Value indexedPropertyData)
+```
+
+**Description**
+
+Callback triggered by deleting the index property of an instance object.
+
+#### genericIndexedPropertyEnumeratorCallback()
+
+```
+JSVM_Value (JSVM_CDECL* genericIndexedPropertyEnumeratorCallback)(JSVM_Env env,JSVM_Value thisArg,JSVM_Value indexedPropertyData)
+```
+
+**Description**
+
+Callback triggered by obtaining all index properties on an object.

@@ -1,0 +1,114 @@
+---
+title: "Modifying Devices Bound to a Profile"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-provision-api-update-provision-0000002469198766
+fileName: agc-help-provision-api-update-provision-0000002469198766
+lang: en
+section: "Listing, Distribution & Ops > Release > AppGallery Connect (HarmonyOS 5 or Later) > Open Capabilities of AppGallery Connect > AppGallery Connect API > Provisioning API Reference"
+updated: "2026-04-03 06:34:15"
+---
+# Modifying Devices Bound to a Profile
+
+#### Function
+
+This API is used to modify the debugging devices bound to a debug profile or modify the testing devices bound to a profile for app release on a specific device.
+
+Devices can be modified only when the debug profile or profile for app release on a specific device is valid.
+
+#### Prototype
+
+|  |  |
+| --- | --- |
+| Protocol | HTTPS PUT |
+| Direction | Your server -> Huawei server |
+| URL | https://connect-api.cloud.huawei.com/api/publish/v3/provision |
+| Data Format | Request: Content-Type: application/json Response: Content-Type: application/json |
+
+#### Request Parameters
+
+#### Header
+
+This API supports the Service Account, API client, and OAuth client modes. For details about their differences, please refer to [Obtaining Authorization from the Server](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-connect-api-obtain-server-auth-0000002271134661).
+
+**Service Account mode**
+
+| Parameter | Mandatory | Type | Description |
+| --- | --- | --- | --- |
+| Authorization | Yes | String | Authorization information in **Authorization: Bearer *${JWT}** format. Here *JWT* is the authentication token obtained when you [obtain authorization using the Service Account mode](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-connect-api-obtain-server-auth-0000002271134661#section104621343151212). |
+
+**API client mode**
+
+| Parameter | Mandatory | Type | Description |
+| --- | --- | --- | --- |
+| client_id | Yes | String | Client ID. For details about how to obtain the value, please refer to [Creating an API Client](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-connect-api-obtain-server-auth-0000002271134661#section103mcpsimp). |
+| Authorization | Yes | String | Authorization information in **Authorization: Bearer ${****access_token****}** format. In the format, *access_token* is obtained in [Obtaining a Token](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-connect-api-obtain-server-auth-0000002271134661#section09831133141712). |
+
+**OAuth client mode**
+
+| Parameter | Mandatory | Type | Description |
+| --- | --- | --- | --- |
+| teamId | Yes | String(64) | ID of the team that you belong to. |
+| oauth2Token | Yes | String | Authorization information. Pass the access token obtained via the API for [obtaining an access token](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-connect-api-obtain-server-auth-0000002271134661#section949717114392). |
+
+#### Body
+
+| Parameter | Mandatory | Type | Description |
+| --- | --- | --- | --- |
+| provisionId | Yes | String(32) | Profile ID. |
+| deviceIdList | Yes | List<String(32)> | List of debugging or testing device IDs. You can obtain the IDs by calling the API for [querying the device list](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-provision-api-query-device-0000002236201306). The array can contain no more than 4000 elements. |
+
+#### Request Example
+
+```
+PUT /api/publish/v3/provision HTTP/1.1
+Host: connect-api.cloud.huawei.com
+client_id: 41******68
+Content-Type: application/json
+Authorization: Bearer ******
+{
+  "provisionId": "1443****504",
+  "deviceIdList": [
+    "14****208"
+  ]
+}
+```
+
+#### Response Parameters
+
+| Parameter | Mandatory | Type | Description |
+| --- | --- | --- | --- |
+| ret | Yes | [ConnectRet](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-provision-api-data-connectret-0000002271000693) | Result code and description. |
+| provisionInfo | No | [ProvisionInfo](https://developer.huawei.com/consumer/en/doc/doccenter-submission/agc-help-provision-api-data-provisioninfo-0000002236041514) | Information about the debug profile or profile for app release on a specific device. |
+
+#### Response Example
+
+```
+{
+  "ret": {
+    "code": 0,
+    "msg": "success"
+  },
+  "provisionInfo": {
+    "id": "14***************04",
+    "provisionName": "testProvision",
+    "provisionType": 1,
+    "certName": "0614-debug",
+    "deviceList": [
+      {
+        "id": "14***************80",
+        "deviceName": "de******me",
+        "udid": "111111111222****************************************333333444444",
+        "deviceType": 1,
+        "createTime": "2024-06-14 11:55:28.676"
+      }
+    ],
+    "aclPermissionList": [
+      ""
+    ],
+    "aclPermissionAuditState": 0,
+    "provisionDownloadUrl": "https://****/CN/2024061412/1718367940748-6ef9436f-6cd0-4b65-a1df-62174c795b40.p7b?X-Amz-Algorithm=****",
+    "updateTime": 1718363106749,
+    "expireTime": 1844598288000,
+    "appId": "69****117"
+  }
+}
+```

@@ -1,0 +1,136 @@
+---
+title: "Glossary"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ime-kit-glossary
+fileName: ime-kit-glossary
+lang: en
+section: "Guides and API references > Guides > Application Framework > IME Kit"
+updated: "2026-12-02 11:49:46"
+---
+# Glossary
+
+#### B
+
+#### Basic Access Mode
+
+A restricted security mode for input method applications. In this mode, only basic typing functions are provided.
+
+#### C
+
+#### CustomInput
+
+A custom text input control developed by developers. It integrates [InputMethodController](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-inputmethod#inputmethodcontroller) to bind to an input method.
+
+#### D
+
+#### DARK_IMMERSIVE
+
+An immersive mode that applies a dark immersive effect to the input method panel.
+
+#### E
+
+#### EditorAttribute
+
+Attributes that describe the characteristics of an editor box, including **inputPattern**, **enterKeyType**, and **immersiveMode**.
+
+#### ExtensionContext
+
+The context of an Extension ability, which provides capabilities for starting, stopping, connecting to, and disconnecting from an Ability.
+
+#### F
+
+#### FLAG_FIXED
+
+A state in which the input method panel is fixed at the bottom of the screen. It corresponds to FLAG_FIXED in @ohos.inputMethod.Panel and FLG_FIXED in @ohos.inputMethodEngine.
+
+#### FLAG_FLOATING
+
+A state in which the input method panel can float and move. It corresponds to FLAG_FLOATING in @ohos.inputMethod.Panel and FLG_FLOATING in @ohos.inputMethodEngine.
+
+#### FLAG_CANDIDATE
+
+A state in which the input method panel displays candidate words for user input.
+
+#### Full Access Mode
+
+A full experience mode for input method apps, providing complete input method functions.
+
+#### I
+
+#### IME Kit
+
+IME Kit establishes a communication channel between the application that contains the editor box and the input method application to support text input collaboration. It also provides input method application management capabilities for system applications.
+
+#### ImmersiveEffect
+
+The visual effect of the input method panel, including gradient mode and streamer mode.
+
+#### ImmersiveMode
+
+The immersive display mode of the input method panel, including light immersive mode and dark immersive mode. This mode is set by the input method application.
+
+#### InputMethodExtensionAbility
+
+An input method Extension ability component that allows you to develop input method applications.
+
+#### InputMethodSubtype
+
+A specific input mode or language of an input method, such as a Chinese keyboard or English keyboard.
+
+#### input_method_config.json
+
+A JSON file that configures input method subtype information. It contains the subtypes array, which defines properties such as icon, id, label, and locale for each subtype.
+
+#### IME Command Tool
+
+A command-line tool for managing input methods, including querying input methods, enabling or disabling input methods, switching input method access modes, and switching the current input method.
+
+#### K
+
+#### KeyboardAppearance
+
+The expected keyboard display mode for an editor box, including immersive and non-immersive modes.
+
+#### KeyboardController
+
+A controller class in an input method that controls soft keyboard display, event listening, and text operations.
+
+#### L
+
+#### LIGHT_IMMERSIVE
+
+An immersive mode that applies a light immersive effect to the input method panel.
+
+#### P
+
+#### Panel
+
+A window component created by an input method app to display the soft keyboard or status bar.
+
+#### PanelFlag
+
+An enum for input method panel states, including fixed, floating, and candidate states. The member names differ between modules:
+
+- @ohos.inputMethod.Panel: FLAG_FIXED, FLAG_FLOATING, FLAG_CANDIDATE
+- @ohos.inputMethodEngine: FLG_FIXED, FLG_FLOATING, FLAG_CANDIDATE
+
+#### PanelInfo
+
+Configuration information for creating an input method panel, including type (panel type) and flag (panel state).
+
+#### PanelType
+
+An enum for input method panel types, including soft keyboard (SOFT_KEYBOARD) and status bar (STATUS_BAR).
+
+#### PreviewText
+
+A preview function that displays input text before the user confirms the input.
+
+#### S
+
+#### SOFT_KEYBOARD
+
+A virtual keyboard consisting of keys. It is a panel type used for text input.
+
+#### SystemPanel
+
+A system input method panel in which the input method soft keyboard window is displayed. The soft keyboard window has an offset area relative to the system panel.

@@ -1,0 +1,140 @@
+---
+title: "PerfTest Error Codes"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-perftest
+fileName: errorcode-perftest
+lang: en
+section: "Guides and API references > API references > System > Debugging Tools > Test Kit > Error Codes"
+updated: "2026-12-02 12:01:25"
+---
+# PerfTest Error Codes
+
+This topic describes only module-specific error codes. For details about universal error codes, see [Universal Error Codes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-universal).
+
+#### 32400001 Initialization Failed
+
+**Error Message**
+
+Initialization failed.
+
+**Description**
+
+The framework fails to be initialized.
+
+**Possible Causes**
+
+The bundle name of the application cannot be obtained.
+
+**Solution**
+
+Check whether the test application is properly installed and available, and ensure that the bundle name of the test application can be obtained.
+
+#### 32400002 Internal Error
+
+**Error Message**
+
+Internal error.
+
+**Description**
+
+An internal error occurs in the framework.
+
+**Possible Causes**
+
+1. IPC transmission fails.
+2. The PerfTest object does not exist.
+
+**Solution**
+
+1. Retry the IPC transmission.
+2. Check whether the PerfTest object has been destroyed. If so, create a new PerfTest object using PerfTest.create.
+
+#### 32400003 Parameter Verification Failed
+
+**Error Message**
+
+Parameter verification failed.
+
+**Description**
+
+Parameter verification failed.
+
+**Possible Causes**
+
+The parameter type is incorrect, or the parameter value is out of the specified range.
+
+**Solution**
+
+Check whether the type and value range of the input parameter meet the API requirements.
+
+#### 32400004 Failed to Execute the Callback
+
+**Error Message**
+
+Failed to execute the callback.
+
+**Description**
+
+The callback fails to be executed.
+
+**Possible Causes**
+
+1. An exception is thrown in the callback.
+2. The callback execution times out.
+
+**Solution**
+
+Check the internal logic of the callback, including the exception handling and timeout control mechanisms, to ensure that no exception is thrown and that the callback execution does not time out.
+
+#### 32400005 Failed to Collect Performance Data
+
+**Error Message**
+
+Failed to collect metric data.
+
+**Description**
+
+Failed to collect performance data.
+
+**Possible Causes**
+
+The application process does not exist during performance data collection.
+
+**Solution**
+
+Run the **ps** command to check whether the application process exists during performance data collection. Ensure that the application process exists.
+
+#### 32400006 Failed to Obtain Performance Data
+
+**Error Message**
+
+Failed to obtain the measurement result.
+
+**Description**
+
+Failed to obtain the test data of the specified performance metric.
+
+**Possible Causes**
+
+The data collection is not complete.
+
+**Solution**
+
+Ensure that the [PerfTest.run](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-perftest#run) API has been executed and no exception is thrown. Ensure that the data collection is complete before obtaining the specified data.
+
+#### 32400007 API Does Not Support Concurrent Calls
+
+**Error Message**
+
+The API does not support concurrent calls.
+
+**Description**
+
+The API does not support concurrent calls.
+
+**Possible Causes**
+
+The async API does not use **await** to wait until the asynchronous execution is complete. As a result, the API is called concurrently.
+
+**Solution**
+
+Use **await** to wait until the asynchronous function execution is complete.

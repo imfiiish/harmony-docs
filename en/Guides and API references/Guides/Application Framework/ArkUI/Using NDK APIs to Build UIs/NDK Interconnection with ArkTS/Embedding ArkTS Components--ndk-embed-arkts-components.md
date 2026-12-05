@@ -1,0 +1,978 @@
+---
+title: "Embedding ArkTS Components"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ndk-embed-arkts-components
+fileName: ndk-embed-arkts-components
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > Using NDK APIs to Build UIs > NDK Interconnection with ArkTS"
+updated: "2026-12-02 11:50:13"
+---
+# Embedding ArkTS Components
+
+ArkUI on the native side offers a subset of ArkTS features, which excludes certain capabilities such as declarative UI syntax, custom struct components, and some advanced UI components.
+
+For scenarios requiring ArkTS-specific features, ArkUI provides a mechanism to embed ArkTS components using [ComponentContent](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-componentcontent). This involves encapsulating ArkTS components and passing them to the native side, where they are converted into **ArkUI_NodeHandle** objects through the [OH_ArkUI_GetNodeHandleFromNapiValue](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-node-napi-h#oh_arkui_getnodehandlefromnapivalue) API for component mounting.
+
+- **ArkUI_NodeHandle** objects obtained from **OH_ArkUI_GetNodeHandleFromNapiValue** are for child component parameters only, such as the second parameter of the [addChild](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativenodeapi-1#addchild) API. Using such objects in other scenarios, such as setting attributes with [setAttribute](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativenodeapi-1#setattribute), will not take effect and will return an error code.
+- To modify ArkTS components on the native side, construct update data using Node-APIs, and then call the [update](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-componentcontent#update) API of **ComponentContent**.
+- During the process of [building custom components](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ndk-build-custom-components), functions such as **measureNode** cannot be used to call components within the ArkTS module.
+
+The following example introduces the ArkTS **Refresh** component based on the [Integrating with ArkTS Pages](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ndk-access-the-arkts-page) section.
+
+**Figure 1** Mounting a text list to a Refresh component
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b3/v3/tEXa8cHdT1CuAxl14JAwvQ/en-us_image_0000002800269376.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130422Z&HW-CC-Expire=31536000000&HW-CC-Sign=C24F7D29494A97654FC2B94F92552C43455608A167EAEC616FBB4054B495B678)
+
+1. Register the ArkTS component creation function to the native side for it to call, and use the **ComponentContent** capability to encapsulate the creation function.
+  ```
+  // Create ArkTS components using the ComponentContent capability.
+  
+  import { NodeContent, UIContext, RefreshModifier, ComponentContent } from '@kit.ArkUI';
+  import { hilog } from '@kit.PerformanceAnalysisKit';
+  
+  const DOMAIN = 0x0000;
+  
+  // Define the data object for interaction between the native side and ArkTS.
+  interface NativeRefreshAttribute {
+    isRefreshing: boolean;
+    width?: number;
+    height?: number;
+    backgroundColor?: number;
+    refreshOffset?: number;
+    pullToRefresh?: boolean;
+    onRefreshing?: () => void;
+    onOffsetChange?: (offset: number) => void;
+  }
+  
+  // Define the format of the input parameters for the @Builder function.
+  interface RefreshAttribute {
+    isRefreshing: boolean;
+    // Optimize attribute settings for performance with Modifier.
+    modifier?: RefreshModifier;
+    slot?: NodeContent;
+    onRefreshing?: () => void;
+    onOffsetChange?: (offset: number) => void;
+  }
+  
+  // ComponentContent encapsulates the ArkTS component dependency on the global @Builder function. You can nest @Component decorated custom components within the @Builder function when needed.
+  // The @Builder function provides a way of passing parameters, making it convenient to update parameters later through the update API of ComponentContent.
+  @Builder
+  function mixedRefresh(attribute: RefreshAttribute) {
+    Refresh({ refreshing: attribute.isRefreshing }) {
+      // As a container component, Refresh needs to use the ContentSlot mechanism to reserve a place for child components.
+      ContentSlot(attribute.slot);
+    }.attributeModifier(attribute.modifier)
+    .onRefreshing(() => {
+      hilog.info(DOMAIN, 'testTag', 'on onRefreshing');
+      if (attribute.onRefreshing) {
+        hilog.info(DOMAIN, 'testTag', 'on native onRefreshing');
+        attribute.onRefreshing();
+      }
+    })
+    .onOffsetChange((value: number) => {
+      hilog.info(DOMAIN, 'testTag', 'on offset change: ' + value);
+      if (attribute.onOffsetChange) {
+        hilog.info(DOMAIN, 'testTag', 'on native onOffsetChange');
+        attribute.onOffsetChange(value);
+      }
+    });
+  }
+  
+  // Define the return value of the creation function for interaction between the ArkTS side and the native side.
+  interface MixedModuleResult {
+    // Define the encapsulated object for the Refresh construction function, used by the native side to convert to an ArkUI_NodeHandle object.
+    content: ComponentContent<RefreshAttribute>;
+    // As a container component, Refresh needs to use the ContentSlot mechanism to mount child components from the native side.
+    childSlot: NodeContent;
+  }
+  
+  // Provide an entry function for creating ArkTS components.
+  export function createMixedRefresh(value: NativeRefreshAttribute): MixedModuleResult {
+    hilog.info(DOMAIN, 'testTag', 'createMixedRefresh');
+    // Use the AppStorage object to maintain the UI context object when the ability starts.
+    let uiContent = AppStorage.get<UIContext>('context');
+    let modifier = new RefreshModifier();
+    if (value.width !== undefined) {
+      modifier.width(value.width);
+    }
+    if (value.height !== undefined) {
+      modifier.height(value.height);
+    }
+    if (value.backgroundColor !== undefined) {
+      modifier.backgroundColor(value.backgroundColor);
+    }
+    if (value.pullToRefresh !== undefined) {
+      modifier.pullToRefresh(value.pullToRefresh);
+    }
+    if (value.refreshOffset !== undefined) {
+      modifier.refreshOffset(value.refreshOffset);
+    }
+    // Create a NodeContent slot object for mounting Refresh child components.
+    let nodeSlot = new NodeContent();
+    // Create the Refresh component using ComponentContent and encapsulate it.
+    let content = new ComponentContent<RefreshAttribute>(uiContent!, wrapBuilder<[RefreshAttribute]>(mixedRefresh),
+      {
+        isRefreshing: value.isRefreshing,
+        modifier: modifier,
+        slot: nodeSlot,
+        onRefreshing: value.onRefreshing,
+        onOffsetChange: value.onOffsetChange
+      });
+    // Pass the encapsulated object of the Refresh component and its child component slot object to the native side.
+    return { content: content, childSlot: nodeSlot };
+  }
+  
+  // Define the update function for the Refresh component for updating by the native side.
+  // In the update scenario, pass the wrapper object of the Refresh component and its child component slot object to the update function and reuse them to prevent the component from being re-created.
+  export function updateMixedRefresh(refresh: ComponentContent<RefreshAttribute>, childSlot: NodeContent,
+    value: NativeRefreshAttribute): void {
+    let modifier = new RefreshModifier();
+    if (value.width !== undefined) {
+      modifier.width(value.width);
+    }
+    if (value.height !== undefined) {
+      modifier.height(value.height);
+    }
+    if (value.backgroundColor !== undefined) {
+      modifier.backgroundColor(value.backgroundColor);
+    }
+    if (value.pullToRefresh !== undefined) {
+      modifier.pullToRefresh(value.pullToRefresh);
+    }
+    if (value.refreshOffset !== undefined) {
+      modifier.refreshOffset(value.refreshOffset);
+    }
+    // Call the update API of ComponentContent to update.
+    refresh.update({
+      isRefreshing: value.isRefreshing,
+      modifier: modifier,
+      slot: childSlot,
+      onRefreshing: value.onRefreshing,
+      onOffsetChange: value.onOffsetChange
+    });
+  }
+  ```
+2. Register the creation and update functions with the native side.
+  ```
+  //  Index.ets
+  import nativeNode from 'libentry.so';
+  import { NodeContent } from '@kit.ArkUI';
+  import { createMixedRefresh, updateMixedRefresh } from './MixedModule';
+  
+  @Entry
+  @Component
+  struct Index {
+    private rootSlot = new NodeContent();
+    @State @Watch('changeNativeFlag') showNative: boolean = false;
+  
+    aboutToAppear(): void {
+      // Set the UI context.
+      AppStorage.setOrCreate<UIContext>('context', this.getUIContext());
+      // Set the creation and update functions in mixed mode.
+      nativeNode.registerCreateMixedRefreshNode(createMixedRefresh);
+      nativeNode.registerUpdateMixedRefreshNode(updateMixedRefresh);
+    }
+  
+    changeNativeFlag(): void {
+      if (this.showNative) {
+        // Create and mount the NativeModule component.
+        nativeNode.createNativeRoot(this.rootSlot);
+      } else {
+        // Destroy the NativeModule component.
+        nativeNode.destroyNativeRoot();
+      }
+    }
+  
+    build() {
+      Column() {
+        Button(this.showNative ? 'HideNativeUI' : 'ShowNativeUI').onClick(() => {
+          this.showNative = !this.showNative;
+        });
+        Row() {
+          // ArkTS inserts the native component.
+          ContentSlot(this.rootSlot);
+        }.layoutWeight(1)
+        .id('row_');
+      }
+      .width('100%')
+      .height('100%');
+    }
+  }
+  ```
+  ```
+  // NapiInit.cpp
+  #include "napi/native_api.h"
+  #include "ArkUIMixedRefresh.h"
+  #include "NativeEntry.h"
+  
+  EXTERN_C_START
+  static napi_value Init(napi_env env, napi_value exports)
+  {
+      napi_property_descriptor desc[] = {
+          {"createNativeRoot", nullptr, NativeModule::CreateNativeRoot, nullptr, nullptr, nullptr, napi_default, nullptr},
+          {"registerCreateMixedRefreshNode", nullptr, NativeModule::ArkUIMixedRefresh::RegisterCreateRefresh, nullptr,
+           nullptr, nullptr, napi_default, nullptr},
+          {"registerUpdateMixedRefreshNode", nullptr, NativeModule::ArkUIMixedRefresh::RegisterUpdateRefresh, nullptr,
+           nullptr, nullptr, napi_default, nullptr},
+          {"destroyNativeRoot", nullptr, NativeModule::DestroyNativeRoot, nullptr, nullptr, nullptr, napi_default,
+           nullptr}};
+      napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
+      return exports;
+  }
+  EXTERN_C_END
+  
+  static napi_module demoModule = {
+      .nm_version = 1,
+      .nm_flags = 0,
+      .nm_filename = nullptr,
+      .nm_register_func = Init,
+      .nm_modname = "entry",
+      .nm_priv = ((void *)0),
+      .reserved = {0},
+  };
+  
+  extern "C" __attribute__((constructor)) void RegisterEntryModule(void) { napi_module_register(&demoModule); }
+  ```
+3. The native side saves the creation and update functions through the Node-API for subsequent calls.
+  ```
+  // Mixed mode interaction class.
+  
+  #ifndef MYAPPLICATION_ARKUIMIXEDREFRESHTEMPLATE_H
+  #define MYAPPLICATION_ARKUIMIXEDREFRESHTEMPLATE_H
+  
+  #include "ArkUIMixedNode.h"
+  
+  #include <optional>
+  
+  #include <arkui/native_node_napi.h>
+  #include <js_native_api_types.h>
+  
+  namespace NativeModule {
+  
+  class ArkUIMixedRefresh : public ArkUIMixedNode {
+  public:
+      static napi_value RegisterCreateRefresh(napi_env env, napi_callback_info info);
+      static napi_value RegisterUpdateRefresh(napi_env env, napi_callback_info info);
+  };
+  
+  } // namespace NativeModule
+  
+  #endif // MYAPPLICATION_ARKUIMIXEDREFRESHTEMPLATE_H
+  ```
+  Related implementation class description:
+  ```
+  // Mixed mode interaction class.
+  
+  #include "ArkUIMixedRefreshTemplate.h"
+  
+  namespace NativeModule {
+  namespace {
+  napi_env g_env;
+  napi_ref g_createRefresh;
+  napi_ref g_updateRefresh;
+  } // namespace
+  
+  napi_value ArkUIMixedRefresh::RegisterCreateRefresh(napi_env env, napi_callback_info info)
+  {
+      size_t argc = 1;
+      napi_value args[1] = {nullptr};
+  
+      napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  
+      g_env = env;
+      napi_ref refer;
+      // Save the reference after creation to prevent it from being released.
+      napi_create_reference(env, args[0], 1, &refer);
+  
+      g_createRefresh = refer;
+      return nullptr;
+  }
+  
+  napi_value ArkUIMixedRefresh::RegisterUpdateRefresh(napi_env env, napi_callback_info info)
+  {
+      size_t argc = 1;
+      napi_value args[1] = {nullptr};
+  
+      napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  
+      g_env = env;
+      napi_ref refer;
+      // Save the reference after creation to prevent it from being released.
+      napi_create_reference(env, args[0], 1, &refer);
+  
+      g_updateRefresh = refer;
+      return nullptr;
+  }
+  
+  } // namespace NativeModule
+  ```
+  Related CMakeLists configuration:
+  ```
+    # CMakeLists.txt
+   
+    # the minimum version of CMake.
+    cmake_minimum_required(VERSION 3.4.1)
+    project(testndk)
+    
+    # optional depends on C++17.
+    set(CMAKE_CXX_STANDARD 17)
+    set(NATIVERENDER_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
+    
+    include_directories(${NATIVERENDER_ROOT_PATH}
+                         ${NATIVERENDER_ROOT_PATH}/include)
+    
+    add_library(entry SHARED NativeEntry.cpp ArkUIMixedRefresh.cpp NapiInit.cpp)
+    # target_link_libraries(entry PUBLIC libace_napi.z.so, libace_ndk.z.so, libhilog_ndk.z.so)
+    
+    find_library(
+         # Sets the name of the path variable.
+         hilog-lib
+         # Specifies the name of the NDK library that
+         # you want CMake to locate.
+         hilog_ndk.z
+     )
+    
+    find_library(
+         # Sets the name of the path variable.
+         libace-lib
+         # Specifies the name of the NDK library that
+         # you want CMake to locate.
+         ace_ndk.z
+     )
+    
+    find_library(
+         # Sets the name of the path variable.
+         libnapi-lib
+         # Specifies the name of the NDK library that
+         # you want CMake to locate.
+         ace_napi.z
+     )
+    
+     find_library(
+          # Sets the name of the path variable.
+          libuv-lib
+          uv
+      )
+    
+    target_link_libraries(entry PUBLIC
+         ${hilog-lib} ${libace-lib} ${libnapi-lib} ${libuv-lib} )
+  ```
+4. Abstract the base class of components in mixed mode for general logic management.
+  ```
+  // ArkUIMixedNode.h
+  // Base class for mixed mode.
+  
+  #ifndef MYAPPLICATION_ARKUIMIXEDNODE_H
+  #define MYAPPLICATION_ARKUIMIXEDNODE_H
+  
+  #include <js_native_api.h>
+  #include <js_native_api_types.h>
+  
+  #include "ArkUIBaseNode.h"
+  #include "NativeModule.h"
+  
+  namespace NativeModule {
+  
+  // Wrap ArkTS Node
+  class ArkUIMixedNode : public ArkUIBaseNode {
+  public:
+      ArkUIMixedNode(ArkUI_NodeHandle handle, napi_env env, napi_ref componentContent)
+          : ArkUIBaseNode(handle), env_(env), componentContent_(componentContent) {}
+  
+      // In the base class destructor, the object on the ArkTS side in mixed mode needs to be released.
+      ~ArkUIMixedNode() override { napi_delete_reference(env_, componentContent_); }
+  
+  protected:
+      napi_env env_;
+      napi_ref componentContent_;
+  };
+  
+  } // namespace NativeModule
+  
+  #endif // MYAPPLICATION_ARKUIMIXEDNODE_H
+  ```
+5. Implement the encapsulation object for the **Refresh** component in mixed mode.
+  ```
+  // ArkUIMixedRefresh.h
+  // The encapsulation object of Refresh in mixed mode on the native side.
+  
+  #ifndef MYAPPLICATION_ARKUIMIXEDREFRESH_H
+  #define MYAPPLICATION_ARKUIMIXEDREFRESH_H
+  
+  #include "ArkUIMixedNode.h"
+  #include "ArkUIBaseNode.h"
+  
+  #include <optional>
+  
+  #include <arkui/native_node_napi.h>
+  #include <js_native_api_types.h>
+  
+  namespace NativeModule {
+  
+  // Define the interaction data structure between the native side and the ArkTS side.
+  struct NativeRefreshAttribute {
+      std::optional<bool> isRefreshing = false;
+      std::optional<float> width;
+      std::optional<float> height;
+      std::optional<uint32_t> backgroundColor;
+      std::optional<float> refreshOffset;
+      std::optional<bool> pullToRefresh;
+      std::function<void()> onRefreshing;
+      std::function<void(float)> onOffsetChange;
+  };
+  
+  class ArkUIMixedRefresh : public ArkUIMixedNode {
+  public:
+      // Call the ArkTS method to create the Refresh component.
+      static const std::shared_ptr<ArkUIMixedRefresh> Create(const NativeRefreshAttribute &attribute);
+  
+      ArkUIMixedRefresh(ArkUI_NodeHandle handle, ArkUI_NodeContentHandle contentHandle, napi_env env,
+                        napi_ref componentContent, napi_ref nodeContent)
+          : ArkUIMixedNode(handle, env, componentContent), contentHandle_(contentHandle), nodeContent_(nodeContent) {}
+  
+      ArkUIMixedRefresh()
+          : ArkUIMixedNode(nullptr, nullptr, nullptr), contentHandle_(nullptr), nodeContent_(nullptr) {}
+  
+      ~ArkUIMixedRefresh() override
+      {
+          if (env_ != nullptr && nodeContent_ != nullptr) {
+              napi_delete_reference(env_, nodeContent_);
+          }
+      } // Release the child node placeholder component slot object.
+  
+      void SetWidth(float width) { attribute_.width = width; }
+  
+      void SetHeight(float height) { attribute_.height = height; }
+  
+      void SetBackgroundColor(uint32_t color) { attribute_.backgroundColor = color; }
+  
+      void SetRefreshState(bool isRefreshing) { attribute_.isRefreshing = isRefreshing; }
+  
+      void SetPullToRefresh(bool pullToRefresh) { attribute_.pullToRefresh = pullToRefresh; }
+  
+      void SetRefreshOffset(float offset) { attribute_.refreshOffset = offset; }
+  
+      void SetRefreshCallback(const std::function<void()> &callback) { attribute_.onRefreshing = callback; }
+  
+      void SetOnOffsetChange(const std::function<void(float)> &callback) { attribute_.onOffsetChange = callback; }
+  
+      // To avoid frequent cross-language communication, cache property events on the native side and notify in batches.
+      void FlushMixedModeCmd();
+  
+      static napi_value RegisterCreateRefresh(napi_env env, napi_callback_info info);
+      static napi_value RegisterUpdateRefresh(napi_env env, napi_callback_info info);
+  
+  protected:
+      void OnAddChild(const std::shared_ptr<ArkUIBaseNode> &child) override
+      {
+          // Use NodeContent to mount the component (can be a transformation object of ArkTS on the native side through ComponentContent, or a pure native component) under the ArkTS component.
+          OH_ArkUI_NodeContent_AddNode(contentHandle_, child->GetHandle());
+      }
+  
+      void OnRemoveChild(const std::shared_ptr<ArkUIBaseNode> &child) override
+      {
+          // Use NodeContent to remove the component.
+          OH_ArkUI_NodeContent_RemoveNode(contentHandle_, child->GetHandle());
+      }
+  
+      void OnInsertChild(const std::shared_ptr<ArkUIBaseNode> &child, int32_t index) override
+      {
+          // Use NodeContent to insert the component.
+          OH_ArkUI_NodeContent_InsertNode(contentHandle_, child->GetHandle(), index);
+      }
+  
+  private:
+      // Use the Node-API to create the data structure on the ArkTS side.
+      static napi_value CreateRefreshAttribute(const NativeRefreshAttribute &attribute, void *userData);
+  
+      static void Attribute2Descriptor(const NativeRefreshAttribute &attribute, napi_property_descriptor *desc);
+  
+      ArkUI_NodeContentHandle contentHandle_;
+      napi_ref nodeContent_;
+      NativeRefreshAttribute attribute_;
+  };
+  
+  } // namespace NativeModule
+  
+  #endif // MYAPPLICATION_ARKUIMIXEDREFRESH_H
+  ```
+  Related implementation class description:
+  ```
+  // ArkUIMixedRefresh.cpp
+  
+  #include "ArkUIMixedRefresh.h"
+  #include <hilog/log.h>
+  
+  namespace NativeModule {
+  namespace {
+  napi_env g_env;
+  napi_ref g_createRefresh;
+  napi_ref g_updateRefresh;
+  const int REFRESH_OFFSET_INDEX0 = 0;
+  const int REFRESH_OFFSET_INDEX1 = 1;
+  const int REFRESH_OFFSET_INDEX2 = 2;
+  const int REFRESH_OFFSET_INDEX3 = 3;
+  const int REFRESH_OFFSET_INDEX4 = 4;
+  const int REFRESH_OFFSET_INDEX5 = 5;
+  const int REFRESH_OFFSET_INDEX6 = 6;
+  const int REFRESH_OFFSET_INDEX7 = 7;
+  } // namespace
+  
+  void ArkUIMixedRefresh::Attribute2Descriptor(const NativeRefreshAttribute &attribute, napi_property_descriptor *desc)
+  {
+      if (attribute.width) {
+          napi_value width;
+          napi_create_double(g_env, attribute.width.value(), &width);
+          desc[REFRESH_OFFSET_INDEX0].value = width;
+      }
+      if (attribute.height) {
+          napi_value height;
+          napi_create_double(g_env, attribute.height.value(), &height);
+          desc[REFRESH_OFFSET_INDEX1].value = height;
+      }
+      if (attribute.backgroundColor) {
+          napi_value backgroundColor;
+          napi_create_uint32(g_env, attribute.backgroundColor.value(), &backgroundColor);
+          desc[REFRESH_OFFSET_INDEX2].value = backgroundColor;
+      }
+      if (attribute.pullToRefresh) {
+          napi_value pullToRefresh;
+          napi_get_boolean(g_env, attribute.pullToRefresh.value(), &pullToRefresh);
+          desc[REFRESH_OFFSET_INDEX3].value = pullToRefresh;
+      }
+      if (attribute.isRefreshing) {
+          napi_value isRefreshing;
+          napi_get_boolean(g_env, attribute.isRefreshing.value(), &isRefreshing);
+          desc[REFRESH_OFFSET_INDEX4].value = isRefreshing;
+      }
+      if (attribute.refreshOffset) {
+          napi_value refreshOffset;
+          napi_create_double(g_env, attribute.refreshOffset.value(), &refreshOffset);
+          desc[REFRESH_OFFSET_INDEX5].value = refreshOffset;
+      }
+      if (attribute.onRefreshing) {
+          OH_LOG_INFO(LOG_APP, "onRefreshing start");
+          desc[REFRESH_OFFSET_INDEX6].method = [](napi_env env, napi_callback_info info) -> napi_value {
+              OH_LOG_INFO(LOG_APP, "onRefreshing callback");
+              size_t argc = 0;
+              napi_value *args = nullptr;
+              void *data;
+              napi_get_cb_info(env, info, &argc, args, nullptr, &data);
+              auto refresh = reinterpret_cast<ArkUIMixedRefresh *>(data);
+              if (refresh && refresh->attribute_.onRefreshing) {
+                  refresh->attribute_.onRefreshing();
+              }
+              return nullptr;
+          };
+      }
+  }
+  
+  // Use the Node-API to create the data structure for interaction with the ArkTS side, used for the creation and update of the Refresh component.
+  napi_value ArkUIMixedRefresh::CreateRefreshAttribute(const NativeRefreshAttribute &attribute, void *userData)
+  {
+      napi_property_descriptor desc[] = {
+          {"width", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"height", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"backgroundColor", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"pullToRefresh", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"isRefreshing", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"refreshOffset", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"onRefreshing", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+          {"onOffsetChange", nullptr, nullptr, nullptr, nullptr, nullptr, napi_default, userData},
+      };
+      Attribute2Descriptor(attribute, desc);
+      if (attribute.onOffsetChange) {
+          OH_LOG_INFO(LOG_APP, "onOffsetChange start");
+          desc[REFRESH_OFFSET_INDEX7].method = [](napi_env env, napi_callback_info info) -> napi_value {
+              OH_LOG_INFO(LOG_APP, "onOffsetChange callback");
+              size_t argc = 1;
+              napi_value args[1] = {nullptr};
+              void *data;
+              napi_get_cb_info(env, info, &argc, args, nullptr, &data);
+              double offset = 0.0;
+              napi_get_value_double(env, args[0], &offset);
+              auto refresh = reinterpret_cast<ArkUIMixedRefresh *>(data);
+              if (refresh && refresh->attribute_.onOffsetChange) {
+                  refresh->attribute_.onOffsetChange(offset);
+              }
+              return nullptr;
+          };
+      }
+      napi_value refreshAttribute = nullptr;
+      auto result = napi_create_object_with_properties(g_env, &refreshAttribute, sizeof(desc) / sizeof(desc[0]), desc);
+      if (result != napi_ok) {
+          return nullptr;
+      }
+      return refreshAttribute;
+  }
+  
+  // Create the component on the ArkTS side and save it in the encapsulation object on the native side.
+  const std::shared_ptr<ArkUIMixedRefresh> ArkUIMixedRefresh::Create(const NativeRefreshAttribute &attribute)
+  {
+      napi_handle_scope scope;
+      napi_open_handle_scope(g_env, &scope);
+      auto refresh = std::make_shared<ArkUIMixedRefresh>();
+      auto refreshAttribute = CreateRefreshAttribute(attribute, refresh.get());
+      if (refreshAttribute == nullptr) {
+          napi_close_handle_scope(g_env, scope);
+          return nullptr;
+      }
+      napi_value result = nullptr;
+      napi_value argv[1] = {refreshAttribute};
+      napi_value createRefresh = nullptr;
+      napi_get_reference_value(g_env, g_createRefresh, &createRefresh);
+      // Call the ArkTS Create function to create the ArkTS ComponentContent.
+      napi_call_function(g_env, nullptr, createRefresh, 1, argv, &result);
+  
+      // Obtain the ArkTS Refresh component.
+      napi_value componentContent = nullptr;
+      napi_get_named_property(g_env, result, "content", &componentContent);
+      ArkUI_NodeHandle handle = nullptr;
+      auto code = OH_ArkUI_GetNodeHandleFromNapiValue(g_env, componentContent, &handle);
+      if (code != ARKUI_ERROR_CODE_NO_ERROR) {
+          napi_close_handle_scope(g_env, scope);
+          return nullptr;
+      }
+      // Obtain the child component slot of the ArkTS Refresh component.
+      napi_value nodeContent = nullptr;
+      napi_get_named_property(g_env, result, "childSlot", &nodeContent);
+      ArkUI_NodeContentHandle contentHandle = nullptr;
+      code = OH_ArkUI_GetNodeContentFromNapiValue(g_env, nodeContent, &contentHandle);
+      if (code != ARKUI_ERROR_CODE_NO_ERROR) {
+          napi_close_handle_scope(g_env, scope);
+          return nullptr;
+      }
+      // Save the ArkTS ComponentContent to prevent the object on the ArkTS side from being released and for subsequent updates.
+      napi_ref componentContentRef;
+      napi_create_reference(g_env, componentContent, 1, &componentContentRef);
+      // Save the ArkTS NodeContent to prevent the object on the ArkTS side from being released and for subsequent updates.
+      napi_ref nodeContentRef;
+      napi_create_reference(g_env, nodeContent, 1, &nodeContentRef);
+      // Update the Refresh component related parameters.
+      refresh->handle_ = handle;
+      refresh->env_ = g_env;
+      refresh->componentContent_ = componentContentRef;
+      refresh->nodeContent_ = nodeContentRef;
+      refresh->contentHandle_ = contentHandle;
+      refresh->attribute_ = attribute;
+      napi_close_handle_scope(g_env, scope);
+      return refresh;
+  }
+  // Implementation of the update function.
+  void ArkUIMixedRefresh::FlushMixedModeCmd()
+  {
+      napi_handle_scope scope;
+      napi_open_handle_scope(g_env, &scope);
+      // Create the input parameters for the call to the ArkTS API.
+      auto refreshAttribute = CreateRefreshAttribute(attribute_, this);
+      if (refreshAttribute == nullptr) {
+          napi_close_handle_scope(g_env, scope);
+          return;
+      }
+      // Obtain the remaining two API parameters for the update API.
+      napi_value componentContent = nullptr;
+      napi_get_reference_value(g_env, componentContent_, &componentContent);
+      napi_value nodeContent = nullptr;
+      napi_get_reference_value(g_env, nodeContent_, &nodeContent);
+  
+      napi_value argv[3] = {componentContent, nodeContent, refreshAttribute};
+      napi_value updateRefresh = nullptr;
+      napi_get_reference_value(g_env, g_updateRefresh, &updateRefresh);
+      // Call the ArkTS Update function to update.
+      napi_value result = nullptr;
+      napi_call_function(g_env, nullptr, updateRefresh, sizeof(argv) / sizeof(argv[0]), argv, &result);
+      napi_close_handle_scope(g_env, scope);
+  }
+  
+  napi_value ArkUIMixedRefresh::RegisterCreateRefresh(napi_env env, napi_callback_info info)
+  {
+      size_t argc = 1;
+      napi_value args[1] = {nullptr};
+  
+      napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  
+      g_env = env;
+      napi_ref refer;
+      napi_create_reference(env, args[0], 1, &refer);
+  
+      g_createRefresh = refer;
+      return nullptr;
+  }
+  
+  napi_value ArkUIMixedRefresh::RegisterUpdateRefresh(napi_env env, napi_callback_info info)
+  {
+      size_t argc = 1;
+      napi_value args[1] = {nullptr};
+  
+      napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  
+      g_env = env;
+      napi_ref refer;
+      napi_create_reference(env, args[0], 1, &refer);
+  
+      g_updateRefresh = refer;
+      return nullptr;
+  }
+  
+  } // namespace NativeModule
+  ```
+6. Implement a simple timer module.
+  ```
+  // UITimer.cpp
+  // Timer module.
+  
+  #include "UITimer.h"
+  
+  #include <hilog/log.h>
+  #include <string>
+  #include <thread>
+  #include <uv.h>
+  
+  namespace NativeModule {
+  namespace {
+  struct UIData {
+      std::weak_ptr<ArkUIMixedRefresh> refresh;
+      int32_t count = 0;
+      int32_t totalCount = 0;
+      TimerCallback func = nullptr;
+      napi_threadsafe_function threadSafeFunction = nullptr;
+  };
+  
+  void DeleteTimerHandle(uv_handle_t *handle)
+  {
+      delete reinterpret_cast<uv_timer_t *>(handle);
+  }
+  
+  void CloseTimer(uv_timer_t *timer)
+  {
+      uv_timer_stop(timer);
+      uv_close(reinterpret_cast<uv_handle_t *>(timer), DeleteTimerHandle);
+  }
+  
+  void CallRefreshOnUI(napi_env, napi_value, void *, void *data)
+  {
+      auto *callbackData = reinterpret_cast<UIData *>(data);
+      auto refresh = callbackData->refresh.lock();
+      if (refresh != nullptr && callbackData->func != nullptr) {
+          callbackData->func(refresh, callbackData->count);
+      }
+      delete callbackData;
+  }
+  
+  napi_status CreateTimerThreadSafeFunction(napi_env env, UIData *customData)
+  {
+      napi_value name = nullptr;
+      const std::string callbackName = "UICallback";
+      auto status = napi_create_string_utf8(env, callbackName.c_str(), callbackName.size(), &name);
+      if (status != napi_ok) {
+          return status;
+      }
+      return napi_create_threadsafe_function(env, nullptr, nullptr, name, 0, 1, nullptr, nullptr, nullptr,
+                                             CallRefreshOnUI, &customData->threadSafeFunction);
+  }
+  
+  void OnTimer(uv_timer_t *timer)
+  {
+      OH_LOG_INFO(LOG_APP, "on timeout");
+      auto *customData = reinterpret_cast<UIData *>(timer->data);
+      auto *callbackData = new UIData(*customData);
+      if (napi_call_threadsafe_function(customData->threadSafeFunction, callbackData,
+                                        napi_tsfn_blocking) != napi_ok) {
+          delete callbackData;
+      }
+      customData->count++;
+      if (customData->count <= customData->totalCount) {
+          return;
+      }
+      CloseTimer(timer);
+  }
+  
+  void ReleaseTimerData(UIData *customData)
+  {
+      napi_release_threadsafe_function(customData->threadSafeFunction, napi_tsfn_release);
+      delete customData;
+  }
+  
+  void RunTimer(UIData *customData)
+  {
+      uv_loop_t *loop = uv_loop_new();
+      if (loop == nullptr) {
+          ReleaseTimerData(customData);
+          return;
+      }
+      auto *timer = new uv_timer_t();
+      if (uv_timer_init(loop, timer) != 0) {
+          delete timer;
+          ReleaseTimerData(customData);
+          uv_loop_delete(loop);
+          return;
+      }
+      timer->data = customData;
+      constexpr uint64_t timeout = 4000;
+      constexpr uint64_t repeat = 4000;
+      if (uv_timer_start(timer, OnTimer, timeout, repeat) != 0) {
+          CloseTimer(timer);
+      }
+      uv_run(loop, UV_RUN_DEFAULT);
+      ReleaseTimerData(customData);
+      uv_loop_delete(loop);
+  }
+  } // namespace
+  
+  void CreateNativeTimer(napi_env env, const std::weak_ptr<ArkUIMixedRefresh> &refresh, int32_t totalCount,
+                         TimerCallback func)
+  {
+      auto *customData = new UIData {refresh, 0, totalCount, func, nullptr};
+      if (CreateTimerThreadSafeFunction(env, customData) != napi_ok) {
+          delete customData;
+          return;
+      }
+      // Start the timer to simulate data changes.
+      std::thread timerThread(RunTimer, customData);
+      timerThread.detach();
+  }
+  } // namespace NativeModule
+  ```
+7. Use the page structure described in [Integrating with ArkTS Pages](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/ndk-access-the-arkts-page), making the **Refresh** component the parent component of the text list.
+  ```
+  // MixedRefreshExample.h
+  // Sample code for mixed mode.
+  
+  #ifndef MYAPPLICATION_MIXEDREFRESHEXAMPLE_H
+  #define MYAPPLICATION_MIXEDREFRESHEXAMPLE_H
+  
+  #include "ArkUIBaseNode.h"
+  #include "ArkUIMixedRefresh.h"
+  #include "NormalTextListExample.h"
+  #include "UITimer.h"
+  
+  #include <js_native_api_types.h>
+  
+  namespace NativeModule {
+  
+  std::shared_ptr<ArkUIBaseNode> CreateMixedRefreshList(napi_env env)
+  {
+      auto list = CreateTextListExample();
+      // Create the Refresh component in mixed mode and mount the List component.
+      NativeRefreshAttribute nativeRefreshAttribute{
+          .backgroundColor = 0xFF89CFF0, .refreshOffset = 64, .pullToRefresh = true};
+      auto refresh = ArkUIMixedRefresh::Create(nativeRefreshAttribute);
+      if (refresh == nullptr) {
+          return nullptr;
+      }
+      refresh->AddChild(list);
+  
+      // Set the event for mixed mode.
+      refresh->SetOnOffsetChange(
+          [](float offset) { OH_LOG_INFO(LOG_APP, "on refresh offset changed: %{public}f", offset); });
+      std::weak_ptr<ArkUIMixedRefresh> weakRefresh = refresh;
+      refresh->SetRefreshCallback([weakRefresh, env]() {
+          OH_LOG_INFO(LOG_APP, "on refreshing");
+          if (auto refresh = weakRefresh.lock()) {
+              // Start the timer to simulate data retrieval. The timer stores only a weak reference to avoid accessing a destroyed Refresh object.
+              CreateNativeTimer(env, weakRefresh, 1,
+                  [](const std::shared_ptr<ArkUIMixedRefresh> &refresh, int32_t count) {
+                      // Stop refreshing after the data is retrieved.
+                      refresh->SetRefreshState(false);
+                      refresh->FlushMixedModeCmd();
+                  });
+          }
+      });
+  
+      // Update the event to the ArkTS side.
+      refresh->FlushMixedModeCmd();
+      return refresh;
+  }
+  
+  } // namespace NativeModule
+  
+  #endif // MYAPPLICATION_MIXEDREFRESHEXAMPLE_H
+  ```
+  Replace the entry component creation with the pull-to-refresh text list.
+  ```
+  // NativeEntry.cpp
+  
+  #include "NativeEntry.h"
+  
+  #include "ArkUIMixedRefresh.h"
+  #include "MixedRefreshExample.h"
+  #include "NormalTextListExample.h"
+  
+  #include <arkui/native_node_napi.h>
+  #include <arkui/native_type.h>
+  #include <js_native_api.h>
+  #include <uv.h>
+  
+  namespace NativeModule {
+  
+  napi_value CreateNativeRoot(napi_env env, napi_callback_info info)
+  {
+      size_t argc = 1;
+      napi_value args[1] = {nullptr};
+  
+      napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  
+      // Obtain NodeContent.
+      ArkUI_NodeContentHandle contentHandle = nullptr;
+      auto code = OH_ArkUI_GetNodeContentFromNapiValue(env, args[0], &contentHandle);
+      if (code != ARKUI_ERROR_CODE_NO_ERROR) {
+          return nullptr;
+      }
+      NativeEntry::GetInstance()->SetContentHandle(contentHandle);
+  
+      // Create a Refresh text list.
+      auto refresh = CreateMixedRefreshList(env);
+      if (refresh == nullptr) {
+          return nullptr;
+      }
+  
+      // Keep the native side object in the management class to maintain its lifecycle.
+      NativeEntry::GetInstance()->SetRootNode(refresh);
+      return nullptr;
+  }
+  
+  napi_value DestroyNativeRoot(napi_env env, napi_callback_info info)
+  {
+      // Release the native side object from the management class.
+      NativeEntry::GetInstance()->DisposeRootNode();
+      return nullptr;
+  }
+  
+  } // namespace NativeModule
+  ```
+8. Implement Node-API bridging to expose NativeNode module APIs from the native side to ArkTS.
+  ```
+  import { ComponentContent, NodeContent, RefreshModifier } from '@kit.ArkUI';
+  
+  interface NativeRefreshAttribute {
+    isRefreshing: boolean;
+    width?: number;
+    height?: number;
+    backgroundColor?: number;
+    refreshOffset?: number;
+    pullToRefresh?: boolean;
+    onRefreshing?: () => void;
+    onOffsetChange?: (offset: number) => void;
+  }
+  
+  interface RefreshAttribute {
+    isRefreshing: boolean;
+    modifier?: RefreshModifier;
+    slot?: NodeContent;
+    onRefreshing?: () => void;
+    onOffsetChange?: (offset: number) => void;
+  }
+  
+  interface MixedModuleResult {
+    content: ComponentContent<RefreshAttribute>;
+    childSlot: NodeContent;
+  }
+  
+  export const createNativeRoot: (content: NodeContent) => void;
+  export const destroyNativeRoot: () => void;
+  
+  export const registerCreateMixedRefreshNode: (
+    callback: (value: NativeRefreshAttribute) => MixedModuleResult) => void;
+  export const registerUpdateMixedRefreshNode: (
+    callback: (refresh: ComponentContent<RefreshAttribute>, childSlot: NodeContent,
+      value: NativeRefreshAttribute) => void) => void;
+  ```

@@ -1,0 +1,21 @@
+---
+title: "Calendar Kit"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/js-apidiff-calendarkit-7002
+fileName: js-apidiff-calendarkit-7002
+lang: en
+section: "Release Notes > HarmonyOS Version > Latest Version (26.0.0) > 26.0.0 > OS Capabilities > API Change List > APIs Introduced in 26.0.0 Beta2"
+updated: "2026-09-14 03:12:05"
+---
+# Calendar Kit
+
+| Change Type | Old Version | New Version | d.ts File |
+| --- | --- | --- | --- |
+| Permission changed | Class Name：Calendar； API declaration：addEvent(event: Event): Promise<number>; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR | Class Name：Calendar； API declaration：addEvent(event: Event): Promise<number>; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：addEvent(event: Event, callback: AsyncCallback<number>): void; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR | Class Name：Calendar； API declaration：addEvent(event: Event, callback: AsyncCallback<number>): void; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：addEvents(events: Event[]): Promise<void>; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR | Class Name：Calendar； API declaration：addEvents(events: Event[]): Promise<void>; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：addEvents(events: Event[], callback: AsyncCallback<void>): void; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR | Class Name：Calendar； API declaration：addEvents(events: Event[], callback: AsyncCallback<void>): void; Difference：ohos.permission.WRITE_CALENDAR or ohos.permission.WRITE_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：getEvents(eventFilter?: EventFilter, eventKey?: (keyof Event)[]): Promise<Event[]>; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR | Class Name：Calendar； API declaration：getEvents(eventFilter?: EventFilter, eventKey?: (keyof Event)[]): Promise<Event[]>; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：getEvents(eventFilter: EventFilter, eventKey: (keyof Event)[], callback: AsyncCallback<Event[]>): void; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR | Class Name：Calendar； API declaration：getEvents(eventFilter: EventFilter, eventKey: (keyof Event)[], callback: AsyncCallback<Event[]>): void; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：getEvents(callback: AsyncCallback<Event[]>): void; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR | Class Name：Calendar； API declaration：getEvents(callback: AsyncCallback<Event[]>): void; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| Permission changed | Class Name：Calendar； API declaration：queryEventInstances(start: number, end: number, ids?: number[], eventKey?: (keyof Event)[]): Promise<Event[]>; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR | Class Name：Calendar； API declaration：queryEventInstances(start: number, end: number, ids?: number[], eventKey?: (keyof Event)[]): Promise<Event[]>; Difference：ohos.permission.READ_CALENDAR or ohos.permission.READ_WHOLE_CALENDAR [since 23] | api/@ohos.calendarManager.d.ts |
+| API added | NA | Class Name：Calendar； API declaration：openEventEditPage(id: number): Promise<void>; Difference：openEventEditPage(id: number): Promise<void>; | api/@ohos.calendarManager.d.ts |

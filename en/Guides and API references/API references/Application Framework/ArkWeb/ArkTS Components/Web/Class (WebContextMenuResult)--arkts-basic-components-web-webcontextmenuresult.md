@@ -1,0 +1,157 @@
+---
+title: "Class (WebContextMenuResult)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-basic-components-web-webcontextmenuresult
+fileName: arkts-basic-components-web-webcontextmenuresult
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkWeb > ArkTS Components > Web"
+updated: "2026-12-02 11:58:41"
+---
+# Class (WebContextMenuResult)
+
+WebContextMenuResult is a class in the ArkWeb component used to handle context menu events (triggered by long-pressing a page element or right-clicking). It provides developers with a set of menu operation execution capabilities, including text editing operations (copy, paste, cut, select all, undo, redo, paste and match style), image operations (copy image, save image), menu control (close menu), and password auto-fill.
+
+Developers typically use WebContextMenuResult when they need to customize the context menu behavior of the Web component. Obtain a WebContextMenuResult instance through the **onContextMenuShow** event callback, and use the menu context information provided by **WebContextMenuParam** to determine the user operation scenario and call the corresponding response method, thereby implementing custom menu interaction logic. If the developer does not perform any menu response operation, the **closeContextMenu** method must be called to close the menu.
+
+For details about the sample code, see [onContextMenuShow9+](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-basic-components-web-events#oncontextmenushow9).
+
+- This component is supported since API version 8. Updates will be marked with a superscript to indicate their earliest API version.
+- This class is supported since API version 9.
+- The sample effect is subject to the actual device.
+
+#### constructor9+
+
+constructor()
+
+Constructs a **WebContextMenuResult** object.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### closeContextMenu9+
+
+closeContextMenu(): void
+
+Closes this context menu. This API must be called when no operations in **WebContextMenuResult** are performed.
+
+**Calling notes**
+
+- After calling other methods of WebContextMenuResult (such as copy, paste, and cut) to complete an operation, this method should be called to close the menu.
+- If no other menu operations need to be performed, this method should also be called in a timely manner to close the menu.
+- Failure to call this method may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### copyImage9+
+
+copyImage(): void
+
+When **WebContextMenuParam** contains image content, this method is used to copy the image to the clipboard. Starting from API version 24, copying canvas images is supported. If you need to save the image to a local file, use the saveImage() method.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### copy9+
+
+copy(): void
+
+Performs the copy text operation.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### paste9+
+
+paste(): void
+
+Performs the paste operation, preserving the original format. If you need to paste plain text and match the target format, use the pasteAndMatchStyle() method.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+The permission [ohos.permission.READ_PASTEBOARD](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/restricted-permissions#ohospermissionread_pasteboard) must be declared.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### cut9+
+
+cut(): void
+
+Performs the cut operation.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### selectAll9+
+
+selectAll(): void
+
+Performs the select all operation.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### undo20+
+
+undo(): void
+
+Performs the undo operation, which undoes the last editing operation.
+
+**Coordination**
+
+- Used together with the redo() method. After undo() is called, redo() can be used to re-execute the revoked operation.
+- If the user has not performed an undo operation, the redo() method cannot be used.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### redo20+
+
+redo(): void
+
+Performs the redo operation, which re-executes the revoked operation.
+
+**Coordination**
+
+- Used together with the undo() method. After undo() is called, redo() can be used to re-execute the revoked operation.
+- If the user has not performed an undo operation, the redo() method cannot be used.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### pasteAndMatchStyle20+
+
+pasteAndMatchStyle(): void
+
+Performs the paste operation related to this context menu. The pasted content matches the target format and is presented as plain text.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+The permission [ohos.permission.READ_PASTEBOARD](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/restricted-permissions#ohospermissionread_pasteboard) must be declared.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### requestPasswordAutoFill23+
+
+requestPasswordAutoFill(): void
+
+Requests the username or password data in the password vault to be automatically filled in the current focused text box.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**System capability**: SystemCapability.Web.Webview.Core
+
+#### saveImage24+
+
+saveImage(): void
+
+Saves the image related to this context menu. Calling this method triggers the download process.
+
+After the operation is complete, [closeContextMenu](#closecontextmenu9) should be called to close the menu. Failure to do so may result in menu resources not being properly released.
+
+**Model restriction**: This API can be used only in the stage model.
+
+**System capability**: SystemCapability.Web.Webview.Core

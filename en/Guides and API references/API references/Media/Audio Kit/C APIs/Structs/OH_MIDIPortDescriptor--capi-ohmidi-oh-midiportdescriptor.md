@@ -1,0 +1,32 @@
+---
+title: "OH_MIDIPortDescriptor"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohmidi-oh-midiportdescriptor
+fileName: capi-ohmidi-oh-midiportdescriptor
+lang: en
+section: "Guides and API references > API references > Media > Audio Kit > C APIs > Structs"
+updated: "2026-12-02 11:54:44"
+---
+# OH_MIDIPortDescriptor
+
+```
+typedef struct {...} OH_MIDIPortDescriptor
+```
+
+#### Overview
+
+Port descriptor struct used to specify the port index and the MIDI protocol version (MIDI 1.0 or MIDI 2.0) when opening a port. The system automatically performs protocol adaptation and data conversion between the application and the hardware, making it suitable for scenarios that require compatible communication between different MIDI protocol versions.
+
+**Since:** 24
+
+**Related module**: [OHMIDI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-ohmidi)
+
+**Header file**: [native_midi_base.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-midi-base-h)
+
+#### Summary
+
+#### Member Variables
+
+| Name | Description |
+| --- | --- |
+| uint32_t portIndex | Index of the port to open. The value ranges from 0 to the actual number of ports on the device minus 1. The valid index must be obtained through the device enumeration API. **Since:** 24 |
+| [OH_MIDIProtocol](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-midi-base-h#oh_midiprotocol) protocol | Specifies the MIDI protocol version to use (MIDI 1.0 or MIDI 2.0). The service converts data between the application and the hardware based on this field. The application only needs to declare the expected protocol version. The following describes the system behavior when the protocol version does not match the hardware: 1. Requesting OH_MIDI_PROTOCOL_1_0 on a MIDI 2.0 device: (lossless compatibility) The application sends UMP Type 2 (MIDI 1.0 channel voice) messages, and the service forwards them directly to the device without data loss. 2. Requesting OH_MIDI_PROTOCOL_2_0 on a MIDI 1.0 device: (lossy conversion) The application sends UMP Type 4 (MIDI 2.0 channel voice) messages, and the service downgrades Type 4 to Type 2 (for example, truncating velocity values and discarding per-note data), which loses data precision. Messages newly added in MIDI 2.0 that cannot be expressed in MIDI 1.0 (such as per-note controller messages) may be discarded. **Since:** 24 |

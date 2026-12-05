@@ -1,0 +1,1279 @@
+---
+title: "@Provide and @Consume Decorators: Two-Way Synchronization with Descendant Components"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-provide-and-consume
+fileName: arkts-provide-and-consume
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (ArkTS-based Declarative Development Paradigm) > UI Paradigm State Management > State Management V1 > Component State Management"
+updated: "2026-12-02 11:52:31"
+---
+# @Provide and @Consume Decorators: Two-Way Synchronization with Descendant Components
+
+[@Provide](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-state-management-provide#provide) and [@Consume](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-state-management-consume#consume) are used for two-way data synchronization with descendent components and for passing state data across multiple levels. Unlike the named parameter mechanism used between parent and child components mentioned earlier, @Provide and @Consume break free from the parameter passing mechanism and enable cross-level transfer.
+
+An @Provide decorated state variable exists in the ancestor component and is said to be "provided" to descendent components. An @Consume decorated state variable is used in a descendent component. It is linked to ("consumes") the provided state variable in its ancestor component.
+
+@Provide/@Consume is a two-way synchronization across component levels. Before reading the @Provide and @Consume documents, you are advised to have a basic understanding of the basic UI paradigm syntax and custom components. It is recommended that you read the following in advance: [Basic Syntax Overview](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-basic-syntax-overview), [Declarative UI Description](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-declarative-ui-description), and [Creating Custom Components](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-create-custom-components). For FAQs, see [State Management FAQs](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-state-management-faq).
+
+These two decorators can be used in ArkTS widgets since API version 9.
+
+These two decorators can be used in atomic services since API version 11.
+
+In API version 19 and earlier versions, @Provide and @Consume bidirectional synchronization supports only declarative nodes.
+
+Since API version 20, @Consume decorated variables support default value assignment. If no matching @Provide is found, the @Consume decorated variable initializes with its default value. When a matching @Provide is found, the @Consume decorated variable uses the @Provide value, and the default value is ignored.
+
+Since API version 20, you can set the [BuildOptions](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-buildernode#buildoptions12) parameter **enableProvideConsumeCrossing** to **true** in [BuilderNode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-buildernode) to enable cross-[BuilderNode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arkui-buildernode) two-way synchronization for @Provide and @Consume. Note that BuilderNode constructs nodes before adding them to the component tree. Therefore, @Consume decorated variables defined within BuilderNode must have default values. After BuilderNode is mounted to the tree, it retrieves the latest @Provide data to establish two-way synchronization. For details, see [Using @Consume to Establish Two-Way Synchronization with @Provide Across BuilderNode Scenarios](#using-consume-to-establish-two-way-synchronization-with-provide-across-buildernode-scenarios).
+
+#### **Overview**
+
+@Provide/@Consume decorated state variables have the following features:
+
+- State variables decorated with @Provide are automatically available to all their descendant components, eliminating the need for manual variable passing through component hierarchies.
+- The descendants use @Consume to obtain the variables provided by @Provide and establish two-way synchronization between @Provide and @Consume. Unlike [@State](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-state)/[@Link](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-link), the former allows variables to be passed more conveniently between multi-level parent and child components.
+- @Provide and @Consume are bound using variable names or aliases. They must be of the same type. Otherwise, implicit type conversion occurs, causing application exceptions.
+
+```
+// Binding through the same variable name
+@Provide age: number = 0;
+@Consume age: number;
+   
+// Binding through the same variable alias
+@Provide('a') id: number = 0;
+@Consume('a') age: number;
+   
+// Binding by matching the alias of the @Provide decorated variable with the name of the @Consume decorated variable
+@Provide('a') id: number = 0;
+@Consume a: number;
+   
+// Binding by matching the name of the @Provide decorated variable with the alias of the @Consume decorated variable
+@Provide id: number = 0;
+@Consume('id') a: number;
+```
+
+When @Provide specifies a variable alias, both the original variable name and alias are stored. @Consume uses its specified alias (or variable name if no alias exists) as the search key. A binding is successfully established when @Consume's search key matches either the variable name or alias stored by @Provide.
+
+#### Decorator Description
+
+| @Provide Decorator | Description |
+| --- | --- |
+| Parameters | Alias: constant string, optional. If an alias is specified, the variable is bound using the alias. If no alias is specified, the variable is bound using the variable name. allowOverride: (optional) overriding allowed. The value is of the string type. If allowOverride is used to specify an alias, the alias can be overridden, that is, the @Provide variable with the same name can exist. If allowOverride is not used, the name must be unique. For details, see [Support for the allowOverride Parameter](#support-for-the-allowoverride-parameter). |
+| Allowed variable types | Object, class, string, number, Boolean, enum, and array of these types. API version 10 and later: [Date type](#decorating-variables-of-the-date-type). API version 11 and later: [Map](#decorating-variables-of-the-map-type), [Set](#decorating-variables-of-the-set-type), undefined, null, union types defined by the ArkUI framework, for example, [Length](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#length), [ResourceStr](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resourcestr), and [ResourceColor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resourcecolor). For details, see [Example of @Provide and @Consume Supporting Union Types](#example-of-provide-and-consume-supporting-union-types). |
+| Disallowed variable types | Function. |
+| Initialization Rules | Local default values must be defined. A non-undefined variable can be transferred from the parent component. In this case, the variable is used for initialization. If the parent component does not transfer a variable or transfers an undefined variable, the local default value is used for initialization. |
+| Synchronization rules | **When used in a child component:** It is not synchronized with any typed variable in the parent component. When an external variable passed by the parent component initializes @Provide, it serves only as the initial value, and subsequent changes to the variable are not synchronized to @Provide. **When used in a parent component:** It can initialize the regular variables, @State, @Link, [@Prop](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-prop), and @Provide variables in child components. Changes to the @Provide variable are synchronized to the @Link and @Prop variables of child components. It is bidirectionally synchronized with the @Consume variable whose alias matches in descendant child components. |
+
+**Figure 1** @Provide initialization rule
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/ff/v3/Ve4A6G_vR3-4Fp9Tv7HGsA/en-us_image_0000002800108780.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=1EF4DFEF9FA8FAC72311FD533562033A8901EF1058B79EAAF8B487417E9675BA)
+
+| @Consume Decorator | Description |
+| --- | --- |
+| Parameters | Alias: constant string, optional. If an alias is specified, the variable is bound via the alias; if not, it is bound via the variable name. |
+| Allowed variable types | Object, class, string, number, Boolean, enum, and array of these types. API version 10 and later: [Date type](#decorating-variables-of-the-date-type). API version 11 and later: [Map](#decorating-variables-of-the-map-type), [Set](#decorating-variables-of-the-set-type), undefined, null, union types defined by the ArkUI framework, for example, [Length](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#length), [ResourceStr](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resourcestr), and [ResourceColor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resourcecolor). For details, see [Example of @Provide and @Consume Supporting Union Types](#example-of-provide-and-consume-supporting-union-types). **NOTE** Before API version 20: An @Consume decorated variable must have a matching @Provide decorated variable with the corresponding attribute name or alias in its parent or ancestor component chain. |
+| Disallowed variable types | Function. |
+| Initialization Rules | In versions earlier than API version 20, the default value of the variable decorated by @Consume cannot be set locally. The variable decorated by @Provide must match the variable decorated by @Consume. Since API version 20, @Consume supports default values. If a matching @Provide is found, the @Provide decorated variable value takes precedence as the initial value. If the @Provide variable is not matched, the local default value is used. For details, see [Setting Default Values for @Consume Decorated Variables](#setting-default-values-for-consume-decorated-variables). |
+| Synchronization Rule | **When a child component is used**: The @Provide variable that matches the ancestor component is synchronized bidirectionally. **When the parent component is used**: You can initialize the regular variables, @State, @Link, @Prop, and @Provide of child components. Changes of the @Consume variable are synchronized to the @Link and @Prop variables of the child component. |
+
+**Figure 2** @Consume initialization rules
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/4a/v3/dlb1DLfbSS24iZwVv2zAMg/en-us_image_0000002828548677.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=D44DA27D1A690FC76B66C48A3D516D2C58CD582EEE96EF5244620F0F9511E4D8)
+
+#### Observed Changes and Behavior
+
+#### Observed Changes
+
+- When the decorated variable is of the Boolean, string, or number type, its value change can be observed.
+- When the decorated variable is of the class or Object type, its value change and value changes of all its attributes, that is, the attributes that **Object.keys(observedObject)** returns, can be observed.
+- When the decorated variable is an array, you can observe changes to the array, array elements, and API operations performed on the array. For details, see [Decorating Variables of the Array Type](#decorating-variables-of-the-array-type).
+- When the decorated object is Date, you can observe the overall value assignment of Date. In addition, you can call the **setFullYear**, **setMonth**, **setDate**, **setHours**, **setMinutes**, **setSeconds**, **setMilliseconds**, **setTime**, **setUTCFullYear**, **setUTCMonth**, **setUTCDate**, **setUTCHours**, **setUTCMinutes**, **setUTCSeconds**, and **setUTCMilliseconds** APIs of Date to update the attributes of Date. For details, see [Decorating Variables of the Date Type](#decorating-variables-of-the-date-type).
+- When the decorated object is of the **Map** type, the following changes can be observed: (1) complete **Map** object reassignment; (2) changes caused by calling **set**, **clear**, or **delete**. For details, see [Decorating Variables of the Map Type](#decorating-variables-of-the-map-type).
+- When the decorated object is of the **Set** type, the following changes can be observed: (1) complete **Set** object reassignment; (2) changes caused by calling **add**, **clear**, or **delete**. For details, see [Decorating Variables of the Set Type](#decorating-variables-of-the-set-type).
+
+#### Framework Behavior
+
+1. Initial rendering:
+  1. The @Provide decorated variable is passed to all child components of the owning component as a map.
+  2. If @Consume decorated variables are used in child components, the framework searches the map for @Provide decorated variables matching the variable name or alias. If no match is found: Before API version 20: A JS error is thrown. Since API version 20: The framework checks whether @Consume has a default value; if not, a JS error is thrown.
+  3. During initialization of @Consume variables, if a matching @Provide is found in the map, the process resembles @State/@Link initialization: @Consume saves the @Provide reference and registers itself with the @Provide decorated variable.
+  4. Since API version 20, if no matching @Provide is found and @Consume has a default value, @Consume creates a temporary data source using the default value to maintain notification chain continuity.
+2. When the @Provide decorated variable is updated:
+  1. As can be seen from the initial rendering steps, the child component @Consume has registered itself with the parent component. After the parent component @Provide variable is changed, all system components (elementId) and state variables (@Consume) that depend on it are traversed and updated.
+  2. After the @Consume decorated variable is updated in all owning child components, all system components (elementId) that depend on the @Consume decorated variable are updated. In this way, changes to the @Provide decorated variable are synchronized to the @Consume decorated variable.
+3. When the @Consume decorated variable is updated:
+  As can be learned from the initial render procedure, the @Consume decorated variable holds an instance of @Provide. After the @Consume decorated variable is updated, the update method of @Provide is called to synchronize the changes to @Provide.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/36/v3/X10ND2dnQAinqaiDEjkMaA/en-us_image_0000002828668601.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=A1BED7FC94756F53A9C93A7CDF757CBD1190119A67198155EBD57FC6524497C0)
+
+#### Constraints
+
+1. The **key** parameter of @Provide and @Consume must be of the string type. Otherwise, a compilation error is thrown.
+  ```
+  // Incorrect usage. An error is reported during compilation.
+  let change: number = 10;
+  @Provide(change) message: string = 'Hello';
+  
+  // Correct usage.
+  let change: string = 'change';
+  @Provide(change) message: string = 'Hello';
+  ```
+2. @Consume decorated variables cannot be initialized via constructor parameters. Otherwise, a compilation error is thrown. @Consume can only be initialized by matching corresponding @Provide decorated variables via **key** or, since API version 20, by using default values.
+  **Incorrect Usage**
+  ```
+  @Component
+  struct Child {
+    @Consume msg: string;
+  
+    build() {
+      Text(this.msg)
+    }
+  }
+  
+  @Entry
+  @Component
+  struct Parent {
+    @Provide message: string = 'Hello';
+  
+    build() {
+      Column() {
+        // Incorrect format. External initialization is not allowed.
+        Child({msg: 'Hello'})
+      }
+    }
+  }
+  ```
+  **Correct Usage**
+  ```
+  @Component
+  struct Child {
+    @Consume num: number;
+    // Since API version 20, @Consume decorated variables support default values.
+    @Consume num1: number = 17;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+        Text(`Value of num1: ${this.num1}`)
+      }
+    }
+  }
+  
+  @Entry
+  @Component
+  struct Parent {
+    @Provide num: number = 10;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+        Child()
+      }
+    }
+  }
+  ```
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/28/v3/OenTn1ajTVOQ0YQjd48nCw/en-us_image_0000002800268718.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=740EF3A102C0828D9507D03C4E703498F3DD619F942EEAA7653C731C97CCB3B2)
+3. If the key of @Provide is defined repeatedly, the framework throws a runtime error. Since API version 23, the error code [140114](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-statemanagement#section140114-provide-decorators-with-the-duplicate-key-declared) will be returned to notify you of the repeated key definition. If you need to use duplicate keys, use [allowOverride](#support-for-the-allowoverride-parameter).
+  ```
+  // Incorrect format. "a" is defined repeatedly.
+  @Provide('a') count: number = 10;
+  @Provide('a') num: number = 10;
+  
+  // Correct usage.
+  @Provide('a') count: number = 10;
+  @Provide('b') num: number = 10;
+  ```
+4. Before API version 20: A runtime error is thrown if no matching @Provide decorated variable is found during @Consume initialization. Starting from API version 20, when initializing an @Consume variable, if you have not defined an @Provide variable with the corresponding key and have not set a default value, the framework will throw a runtime error. Starting from API version 23, it will return error code [140112](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-statemanagement#section140112-consume-does-not-have-the-corresponding-provide), indicating that the initialization of the @Consume variable failed because the corresponding @Provide variable with that key could not be found and no default value was set.
+  **Incorrect Usage**
+  ```
+  @Component
+  struct Child {
+    @Consume num: number;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+      }
+    }
+  }
+  
+  @Entry
+  @Component
+  struct Parent {
+    // Incorrect format. @Provide is missing.
+    num: number = 10;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+        Child()
+      }
+    }
+  }
+  ```
+  **Correct Usage**
+  ```
+  @Component
+  struct Child {
+    @Consume num: number;
+    // Correct usage. Since API version 20, @Consume decorated variables support default values.
+    @Consume numWithDefaultValue: number = 6;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+        Text(`Value of numWithDefaultValue: ${this.numWithDefaultValue}`)
+      }
+    }
+  }
+  
+  @Entry
+  @Component
+  struct Parent {
+    // Correct usage.
+    @Provide num: number = 10;
+  
+    build() {
+      Column() {
+        Text(`Value of num: ${this.num}`)
+        Child()
+      }
+    }
+  }
+  ```
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/42/v3/8tVEKjtVQny8UpQkOmYGxQ/en-us_image_0000002800108782.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=BA8C9C51B7491914F48E888B920E69EF59A2BBD69B7E4BAF8A162F3A422227FF)
+5. @Provide and @Consume do not support variables of type **Function**. In versions earlier than API version 23, the application would encounter a runtime error.
+  Starting from API version 23, relevant compile-time validation has been added. Decorating a **Function** type variable with @Provide and @Consume will result in an **ERROR** message. You should remove the @Provide and @Consume decorators from variables of the **Function** type in your code.
+6. Since API version 20, @Provide and @Consume support cross-BuilderNode pairing. When BuilderNode is constructed, @Consume locates the nearest @Provide by key matching. Both must have identical types; type mismatches result in runtime errors.
+  You must verify type compatibility, including class instances. For example:
+  ```
+  class A {}
+  class B {}
+  // Both variables are objects but have different constructors, making them incompatible types.
+  @Provide message: A = new A();
+  @Consume message: B = new B();
+  ```
+  In non-BuilderNode scenarios, it is recommended that you maintain identical types for @Provide/@Consume pairs. Although runtime validation is not strict, the @Consume variable undergoes implicit type conversion to match the @Provide variable type during initialization.
+  ```
+  import { NodeController, BuilderNode, FrameNode, UIContext } from '@kit.ArkUI';
+  
+  @Builder
+  function buildText() {
+    Column() {
+      Child()
+    }
+  }
+  
+  class TextNodeController extends NodeController {
+    private builderNode: BuilderNode<[]> | null = null;
+  
+    constructor() {
+      super();
+    }
+  
+    makeNode(context: UIContext): FrameNode | null {
+      this.builderNode = new BuilderNode(context);
+      // Configure cross-BuilderNode support for @Provide/@Consume.
+      this.builderNode.build(wrapBuilder(buildText), undefined,
+        { enableProvideConsumeCrossing: true });
+      // Mount the root node of the BuilderNode to the NodeContainer.
+      return this.builderNode.getFrameNode();
+    }
+  }
+  
+  @Entry
+  @Component
+  struct Index {
+    @Provide message: string = 'Hello World';
+    controller: TextNodeController = new TextNodeController();
+  
+    build() {
+      Column() {
+        Text(`@Provide: ${this.message}`)
+        NodeContainer(this.controller)
+          .width('100%')
+          .height(100)
+      }
+      .width('100%')
+      .height('100%')
+    }
+  }
+  
+  @Component
+  struct Child {
+    // Incorrect usage: When Child is mounted via BuilderNode, a type mismatch is detected when @Consume establishes a connection with @Provide in Index, and a runtime error is thrown.
+    // @Consume message: number = 0;
+  
+    // Correct usage: @Consume and @Provide keep their types consistent.
+    @Consume message: string = 'Hello ArkUI';
+  
+    build() {
+      Column() {
+        Text(`@Consume: ${this.message}`)
+      }
+      .width('100%')
+    }
+  }
+  ```
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/1f/v3/ITnAu4SrQPS019rPc0fXoQ/en-us_image_0000002828548679.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=0D2F5C9F648BF63A6D328C412AB07FE520183EF4FE676CADC6D68EEC6D55F621)
+7. If the parent component passes **undefined**, the variable decorated by @Provide is still initialized using the local default value.
+  ```
+  @Entry
+  @Component
+  struct Parent {
+    @State count: number | undefined = undefined;
+  
+    build() {
+      Column() {
+        Text(`Parent count value: ${this.count}`)
+          .fontSize(20)
+          .margin(10)
+        Child({ count: this.count })
+      }
+    }
+  }
+  
+  @Component
+  struct Child {
+    // If the parent component passes **undefined**, the variable decorated with @Provide is still initialized using the local default value.
+    @Provide count: number | undefined = 0;
+  
+    build() {
+      Column() {
+        Text(`Child count value: ${this.count}`)
+          .fontSize(20)
+          .margin(10)
+      }
+    }
+  }
+  ```
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/66/v3/18uBILdpTc-w8FBCN7O77A/en-us_image_0000002828668603.png?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=52BD3D16283B299C009556FC3F05242DACC7AF4DD9E6682D4D260533FADDFBB7)
+
+#### When to Use
+
+#### Establishing Two-way Binding Between the @Provide Variable and @Consume Variable
+
+The following example demonstrates two-way synchronization between @Provide and @Consume variables in child components. When buttons in **ToDo** and **ToDoItem** components are clicked, **count** changes are synchronized bidirectionally across both components.
+
+```
+@Component
+struct ToDoItem {
+  // The @Consume decorated variable is bound to the @Provide decorated variable in its ancestor component ToDo under the same attribute name.
+  @Consume count: number;
+
+  build() {
+    Column() {
+      Text(`count(${this.count})`)
+        .fontSize(15)
+        .margin(10)
+      Button(`count(${this.count}), count + 1`)
+        .onClick(() => this.count += 1)
+        .width(150)
+        .margin(10)
+    }
+    .width('50%')
+  }
+}
+
+@Component
+struct ToDoList {
+  build() {
+    Row({ space: 5 }) {
+      ToDoItem()
+      ToDoItem()
+    }
+  }
+}
+
+@Component
+struct ToDoDemo {
+  build() {
+    ToDoList()
+  }
+}
+
+@Entry
+@Component
+struct ToDo {
+  // @Provide decorated variable count is provided by the entry component ToDo to its descendants.
+  @Provide count: number = 0;
+
+  build() {
+    Column() {
+      Button(`count(${this.count}), count + 1`)
+        .onClick(() => this.count += 1)
+        .width(300)
+        .margin(10)
+      ToDoDemo()
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/39/v3/_OyCacsBTP-ikum6vpxaQQ/en-us_image_0000002800268720.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=1A046C05CF48E56FC2908C0526C3CF24755122C104C3A21154EBCE92934EFFAC)
+
+#### Decorating Variables of the Array Type
+
+In this example, the **message** variable is of the **number[]** type. When the button is clicked, the value of **message** changes, and the UI is re-rendered.
+
+```
+@Entry
+@Component
+struct Index {
+  @Provide message: number[] = [0, 1, 2, 3];
+
+  build() {
+    Column() {
+      ForEach(this.message, (item: number) => {
+        Text(`Provide ${item}`)
+          .fontSize(20)
+          .margin(10)
+      })
+      // Add an element to the array, triggering UI re-rendering.
+      Button('Push element')
+        .onClick(() => {
+          this.message.push(4);
+        })
+        .width(300)
+        .margin(10)
+      // Delete an array element, triggering UI re-rendering.
+      Button('Pop element')
+        .onClick(() => {
+          this.message.pop();
+        })
+        .width(300)
+        .margin(10)
+      Child()
+    }
+    .width('100%')
+  }
+}
+
+@Component
+struct Child {
+  @Consume message: number[] = [0, 1, 2, 3];
+
+  build() {
+    Row() {
+      Column() {
+        ForEach(this.message, (item: number) => {
+          Text(`Consume ${item}`)
+            .fontSize(20)
+            .margin(10)
+        })
+        // Reassign the value of the array, triggering UI re-rendering.
+        Button('Reset array')
+          .onClick(() => {
+            this.message = [9, 8, 7, 6];
+          })
+          .width(300)
+          .margin(10)
+        // Update the array element, triggering UI re-rendering.
+        Button('Modify element[0]')
+          .onClick(() => {
+            this.message[0] = 10;
+          })
+          .width(300)
+          .margin(10)
+      }
+      .width('100%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/90/v3/rY9BCJUVQiSMVvpo_iTJPw/en-us_image_0000002800108784.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=4DC89F98D58342B1393336884F511DD1332EB7C148895D05575EA9468D730B16)
+
+#### Decorating Variables of the Map Type
+
+@Provide and @Consume support the Map type since API version 11.
+
+In this example, the **message** variable is of the Map<number, string> type. When the button is clicked, the value of **message** changes, and the UI is re-rendered.
+
+```
+@Component
+struct Child {
+  @Consume message: Map<number, string>
+
+  build() {
+    Column() {
+      ForEach(Array.from(this.message.entries()), (item: [number, string]) => {
+        Text(`${item[0]}`)
+          .fontSize(30)
+          .margin(10)
+        Text(`${item[1]}`)
+          .fontSize(30)
+          .margin(10)
+        Divider()
+      })
+      // message is decorated with @Consume, which can observe both the assignment of the entire Map and changes caused by calling the Map API.
+      Button('Consume init Map')
+        .onClick(() => {
+          this.message = new Map([[0, 'a'], [1, 'b'], [3, 'c']]);
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume set new one')
+        .onClick(() => {
+          this.message.set(4, 'd');
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume clear')
+        .onClick(() => {
+          this.message.clear();
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume replace the first item')
+        .onClick(() => {
+          this.message.set(0, 'aa');
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume delete the first item')
+        .onClick(() => {
+          this.message.delete(0);
+        })
+        .width(300)
+        .margin(10)
+    }
+    .width('100%')
+  }
+}
+
+@Entry
+@Component
+struct MapSample {
+  @Provide message: Map<number, string> = new Map([[0, 'a'], [1, 'b'], [3, 'c']])
+
+  build() {
+    Row() {
+      Column() {
+        // message is decorated with @Provide, which can observe both the assignment of the entire Map and changes caused by calling the Map API.
+        Button('Provide init Map')
+          .onClick(() => {
+            this.message = new Map([[0, 'a'], [1, 'b'], [3, 'c'], [4, 'd']]);
+          })
+          .width(300)
+          .margin(10)
+        Child()
+      }
+      .width('100%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e4/v3/OXlqhqOiRjGMFN8TysjuuA/en-us_image_0000002828548681.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=875A4DBD0333C0B8F858F3AA751F48DED63FB229DA8F72166462580FA3CCF280)
+
+#### Decorating Variables of the Set Type
+
+@Provide and @Consume support the Set type since API version 11.
+
+In this example, the **message** variable is of the Set<number> type. When the button is clicked, the value of **message** changes, and the UI is re-rendered.
+
+```
+@Component
+struct Child {
+  @Consume message: Set<number>
+
+  build() {
+    Column() {
+      ForEach(Array.from(this.message.entries()), (item: [number, number]) => {
+        Text(`${item[0]}`)
+          .fontSize(30)
+          .margin(10)
+        Divider()
+      })
+      // message is decorated with @Consume, which can observe both the assignment of the entire Set and changes caused by calling the Set API.
+      Button('Consume init set')
+        .onClick(() => {
+          this.message = new Set([0, 1, 2, 3, 4]);
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume set new one')
+        .onClick(() => {
+          this.message.add(5);
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume clear')
+        .onClick(() => {
+          this.message.clear();
+        })
+        .width(300)
+        .margin(10)
+      Button('Consume delete the first one')
+        .onClick(() => {
+          this.message.delete(0);
+        })
+        .width(300)
+        .margin(10)
+    }
+    .width('100%')
+  }
+}
+
+@Entry
+@Component
+struct SetSample {
+  @Provide message: Set<number> = new Set([0, 1, 2, 3, 4])
+
+  build() {
+    Row() {
+      Column() {
+        // message is decorated with @Provide, which can observe both the assignment of the entire Set and changes caused by calling the Set API.
+        Button('Provide init set')
+          .onClick(() => {
+            this.message = new Set([0, 1, 2, 3, 4, 5]);
+          })
+          .width(300)
+          .margin(10)
+        Child()
+      }
+      .width('100%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/2e/v3/htsPEb_ERUOoakqpp3WszQ/en-us_image_0000002828668605.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=D5B7DF4762C2DBE70095092DF02627227C156C5AE2D1164680D668E18E3009DD)
+
+#### Decorating Variables of the Date Type
+
+In this example, the **selectedDate** variable is of the Date type. After the button is clicked, the value of **selectedDate** changes, and the UI is re-rendered.
+
+```
+@Component
+struct Child {
+  @Consume selectedDate: Date;
+
+  build() {
+    Column() {
+      // selectedDate is decorated with @Consume, which can observe both the assignment of the entire Date and changes caused by calling the Date API.
+      Button(`child increase the day by 1`)
+        .onClick(() => {
+          this.selectedDate.setDate(this.selectedDate.getDate() + 1);
+        })
+        .width(300)
+        .margin(10)
+      Button('child update the new date')
+        .margin(10)
+        .onClick(() => {
+          this.selectedDate = new Date('2023-09-09');
+        })
+        .width(300)
+      DatePicker({
+        start: new Date('1970-1-1'),
+        end: new Date('2100-1-1'),
+        selected: this.selectedDate
+      })
+    }
+    .width('100%')
+  }
+}
+
+@Entry
+@Component
+struct Parent {
+  @Provide selectedDate: Date = new Date('2021-08-08')
+
+  build() {
+    Column() {
+      // selectedDate is decorated with @Provide, which can observe both the assignment of the entire Date and changes caused by calling the Date API.
+      Button('parent increase the day by 1')
+        .margin(10)
+        .onClick(() => {
+          this.selectedDate.setDate(this.selectedDate.getDate() + 1);
+        })
+        .width(300)
+      Button('parent update the new date')
+        .margin(10)
+        .onClick(() => {
+          this.selectedDate = new Date('2023-07-07');
+        })
+        .width(300)
+      DatePicker({
+        start: new Date('1970-1-1'),
+        end: new Date('2100-1-1'),
+        selected: this.selectedDate
+      })
+      Child()
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/2a/v3/jM5bSZMnSG2mB_SVcphzCg/en-us_image_0000002800268722.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=EE1CB714727173589B0C137F53D104B4E3CBAAA2470CA47EB0CA33506D964260)
+
+#### Example of @Provide and @Consume Supporting Union Types
+
+@Provide and @Consume support union types, **undefined**, and **null**. In the following example, the type of count is **string** | **undefined**. When **Button** in the ancestor component **Ancestors** is clicked to change the value or type of **count**, the **Child** component refreshes accordingly.
+
+```
+@Component
+struct Child {
+  // The @Consume decorated variable is bound to the @Provide decorated variable in its ancestor component Ancestors under the same attribute name.
+  @Consume count: string | undefined;
+
+  build() {
+    Column() {
+      Text(`count(${this.count})`)
+        .fontSize(20)
+        .margin(10)
+      Button(`count(${this.count}), Child`)
+        .onClick(() => this.count = 'Ancestors')
+        .width(300)
+        .margin(10)
+    }
+    .width('50%')
+  }
+}
+
+@Component
+struct Parent {
+  build() {
+    Row({ space: 5 }) {
+      Child()
+    }
+  }
+}
+
+@Entry
+@Component
+struct Ancestors {
+  // The @Provide decorated variable count of the union type is provided by the entry component Ancestors for its descendant components.
+  @Provide count: string | undefined = 'Child';
+
+  build() {
+    Column() {
+      Button(`count(${this.count}), Child`)
+        .onClick(() => this.count = undefined)
+        .width(300)
+        .margin(10)
+      Parent()
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/cc/v3/ohmf2p-rQOiw_1DQ4QmlAQ/en-us_image_0000002800108786.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=44A846D2FEF01CBB6E48EA70E40B5151248133FC89E9B407F95D67871155B16A)
+
+#### Support for the allowOverride Parameter
+
+**allowOverride** allows you to override an existing @Provide decorated variable.
+
+This API is available since API version 11.
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| allowOverride | string | No | Enables overriding for @Provide. When you define an @Provide decorated variable, use this parameter to override the existing variable with the same name (if any) in the same component tree. If this parameter is not used, defining a variable whose name is already in use will return an error. |
+
+```
+@Component
+struct MyComponent {
+  // Override a homonymous @Provide using the allowOverride parameter.
+  @Provide({ allowOverride: 'reviewVotes' }) reviewVotes: number = 10;
+
+  build() {
+  }
+
+}
+```
+
+The complete sample code is as follows:
+
+```
+@Component
+struct GrandSon {
+  // The @Consume decorated variable is bound to the @Provide decorated variable in its ancestor component under the same attribute name.
+  @Consume('reviewVotes') reviewVotes: number;
+
+  build() {
+    Column() {
+      Text(`reviewVotes(${this.reviewVotes})`) // The Text component displays 10.
+        .fontSize(20)
+        .margin(10)
+      Button(`reviewVotes(${this.reviewVotes}), give +1`)
+        .onClick(() => this.reviewVotes += 1)
+        .width(300)
+        .margin(10)
+    }
+    .width('50%')
+  }
+}
+
+@Component
+struct Child {
+  @Provide({ allowOverride: 'reviewVotes' }) reviewVotes: number = 10;
+
+  build() {
+    Row({ space: 5 }) {
+      GrandSon()
+    }
+  }
+}
+
+@Component
+struct Parent {
+  @Provide({ allowOverride: 'reviewVotes' }) reviewVotes: number = 20;
+
+  build() {
+    Child()
+  }
+}
+
+@Entry
+@Component
+struct GrandParent {
+  @Provide('reviewVotes') reviewVotes: number = 40;
+
+  build() {
+    Column() {
+      Button(`reviewVotes(${this.reviewVotes}), give +1`)
+        .onClick(() => this.reviewVotes += 1)
+        .width(300)
+        .margin(10)
+      Parent()
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/85/v3/KnCkBteBT-SziyB4dPWIlw/en-us_image_0000002828548683.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=10BC8EAA09A40FBCAC94E1144DBE1BFCB9C4C493DEE07E42AF1A292D981D7F02)
+
+In the preceding example:
+
+- GrandParent declares @Provide('reviewVotes') reviewVotes: number = 40.
+- Parent is a child component of GrandParent. Declare @Provide as allowOverride and override @Provide('reviewVotes') reviewVotes: number = 40 of GrandParent. If allowOverride is not declared, a runtime error is thrown to indicate that the @Provide decorated variable is already in use. The same case applies to Child.
+- The @Consume decorated variable of GrandSon is initialized from the @Provide decorated variable of its nearest ancestor under the same attribute name.
+- GrandSon finds that @Provide with the same attribute name is in the ancestor Child. Therefore, the initial value of @Consume('reviewVotes') reviewVotes: number is 10. If a @Provide decorated variable with the same attribute name as @Consume decorated variable is not defined in Child, GrandSon continues its search in Parent until it finds the one decorated by @Provide with the same attribute name, whose value is 20.
+- If no such a variable is found when GrandSon has reached the root node, an error is thrown to indicate that @Provide could not be found for @Consume initialization.
+
+#### Setting Default Values for @Consume Decorated Variables
+
+Since API version 20, @Consume decorated variables support default value assignment.
+
+```
+@Component
+struct MyComponent {
+  // Set the default values for @Consume decorated variables.
+  @Consume('withDefault') defaultValue: number = 10;
+
+  build() {
+  }
+
+}
+```
+
+The complete sample code is as follows:
+
+```
+@Entry
+@Component
+struct Parent {
+  @Provide('firstKey') provideOne: string | undefined = undefined;
+  @Provide('secondKey') provideTwo: string = 'the second provider';
+
+  build() {
+    Column() {
+      Row() {
+        Column() {
+          Text(`${this.provideOne}`)
+            .fontSize(20)
+            .margin(10)
+          Text(`${this.provideTwo}`)
+            .fontSize(20)
+            .margin(10)
+        }
+        .width('100%')
+
+        Column() {
+          // Click the change provideOne button. The textOne attribute in the provideOne and child components changes at the same time.
+          Button('change provideOne')
+            .onClick(() => {
+              this.provideOne = undefined;
+            })
+            .width(300)
+            .margin(10)
+          // When the change provideTwo button is clicked, the provideTwo attribute and the textTwo attribute in the child component change at the same time.
+          Button('change provideTwo')
+            .onClick(() => {
+              this.provideTwo = 'the next provider';
+            })
+            .width(300)
+            .margin(10)
+        }
+        .width('100%')
+      }
+
+      Row() {
+        Column() {
+          Child()
+        }
+        .width('100%')
+      }
+    }
+    .width('100%')
+  }
+}
+
+@Component
+struct Child {
+  // The @Consume decorated variable is bound to the @Provide decorated variable in its ancestor using the same alias, and the default value is set.
+  @Consume('firstKey') textOne: string | undefined = 'child';
+  // @Consume decorated variables are bound to @Provide decorated variables in their ancestors using the same alias. No default value is set.
+  @Consume('secondKey') textTwo: string;
+  // The @Consume decorated variable does not match the @Provide decorated variable in the ancestor, but the default value is set.
+  @Consume('thirdKey') textThree: string = 'defaultValue';
+
+  build() {
+    Column() {
+      Text(`${this.textOne}`)
+        .fontSize(20)
+        .margin(10)
+      Text(`${this.textTwo}`)
+        .fontSize(20)
+        .margin(10)
+      Text(`${this.textThree}`)
+        .fontSize(20)
+        .margin(10)
+      // Click the change textOne button. The textOne and provideOne of the parent component change at the same time.
+      Button('change textOne')
+        .onClick(() => {
+          this.textOne = 'not undefined';
+        })
+        .width(300)
+        .margin(10)
+      // Click the change textTwo button. The textTwo and provideTwo of the parent component change at the same time.
+      Button('change textTwo')
+        .onClick(() => {
+          this.textTwo = 'change textTwo';
+        })
+        .width(300)
+        .margin(10)
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/fd/v3/iQ-nR0SOSnm5JiEtdce2tQ/en-us_image_0000002828668607.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=6953CD7410C4FD1E82ED4F7FB846FB72AFACB1F8E8B3EB9829A1DA4718A9B28A)
+
+In the preceding example:
+
+- Parent declares @Provide('firstKey') provideOne: string | undefined = undefined and @Provide('secondKey') provideTwo: string = 'the second provider'.
+- Child declares @Consume('firstKey') textOne: string | undefined = 'child', @Consume('secondKey') textTwo: string, and @Consume('thirdKey') textThree: string = 'defaultValue'.
+- Child is a child component of Parent. When Child initializes the three @Consume decorated attributes, textOne binds to the provideOne attribute in Parent via the 'firstKey' alias. The value of provideOne overrides the default value of textOne, so textOne is initialized to undefined. textTwo binds to the provideTwo attribute in Parent via the 'secondKey' alias, so textTwo is initialized to 'the second provider'. textThree finds no match in the ancestor component. If @Consume has no default value, a runtime error is thrown. In this example, textThree has the default value 'defaultValue', so textThree is initialized to 'defaultValue'.
+- The default value set for @Consume decorated variables takes effect only when no matching @Provide (via alias or name) is found in ancestor components.
+
+#### Using @Consume to Establish Two-Way Synchronization with @Provide Across BuilderNode Scenarios
+
+Since API version 20, @Provide and @Consume support cross-BuilderNode pairing.
+
+@Provide and @Consume are supported within BuilderNode. Key considerations:
+
+1. @Consume variables defined in BuilderNode subtrees must have default values, or @Provide must exist within the subtree. Otherwise, runtime errors occur.
+2. After the BuilderNode is mounted to the tree, @Consume with default values searches upward for @Provide. Upon finding the nearest matching @Provide by key, @Consume establishes two-way synchronization. If no match is found, @Consume retains its default value.
+3. After the bidirectional synchronization relationship is established, if the value of the @Provide-decorated variable is different from the default value of @Consume, the @Watch method of @Consume is called back, and the @Watch methods of variables that have synchronization relationships with @Consume are also called back. For example, @Consume triggers the @Watch method of the @Link that is bidirectionally synchronized with it.
+4. When BuilderNode is unmounted from the tree, @Consume searches for the corresponding @Provide again. If the previously paired @Provide is unavailable, the synchronization relationship breaks and @Consume reverts to its default value.
+5. When @Consume disconnects from @Provide and reverts to the default value, if the value changes from @Provide's value to @Consume's default, @Watch methods on @Consume and synchronized variables are triggered.
+
+In the following example:
+
+1. Click add Child.
+  - Construct the child node Child under BuilderNode. If @Consume in Child does not find @Provide, use the local default value for initialization.
+  - When the BuilderNode is added to the tree, @Consume in Child finds @Provide in the nearest Index, updates @Consume from the default value to the value of @Provide, and calls back the @Watch method of @Consume.
+2. After @Provide and @Consume are paired, a bidirectional synchronization relationship is established. Click either Text(@Provide: ${this.message}) or Text(@Consume ${this.message}). Both Text components bound to @Provide and @Consume will refresh. In addition, the @Watch methods on both @Provide and @Consume are triggered.
+3. Click remove Child. In the tree under BuilderNode, @Consume in Child is disconnected from @Provide in Index. @Consume in Child is restored to the default value, and the @Watch method of @Consume is called back.
+4. Click dispose Child to release the child nodes of BuilderNode, destroy the child nodes of BuilderNode, and execute aboutToDisappear.
+
+```
+import { NodeController, BuilderNode, FrameNode, UIContext } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
+
+@Builder
+function buildText() {
+  Column() {
+    Child()
+  }
+  .width('100%')
+}
+
+class TextNodeController extends NodeController {
+  private rootNode: FrameNode | null = null;
+  private uiContext: UIContext | null = null;
+  private builderNode: BuilderNode<[]> | null = null;
+
+  constructor() {
+    super();
+  }
+
+  makeNode(context: UIContext): FrameNode | null {
+    this.rootNode = new FrameNode(context);
+    this.uiContext = context;
+    // Mount the rootNode to the NodeContainer.
+    return this.rootNode;
+  }
+
+  addBuilderNode(): void {
+    if (this.builderNode === null && this.uiContext && this.rootNode) {
+      this.builderNode = new BuilderNode(this.uiContext);
+      // Configure cross-BuilderNode support for @Provide/@Consume.
+      this.builderNode.build(wrapBuilder(buildText), undefined,
+        { enableProvideConsumeCrossing: true });
+      // Mount the root node of BuilderNode to the rootNode node.
+      try {
+        this.rootNode.appendChild(this.builderNode.getFrameNode());
+      } catch (e) {
+        hilog.error(DOMAIN, 'testTag', 'Failed to appendChild %{public}s', JSON.stringify(e) ?? '');
+      }
+    }
+  }
+
+  removeBuilderNode(): void {
+    if (this.rootNode && this.builderNode) {
+      // Remove from the BuildNode node under the rootNode node.
+      try {
+        this.rootNode.removeChild(this.builderNode.getFrameNode());
+      } catch (e) {
+        hilog.error(DOMAIN, 'testTag', 'Failed to removeChild %{public}s', JSON.stringify(e) ?? '');
+      }
+    }
+  }
+
+  disposeNode(): void {
+    if (this.rootNode && this.builderNode) {
+      // Release the current BuilderNode immediately.
+      this.builderNode.dispose();
+    }
+  }
+}
+
+@Entry
+@Component
+struct Index {
+  @Provide @Watch('onChange') message: string = 'hello';
+  controller: TextNodeController = new TextNodeController();
+
+  onChange() {
+    hilog.info(DOMAIN, 'testTag', '%{public}s', `Index Provide change ${this.message}`);
+  }
+
+  build() {
+    Column() {
+      Text(`@Provide: ${this.message}`)
+        .fontSize(20)
+        .onClick(() => {
+          this.message += ' Provide';
+        })
+        .margin(10)
+
+      // Execute the build method of BuilderNode to construct the customized Child component.
+      // Mount BuilderNode to NodeContainer.
+      // @Consume in Child can be paired with @Provide in the current index.
+      // The decorated variable message of @Consume changes from default value to hello, and the @Watch method of @Consume is called back.
+      Button('add Child')
+        .onClick(() => {
+          this.controller.addBuilderNode();
+        })
+        .width(300)
+        .margin(10)
+      // Remove the nodes under BuilderNode from NodeContainer.
+      // The value of the variable message modified by @Consume is changed from the value matching @Provide to the default value, and the @Watch method of @Consume is called back.
+      Button('remove Child')
+        .onClick(() => {
+          this.controller.removeBuilderNode();
+        })
+        .width(300)
+        .margin(10)
+
+      // Release the current BuilderNode immediately, destroy the nodes under the BuilderNode, and execute aboutToDisappear for the Child component.
+      Button('dispose Child')
+        .onClick(() => {
+          this.controller.disposeNode();
+        })
+        .width(300)
+        .margin(10)
+      NodeContainer(this.controller)
+        .width('100%')
+        .height(100)
+        .backgroundColor(Color.Pink)
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
+
+@Component
+struct Child {
+  @Consume @Watch('onChange') message: string = 'default value';
+
+  onChange() {
+    hilog.info(DOMAIN, 'testTag', '%{public}s', `Child Consume change ${this.message}`);
+  }
+
+  aboutToDisappear(): void {
+    hilog.info(DOMAIN, 'testTag', '%{public}s', `Child aboutToDisappear`);
+  }
+
+  build() {
+    Column() {
+      Text(`@Consume ${this.message}`)
+        .fontSize(20)
+        .onClick(() => {
+          this.message += ' Consume';
+        })
+        .margin(10)
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/31/v3/2KJ7glIASBK9uBcTx6h9mQ/en-us_image_0000002800268724.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=1062AAF53921BCA3184318E6788E6C4E1917DBB5C655188DDAE4C57615468329)
+
+#### FAQs
+
+#### @Provide Not Defined Error in the Case of a @BuilderParam Trailing Closure
+
+In the [trailing closure](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-builderparam#component-initialization-through-trailing-closure) scenario, when **CustomWidget** executes **this.builder()** to create its child component **CustomWidgetChild**, the **this** keyword points to the parent component **HomePage** (not **CustomWidget** itself). As such, the @Provide decorated variable declared in **CustomWidget** cannot be found, and an error is thrown. For this reason, exercise caution when using the **this** keyword with @BuilderParam.
+
+Incorrect example:
+
+```
+class Tmp {
+  a: string = '';
+}
+
+@Entry
+@Component
+struct HomePage {
+  // Error 1: @Provide is not declared for HomePage.
+  @Builder
+  builder2($$: Tmp) {
+    Text(`${$$.a}test`)
+  }
+
+  build() {
+    Column() {
+      // Error 2: A trailing closure is used to transfer the function for creating CustomWidgetChild to CustomWidget. In this case, this in the trailing closure points to HomePage.
+      CustomWidget() {
+        CustomWidgetChild({ builder: this.builder2 })
+      }
+    }
+  }
+}
+
+@Component
+struct CustomWidget {
+  // Error 3: The @Provide variable is declared in CustomWidget. Only CustomWidget itself and its child components can consume the variable.
+  @Provide('a') a: string = 'abc';
+  @BuilderParam
+  builder: () => void;
+
+  build() {
+    Column() {
+      Button('Hello').onClick(() => {
+        if (this.a == 'ddd') {
+          this.a = 'abc';
+        }
+        else {
+          this.a = 'ddd';
+        }
+
+      })
+      this.builder()
+    }
+  }
+}
+
+@Component
+struct CustomWidgetChild {
+  // Error point 4: Attempting to consume @Provide('a') from CustomWidget. However, CustomWidgetChild's parent component is HomePage, and the corresponding @Provide cannot be found.
+  @Consume('a') a: string;
+  @BuilderParam
+  builder: ($$: Tmp) => void;
+
+  build() {
+    Column() {
+      this.builder({ a: this.a })
+    }
+  }
+}
+```
+
+Correct:
+
+```
+class Tmp {
+  public name: string = '';
+}
+
+@Entry
+@Component
+struct HomePage {
+  // Correction point 1: Declare @Provide in the Entry component (root scope) to ensure that child components can correctly consume.
+  @Provide('name') name: string = 'abc';
+
+  @Builder
+  builder2($$: Tmp) {
+    Text(`${$$.name} test`)
+      .fontSize(20)
+      .margin(10)
+  }
+
+  build() {
+    Column() {
+      Button('Hello')
+        .onClick(() => {
+          if (this.name == 'ddd') {
+            this.name = 'abc';
+          } else {
+            this.name = 'ddd';
+          }
+          })
+          .width(300)
+          .margin(10)
+      // Correction point 2: CustomWidget acts as a container without declaring @Provide, only forwarding the builder.
+      CustomWidget() {
+        CustomWidgetChild({ builder: this.builder2 })
+      }
+    }
+    .width('100%')
+  }
+}
+
+@Component
+struct CustomWidget {
+  @BuilderParam
+  builder: () => void;
+
+  build() {
+    this.builder()
+  }
+}
+
+@Component
+struct CustomWidgetChild {
+  // Correction point 3: @Consume correctly obtains @Provide('name') from the root scope (HomePage).
+  @Consume('name') name: string;
+  @BuilderParam
+  builder: ($$: Tmp) => void;
+
+  build() {
+    Column() {
+      this.builder({ name: this.name })
+    }
+    .width('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d9/v3/fSXD8nQhT8e6xs4EjVNnag/en-us_image_0000002800108788.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=09BBA1AA2EBBABA7BF2537F5634E3A018161E5979E8BDE994F268F150F26240E)

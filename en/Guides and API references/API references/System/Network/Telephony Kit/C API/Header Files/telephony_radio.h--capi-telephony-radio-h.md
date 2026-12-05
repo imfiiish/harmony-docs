@@ -1,0 +1,91 @@
+---
+title: "telephony_radio.h"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-h
+fileName: capi-telephony-radio-h
+lang: en
+section: "Guides and API references > API references > System > Network > Telephony Kit > C API > Header Files"
+updated: "2026-12-02 12:02:19"
+---
+# telephony_radio.h
+
+#### Overview
+
+Defines C APIs for the radio module, which can be used to obtain the mobile network status (including the network registration status, carrier information, and network standard). This is applicable to scenarios where an app needs to query the network connection status of the current card slot.
+
+**File to include**: <telephony/core_service/telephony_radio.h>
+
+**Library**: libtelephony_radio.so
+
+**System capability**: SystemCapability.Telephony.CoreService
+
+**Since**: 13
+
+**Related module**: [Telephony](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony)
+
+#### Summary
+
+#### Functions
+
+| Name | Description |
+| --- | --- |
+| [Telephony_RadioResult OH_Telephony_GetNetworkState(Telephony_NetworkState *state)](#oh_telephony_getnetworkstate) | Obtains the network status. |
+| [Telephony_RadioResult OH_Telephony_GetNetworkStateForSlot(int32_t slotId, Telephony_NetworkState *state)](#oh_telephony_getnetworkstateforslot) | Obtains the network status of the SIM card in the specified slot. |
+
+#### Function Description
+
+#### OH_Telephony_GetNetworkState()
+
+```
+Telephony_RadioResult OH_Telephony_GetNetworkState(Telephony_NetworkState *state)
+```
+
+**Description**
+
+Obtains the network status.
+
+**System capability**: SystemCapability.Telephony.CoreService
+
+**Required permissions**: ohos.permission.GET_NETWORK_INFO
+
+**Since**: 13
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [Telephony_NetworkState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-telephony-networkstate) *state | Structure of the network status information received by the user. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Telephony_RadioResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult) | Result code. For details, see [Telephony_RadioResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult). [TEL_RADIO_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Operation succeeded. [TEL_RADIO_PERMISSION_DENIED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Permission denied. [TEL_RADIO_ERR_MARSHALLING_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Marshalling failed. [TEL_RADIO_ERR_SERVICE_CONNECTION_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Telephony service connection failed. [TEL_RADIO_ERR_OPERATION_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Telephony service operation failed. [TEL_RADIO_ERR_INVALID_PARAM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Invalid parameter. |
+
+#### OH_Telephony_GetNetworkStateForSlot()
+
+```
+Telephony_RadioResult OH_Telephony_GetNetworkStateForSlot(int32_t slotId, Telephony_NetworkState *state)
+```
+
+**Description**
+
+Obtains the network status of the SIM card in the specified slot.
+
+**System capability**: SystemCapability.Telephony.CoreService
+
+**Required permissions**: ohos.permission.GET_NETWORK_INFO
+
+**Since**: 13
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| int32_t slotId | Card slot ID. |
+| [Telephony_NetworkState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-telephony-networkstate) *state | Structure of the network status information received by the user. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Telephony_RadioResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult) | Result code. For details, see [Telephony_RadioResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult). [TEL_RADIO_SUCCESS](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Operation succeeded. [TEL_RADIO_PERMISSION_DENIED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Permission denied. [TEL_RADIO_ERR_MARSHALLING_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Marshalling failed. [TEL_RADIO_ERR_SERVICE_CONNECTION_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Telephony service connection failed. [TEL_RADIO_ERR_OPERATION_FAILED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Telephony service operation failed. [TEL_RADIO_ERR_INVALID_PARAM](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-telephony-radio-type-h#telephony_radioresult): Invalid parameter. |

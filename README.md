@@ -1,43 +1,73 @@
-# Huawei 文档抓取
+# Huawei Docs Scraper
 
-把 developer.huawei.com 文档中心抓取为 Markdown，当前已抓取 17755 篇，按章节平铺在仓库根目录。
+Scrapes the developer.huawei.com documentation center into Markdown, one directory per language.
 
-## 环境（uv）
-
-需要 [uv](https://docs.astral.sh/uv/)。首次创建环境并安装依赖：
-
-```bash
-uv sync              # 自动创建 .venv，并按 pyproject.toml / uv.lock 安装依赖
+```
+docs/
+├── cn/              # Chinese docs + .meta/
+├── en/              # English docs + .meta/
+├── tools/           # scraper
+├── pyproject.toml
+└── README.md
 ```
 
-需要重建环境时：
+## Environment (uv)
+
+Requires [uv](https://docs.astral.sh/uv/). Create the environment and install dependencies once:
+
+```bash
+uv sync              # creates .venv and installs from pyproject.toml / uv.lock
+```
+
+To rebuild the environment:
 
 ```bash
 uv venv --clear && uv sync
 ```
 
-之后直接运行：
+Then run the scraper:
 
 ```bash
-uv run tools/huawei_docs_scraper.py            # 全量抓取（约 17.7k 篇）
-uv run tools/huawei_docs_scraper.py --list     # 列出章节与数量
-uv run tools/huawei_docs_scraper.py -s capabilities -s references
-uv run tools/huawei_docs_scraper.py --lang en -s release-notes
-uv run tools/huawei_docs_scraper.py --limit 100 --workers 8
+uv run tools/huawei_docs_scraper.py -o cn                    # full Chinese scrape into ./cn
+uv run tools/huawei_docs_scraper.py -o cn --list             # list sections and document counts
+uv run tools/huawei_docs_scraper.py -o cn -s capabilities -s references
+uv run tools/huawei_docs_scraper.py -o en --lang en -s release-notes
+uv run tools/huawei_docs_scraper.py -o cn --limit 100 --workers 8
 ```
 
-或者激活环境后运行：
+Or activate the environment first:
 
 ```bash
 source .venv/bin/activate
 python tools/huawei_docs_scraper.py
 ```
 
-只依赖标准库，`tqdm` 仅用于进度条（已在依赖中）。
+Only the standard library is required; `tqdm` is optional and only drives the progress bar.
 
-## 输出
+## Output
 
-结果按 `./<一级章节>/<二级章节>/.../标题--fileName.md` 平铺写入输出目录（默认当前目录），
-生成物（清单、目录缓存、日志）统一放在 `./meta/`：清单 `./meta/manifest.jsonl`、目录缓存 `./meta/catalog.json`。
-每篇文档的 `title` / `source` / `updated` / `section` 都写在文件头的 YAML frontmatter 里。
-抓取日志见 `./meta/crawl.log`。
+`-o <dir>` sets the output root (defaults to the current directory). With `-o cn`:
+
+```
+cn/
+├── <level-1>/<level-2>/.../<title>--<fileName>.md
+└── .meta/
+    ├── manifest.cn.jsonl     # manifest
+    ├── catalog.cn.json       # catalog tree cache
+    ├── failed.cn.txt         # failed downloads
+    └── crawl.log
+```
+
+Manifests and catalog caches are kept per language: `.meta/manifest.<lang>.jsonl` and
+`.meta/catalog.<lang>.json`, so `--lang cn` uses `manifest.cn.jsonl` / `catalog.cn.json`.
+
+Each document starts with YAML frontmatter carrying `title`, `source`, `fileName`, `lang`,
+`section` (the full heading path) and `updated`.
+
+## Notes
+
+- The doc API is `https://svc-drcn.developer.huawei.com/community/servlet/consumer/cn/documentPortal`.
+  The servlet path is always `cn` (the site itself calls `/cn/documentPortal/...`); the language is
+  selected by the `language` field in the request body (`--lang cn|en|ru`).
+- Documents are written as `./<lang>/<level-1>/<level-2>/.../<title>--<fileName>.md`, with filenames
+  sanitized for the filesystem.

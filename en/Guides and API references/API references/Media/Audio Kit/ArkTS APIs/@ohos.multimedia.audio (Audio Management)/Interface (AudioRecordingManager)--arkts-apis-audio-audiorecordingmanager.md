@@ -1,0 +1,78 @@
+---
+title: "Interface (AudioRecordingManager)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-audio-audiorecordingmanager
+fileName: arkts-apis-audio-audiorecordingmanager
+lang: en
+section: "Guides and API references > API references > Media > Audio Kit > ArkTS APIs > @ohos.multimedia.audio (Audio Management)"
+updated: "2026-12-02 11:54:13"
+---
+# Interface (AudioRecordingManager)
+
+**AudioRecordingManager** is a recording policy management module in the audio system. This module provides recording policy management capabilities, including collaborative recording and recording control. When you need to configure recording policies or manage the recording control panel, use the APIs of this module to perform related operations.
+
+Before using the APIs of this module, you need to obtain an **AudioRecordingManager** instance by calling [getRecordingManager](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-audio-audiomanager#getrecordingmanager).
+
+- The initial APIs of this module are supported since API version 7. Newly added APIs will be marked with a superscript to indicate their earliest API version.
+- The initial APIs of this interface are supported since API version 26.0.0.
+- The APIs of this module can be used only in the stage model.
+
+#### Modules to Import
+
+```
+import { audio } from '@kit.AudioKit';
+```
+
+#### enableSystemRecordController
+
+enableSystemRecordController(show: boolean, config: SystemRecordControllerConfig): Promise<void>
+
+Enables or disables the system recording control panel. This API uses a promise to return the result.
+
+- An app can call this API before starting recording to launch the recording control panel in Control Center, allowing users to select a recording device or audio effect parameters, and then start the recording service.
+- If this API is called during recording, switching the recording device or audio effect parameters in the recording control panel will cause inconsistent audio effects in the recording.
+- The app must be in the foreground to enable the panel. If the app is in the background, the enable operation does not take effect. Disabling the panel is not restricted by the application's foreground or background state.
+
+**Since**: 26.0.0
+
+**Model restriction**: This API can be used only in the stage model.
+
+**System capability**: SystemCapability.Multimedia.Audio.Capturer
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| show | boolean | Yes | Whether to enable the system recording control panel. The value **true** indicates yes, and **false** indicates no. |
+| config | [SystemRecordControllerConfig](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-audio-i#systemrecordcontrollerconfig) | Yes | Configuration information of the system recording control panel. |
+
+**Return value**
+
+| Type | Description |
+| --- | --- |
+| Promise<void> | Promise that returns no value. |
+
+**Error codes**
+
+For details about the error codes, see [Audio Error Codes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-audio).
+
+| ID | Error Message |
+| --- | --- |
+| 6800101 | Parameter verification failed. |
+| 6800301 | Audio service error occurs like service died. |
+
+**Example**
+
+```
+import { BusinessError } from '@kit.BasicServicesKit';
+
+let config: audio.SystemRecordControllerConfig = {
+  sourceType: audio.SourceType.SOURCE_TYPE_MIC
+};
+
+// Enable the system recording control panel to let users select a recording device.
+audioRecordingManager.enableSystemRecordController(true, config).then(() => {
+  console.info('Succeeded in enabling system record controller.');
+}).catch((err: BusinessError) => {
+  console.error(`Failed to enable system record controller. Code: ${err.code}, message: ${err.message}`);
+});
+```

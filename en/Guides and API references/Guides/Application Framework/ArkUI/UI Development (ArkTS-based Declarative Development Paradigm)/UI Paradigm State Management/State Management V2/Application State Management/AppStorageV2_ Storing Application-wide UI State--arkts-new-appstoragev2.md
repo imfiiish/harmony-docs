@@ -1,0 +1,320 @@
+---
+title: "AppStorageV2: Storing Application-wide UI State"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-new-appstoragev2
+fileName: arkts-new-appstoragev2
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkUI > UI Development (ArkTS-based Declarative Development Paradigm) > UI Paradigm State Management > State Management V2 > Application State Management"
+updated: "2026-12-02 11:52:14"
+---
+# AppStorageV2: Storing Application-wide UI State
+
+To enhance the state management framework's capability of sharing application‑wide UI state variables, you can use AppStorageV2 to store the data of global UI state variables for the application.
+
+AppStorageV2 provides the capability of globally sharing state variables within an application. You can bind the same key through **connect** to share data across UIAbility instances.
+
+Before reading this topic, you are advised to read [@ComponentV2](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-create-custom-components#componentv2), [@ObservedV2 and @Trace](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-new-observedv2-and-trace), and API reference of [AppStorageV2-API](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-statemanagement#appstoragev2).
+
+AppStorageV2 is supported since API version 12.
+
+#### Overview
+
+AppStorageV2 is a singleton created when the application UI is started. It is used to provide a central storage of application status data that can be accessed at the application level and remains persistent throughout the application lifecycle. Properties in AppStorageV2 are accessed using unique key strings. It should be noted that data between AppStorage and AppStorageV2 is not shared.
+
+You can synchronize data with UI components by modifying the return value of the **connect** API of AppStorageV2.
+
+AppStorageV2 supports state sharing among multiple UIAbility instances in the [main thread](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/thread-model-stage) of the same application.
+
+#### How to Use
+
+- connect: creates or obtains the stored data.
+
+**Description**
+
+1. If no key is specified, the second parameter is used as the default constructor; otherwise, the third parameter is used as the default constructor (if the second parameter is invalid, the third parameter is also used as the default constructor).
+2. If the data is already stored in AppStorageV2, you can omit the default constructor and obtain the stored data; otherwise, you must specify the default constructor. Failing to do so will cause an application exception.
+3. Connecting different types of data to the same key will cause an application exception. Ensure that the types match.
+4. Use a meaningful key that consists of letters, digits, and underscores, with a length not exceeding 255. The behavior is undefined if invalid or empty characters are used.
+5. When associating an [@Observed](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-observed-and-objectlink) object, because the name attribute of this type is undefined, you need to specify a key or customize the name attribute.
+
+- remove: deletes the stored data of a specified key.
+
+If a key that does not exist in AppStorageV2 is deleted, a warning is reported.
+
+- keys: returns all keys in AppStorageV2.
+
+For details about the preceding APIs, see [AppStorageV2](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-statemanagement#appstoragev2) in the API reference.
+
+#### Constraints
+
+1. Only the class type is supported. Otherwise, a runtime error is reported. Since API version 23, the error code [140103](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-statemanagement#section140103-appstoragev2-and-persistencev2-use-unsupported-data-types) will be returned.
+2. Must be used together with UI (UI thread) and cannot be used in other threads. For example, [@Sendable](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/arkts-sendable) is not supported.
+3. The [collections.Set](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-arkts-collections-set) and [collections.Map](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-arkts-collections-map) types are not supported.
+4. Non-built-in types, such as [PixelMap](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-image-pixelmap), NativePointer, and [ArrayList](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-arraylist), are not supported.
+5. Primitive types, such as string, number, and boolean, are not supported. Note: The lack of support for storing primitive types means that the type passed to the **connect** API cannot be a primitive type. However, the class passed to **connect** can contain primitive types.
+
+#### Use Scenarios
+
+#### Using AppStorageV2
+
+AppStorageV2 provides the **connect** API to enable data modification and synchronization. When modified data is decorated with @Trace, changes automatically trigger UI re-rendering. Note that the **remove** API only deletes data from AppStorageV2 without affecting already instantiated component data.
+
+```
+import { AppStorageV2 } from '@kit.ArkUI';
+
+@ObservedV2
+class Message {
+  @Trace public userID: number;
+  public userName: string;
+
+  constructor(userID?: number, userName?: string) {
+    this.userID = userID ?? 1;
+    this.userName = userName ?? 'Jack';
+  }
+}
+
+@Entry
+@ComponentV2
+struct Index {
+  // Use connect to create an object with key Message in AppStorageV2.
+  // Changes to the return value of connect will be synchronized back to AppStorageV2.
+  @Local message: Message = AppStorageV2.connect<Message>(Message, () => new Message())!;
+
+  build() {
+    Column() {
+      // Modifying class properties decorated with @Trace will synchronously update the UI.
+      Button(`Index userID: ${this.message.userID}`)
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.message.userID += 1;
+        })
+      // Modifying class properties not decorated with @Trace will not update the UI, but changes are still synchronized back to AppStorageV2.
+      Button(`Index userName: ${this.message.userName}`)
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.message.userName += 'suf';
+        })
+      // Clicking the button deletes the object with key Message from AppStorageV2.
+      // After remove, modifying the parent component's userID still synchronizes the change to the child component, because remove only deletes the data from AppStorageV2 and does not affect the data already existing in the component.
+      Button('remove key: Message')
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          AppStorageV2.remove<Message>(Message);
+        })
+      // Clicking the button adds an object with key Message to AppStorageV2.
+      // After removal, when the key is re-added and the userID in both parent and child components is modified, it is found that the data is out of sync. Once the child component reconnects via connect(), the data becomes consistent again.
+      Button('connect key: Message')
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.message = AppStorageV2.connect<Message>(Message, () => new Message(5, 'Rose'))!;
+        })
+      Divider()
+      Child()
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
+
+@ComponentV2
+struct Child {
+  // Use connect to obtain the object with key Message from AppStorageV2 (created in the parent component).
+  @Local message: Message = AppStorageV2.connect<Message>(Message, () => new Message())!;
+  @Local name: string = this.message.userName;
+
+  build() {
+    Column() {
+      // Modifying @Trace decorated properties updates the UI, and the change is propagated to the parent component.
+      Button(`Child userID: ${this.message.userID}`)
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.message.userID += 5;
+        })
+      // After the userName property is modified in the parent component, clicking the name button synchronizes the parent's class property changes.
+      Button(`Child name: ${this.name}`)
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.name = this.message.userName;
+        })
+      // Clicking the button deletes the object with key Message from AppStorageV2.
+      // After remove, modifying userID in the parent and child components causes them to change synchronously, because remove only deletes from AppStorageV2 without affecting the data already existing in the components.
+      Button('remove key: Message')
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          AppStorageV2.remove<Message>(Message);
+        })
+      // Clicking the button adds an object with key Message to AppStorageV2.
+      // After remove and re-add, modifying userID in the parent and child components shows that the data is no longer synchronized. After the parent component reconnects, the data becomes consistent.
+      Button('connect key: Message')
+        .width(300)
+        .margin(10)
+        .onClick(() => {
+          this.message = AppStorageV2.connect<Message>(Message, () => new Message(10, 'Lucy'))!;
+        })
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/78/v3/-qgJ_CSMSoaBjf4Jio1SKg/en-us_image_0000002828548761.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=E79531FA01DE781BF96A30647ECA36FF16708EB0FD04C6C533ADD39D79B4AE53)
+
+#### Storing Data Between Two Pages
+
+Data page
+
+```
+// Data center.
+// Sample.ets
+@ObservedV2
+export class Sample {
+  @Trace public p1: number = 0;
+  public p2: number = 10;
+}
+```
+
+Page 1
+
+```
+import { AppStorageV2 } from '@kit.ArkUI';
+import { Sample } from './Sample';
+
+@Entry
+@ComponentV2
+struct PageOne {
+  // Create a key-value pair with Sample as the key in AppStorageV2 (if the key exists, existing data in AppStorageV2 is returned) and associate it with prop.
+  @Local prop: Sample = AppStorageV2.connect(Sample, () => new Sample())!;
+  pageStack: NavPathStack = new NavPathStack();
+
+  build() {
+    Navigation(this.pageStack) {
+      Column() {
+        Button('Go to pageTwo')
+          .width(300)
+          .margin(10)
+          .onClick(() => {
+            this.pageStack.pushPathByName('PageTwo', null);
+          })
+
+        Button('PageOne connect the key Sample')
+          .width(300)
+          .margin(10)
+          .onClick(() => {
+            // Create a key-value pair with Sample as the key in AppStorageV2 (if the key exists, existing data in AppStorageV2 is returned) and associate it with prop.
+            this.prop = AppStorageV2.connect(Sample, 'Sample', () => new Sample())!;
+          })
+
+        Button('PageOne remove the key Sample')
+          .width(300)
+          .margin(10)
+          .onClick(() => {
+            // After deletion from AppStorageV2, prop will no longer be associated with the value whose key is Sample.
+            AppStorageV2.remove(Sample);
+          })
+
+        Text(`PageOne add 1 to prop.p1: ${this.prop.p1}`)
+          .fontSize(30)
+          .margin(10)
+          .onClick(() => {
+            this.prop.p1++;
+          })
+
+        Text(`PageOne add 1 to prop.p2: ${this.prop.p2}`)
+          .fontSize(30)
+          .margin(10)
+          .onClick(() => {
+            // The page is not re-rendered, but the value of p2 is changed.
+            this.prop.p2++;
+          })
+
+        // Obtain all current keys in AppStorageV2.
+        Text(`all keys in AppStorageV2: ${AppStorageV2.keys()}`)
+          .fontSize(30)
+          .margin(10)
+      }
+    }
+  }
+}
+```
+
+Page 2
+
+```
+import { AppStorageV2 } from '@kit.ArkUI';
+import { Sample } from './Sample';
+
+@Builder
+export function PageTwoBuilder() {
+  PageTwo()
+}
+
+@ComponentV2
+struct PageTwo {
+  // Create a key-value pair with Sample as the key in AppStorageV2 (if the key exists, existing data in AppStorageV2 is returned) and associate it with prop.
+  @Local prop: Sample = AppStorageV2.connect(Sample, () => new Sample())!;
+  pathStack: NavPathStack = new NavPathStack();
+
+  build() {
+    NavDestination() {
+      Column() {
+        Button('PageTwo connect the key Sample1')
+          .width(300)
+          .margin(10)
+          .onClick(() => {
+            // Create a key-value pair with Sample1 as the key in AppStorageV2 (if the key exists, existing data in AppStorageV2 is returned) and associate it with prop.
+            this.prop = AppStorageV2.connect(Sample, 'Sample1', () => new Sample())!;
+          })
+
+        Text(`PageTwo add 1 to prop.p1: ${this.prop.p1}`)
+          .fontSize(30)
+          .margin(10)
+          .onClick(() => {
+            this.prop.p1++;
+          })
+
+        Text(`PageTwo add 1 to prop.p2: ${this.prop.p2}`)
+          .fontSize(30)
+          .margin(10)
+          .onClick(() => {
+            // The page is not re-rendered, but the value of p2 is changed, which is performed after re-initialization.
+            this.prop.p2++;
+          })
+
+        // Obtain all current keys in AppStorageV2.
+        Text(`all keys in AppStorageV2: ${AppStorageV2.keys()}`)
+          .fontSize(30)
+          .margin(10)
+      }
+    }
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack;
+    })
+  }
+}
+```
+
+When using **Navigation**, create a **route_map.json** file as shown below in the **src/main/resources/base/profile** directory, replacing the value of **pageSourceFile** with the actual path to **PageTwo**. Then, add **"routerMap": "$profile: route_map"** to the **module.json5** file.
+
+```
+{
+  "routerMap": [
+    {
+      "name": "PageTwo",
+      "pageSourceFile": "src/main/ets/pages/PageTwo.ets",
+      "buildFunction": "PageTwoBuilder",
+      "data": {
+        "description" : "AppStorageV2 example"
+      }
+    }
+  ]
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/2e/v3/Ma0zUFTwT5K9LGoasbF88w/en-us_image_0000002828668685.gif?HW-CC-KV=V1&HW-CC-Date=20261205T130417Z&HW-CC-Expire=31536000000&HW-CC-Sign=A202D3F7067FF59694057DD744CF4167B7D000F0D784F429757095B55D373DFE)

@@ -1,0 +1,1196 @@
+---
+title: "ArkUI_NodeAttributeType (Navigation Component Attribute)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-node-h-nodeattributetype-navigationrelatedcomponents
+fileName: capi-native-node-h-nodeattributetype-navigationrelatedcomponents
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkUI > C API > Header Files > native_node.h"
+updated: "2026-12-02 12:00:12"
+---
+# ArkUI_NodeAttributeType (Navigation Component Attribute)
+
+```
+enum ArkUI_NodeAttributeType
+```
+
+#### Overview
+
+Enumerates the attribute types that can be set by ArkUI on the native side for navigation components including **Swiper**, **ArcSwiper**, and **ArcAlphabetIndexer** components.
+
+**Since**: 12
+
+**Related module**: [ArkUI_NativeModule](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule)
+
+**Header file**: [native_node.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-node-h)
+
+#### NODE_SWIPER_LOOP
+
+```
+NODE_SWIPER_LOOP = MAX_NODE_SCOPE_NUM * ARKUI_NODE_SWIPER = 1001000
+```
+
+Whether to enable loop playback for the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to enable loop playback. The value **1** means to enable loop playback, and **0** means the opposite. The default value is **1**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether loop playback is enabled. The value **1** means that loop playback is enabled, and **0** means the opposite. The default value is **1**. |
+
+#### NODE_SWIPER_AUTO_PLAY
+
+```
+NODE_SWIPER_AUTO_PLAY = 1001001
+```
+
+Whether to enable automatic playback for child component switching in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to enable automatic playback for child component switching. The value **1** means to enable automatic playback, and **0** means the opposite. The default value is **0**. |
+| .value[1]?.i32 | Whether to stop automatic playback when the user touches the screen. The value **1** means to stop automatic playback, and **0** means the opposite. The default value is **1**. This parameter is supported since API version 16. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether automatic playback is enabled for child component switching. The value **1** means that automatic playback is enabled, and **0** means the opposite. The default value is **0**. |
+| .value[1].i32 | Whether automatic playback is stopped when the user touches the screen. The value **1** means that automatic playback is stopped, and **0** means the opposite. This parameter is supported since API version 16. |
+
+#### NODE_SWIPER_SHOW_INDICATOR
+
+```
+NODE_SWIPER_SHOW_INDICATOR = 1001002
+```
+
+Whether to show the navigation dot indicator for the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to show the navigation dot indicator. The value **1** means to show the navigation dot indicator, and **0** means the opposite. The default value is **1**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the navigation dot indicator is shown. The value **1** means that the navigation dot indicator is shown, and **0** means the opposite. The default value is **1**. |
+
+#### NODE_SWIPER_INTERVAL
+
+```
+NODE_SWIPER_INTERVAL = 1001003
+```
+
+Interval for automatic playback in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Interval for automatic playback, in ms. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Interval for automatic playback, in ms. |
+
+#### NODE_SWIPER_VERTICAL
+
+```
+NODE_SWIPER_VERTICAL = 1001004
+```
+
+Whether to use vertical swiping for the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to use vertical swiping. The value **1** means to use vertical swiping, and **0** means to use horizontal swiping. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether vertical swiping is used. The value **1** means that vertical swiping is used, and **0** means that horizontal swiping is used. The default value is **0**. |
+
+#### NODE_SWIPER_DURATION
+
+```
+NODE_SWIPER_DURATION = 1001005
+```
+
+Duration of the animation for switching child components in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Duration of the animation for switching child components, in milliseconds. The default value is **400**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Duration of the animation for switching child components, in milliseconds. The default value is **400**. |
+
+#### NODE_SWIPER_CURVE
+
+```
+NODE_SWIPER_CURVE = 1001006
+```
+
+Animation curve for the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs. If this attribute is not set or reset, the animation curve is [interpolatingSpring](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-curve#curvesinterpolatingspring10)(-1, 1, 328, 34). If an exception occurs when setting this attribute, the default value **ARKUI_CURVE_LINEAR** is used.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Animation curve. The parameter type is [ArkUI_AnimationCurve](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_animationcurve). The default value is **ARKUI_CURVE_LINEAR**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Animation curve. The parameter type is [ArkUI_AnimationCurve](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_animationcurve). The default value is **ARKUI_CURVE_LINEAR**. |
+
+#### NODE_SWIPER_ITEM_SPACE
+
+```
+NODE_SWIPER_ITEM_SPACE = 1001007
+```
+
+Spacing between child components in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Spacing between child components. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Spacing between child components. |
+
+#### NODE_SWIPER_INDEX
+
+```
+NODE_SWIPER_INDEX = 1001008
+```
+
+Index of the child component currently displayed in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Index of the child component. |
+| .value[1]?.i32 | Switching animation mode. The parameter type is [ArkUI_SwiperAnimationMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swiperanimationmode). The setting is only effective for the current call. This parameter is supported since API version 15. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Index of the child component. |
+
+#### NODE_SWIPER_DISPLAY_COUNT
+
+```
+NODE_SWIPER_DISPLAY_COUNT = 1001009
+```
+
+Number of elements to display per page for the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Number of elements to display per page. |
+| .value[1]?.i32 | Whether to paginate by group. The value **0** means to paginate by elements, and **1** means to paginate by groups of elements displayed within the viewport. The default value is **0**. |
+| .string? | Whether to enable auto-adaptation. This parameter accepts only the value **"auto"**. When this parameter is set to **"auto"**, the **value[]** parameters are ignored. This parameter is supported since API version 19. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Number of elements to display per page. |
+| .value[1].i32 | Whether pagination by group is enabled. This parameter is supported since API version 19. |
+
+#### NODE_SWIPER_DISABLE_SWIPE
+
+```
+NODE_SWIPER_DISABLE_SWIPE = 1001010
+```
+
+Whether to disable the swipe-to-switch feature of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to disable the swipe-to-switch feature. The value **1** means to disable the feature, and **0** means the opposite. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the swipe-to-switch feature is disabled. The value **1** means that the feature is disabled, and **0** means the opposite. The default value is **0**. |
+
+#### NODE_SWIPER_SHOW_DISPLAY_ARROW
+
+```
+NODE_SWIPER_SHOW_DISPLAY_ARROW = 1001011
+```
+
+Whether to show the arrow when the mouse pointer hovers over the navigation dot indicator in the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to show the arrow when the mouse pointer hovers over the navigation dot indicator. The parameter type is [ArkUI_SwiperArrow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swiperarrow). The default value is **ARKUI_SWIPER_ARROW_HIDE**. |
+| .?object | Style of the arrow displayed when the mouse pointer hovers over the navigation dot indicator. The parameter type is [ArkUI_SwiperArrowStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperarrowstyle). This parameter is supported since API version 19. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the arrow is shown when the mouse pointer hovers over the navigation dot indicator. The parameter type is [ArkUI_SwiperArrow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swiperarrow). |
+| .object | Style of the arrow displayed when the mouse pointer hovers over the navigation dot indicator. The parameter type is [ArkUI_SwiperArrowStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperarrowstyle). This parameter is supported since API version 19. |
+
+#### NODE_SWIPER_EDGE_EFFECT_MODE
+
+```
+NODE_SWIPER_EDGE_EFFECT_MODE = 1001012
+```
+
+Effect used at the edges of the **Swiper** component when the boundary of the scrollable content is reached. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Effect used at the edges of the component when the boundary of the scrollable content is reached. The parameter type is [ArkUI_EdgeEffect](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-scroll-h#arkui_edgeeffect). The default value is **ARKUI_EDGE_EFFECT_SPRING**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Effect used at the edges of the component when the boundary of the scrollable content is reached. The parameter type is [ArkUI_EdgeEffect](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-scroll-h#arkui_edgeeffect). |
+
+#### NODE_SWIPER_NODE_ADAPTER
+
+```
+NODE_SWIPER_NODE_ADAPTER = 1001013
+```
+
+Adapter of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .object | [ArkUI_NodeAdapter](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nodeadapter8h) object used as the adapter. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .object | [ArkUI_NodeAdapter](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nodeadapter8h) object. |
+
+#### NODE_SWIPER_CACHED_COUNT
+
+```
+NODE_SWIPER_CACHED_COUNT = 1001014
+```
+
+Number of cached items in the **Swiper** component's adapter. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Number of cached items in the **Swiper** component's adapter. |
+| .value[1]?.i32 | Whether to show cached items. The value **0** means to hide cached items, and **1** means to show cached items. The default value is **0**. This parameter is supported since API version 19. |
+| .value[2]?.i32 | Whether to calculate the number of cached items by group. That is, the number of preloaded child components is calculated by group. **1**: The actual number of cached items is used. **0**: When **NODE_SWIPER_DISPLAY_COUNT** is set to page switching by group, the number of cached items is calculated by group. If **NODE_SWIPER_DISPLAY_COUNT** is not set, the actual number of cached items is used. The default value is **0**. This parameter is supported since API version 24. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Number of cached items in the adapter. |
+| .value[1].i32 | Whether cached items are shown. The value **0** means that cached items are hidden, and **1** means that cached items are shown. This parameter is supported since API version 19. |
+| .value[2].i32 | Whether the number of cached items is calculated by group. This parameter is supported since API version 24. \n |
+
+#### NODE_SWIPER_PREV_MARGIN
+
+```
+NODE_SWIPER_PREV_MARGIN = 1001015
+```
+
+Leading margin of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Leading margin, in vp. The default value is **0**. |
+| .value[1]?.i32 | Whether to ignore blank areas. The value **1** means to ignore blank areas, and **0** means the opposite. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Leading margin, in vp. |
+| .value[1].i32 | Whether to ignore blank areas. The value **1** means to ignore blank areas, and **0** means the opposite. |
+
+#### NODE_SWIPER_NEXT_MARGIN
+
+```
+NODE_SWIPER_NEXT_MARGIN = 1001016
+```
+
+Trailing margin of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Trailing margin, in vp. The default value is **0**. |
+| .value[1]?.i32 | Whether to ignore blank areas. The value **1** means to ignore blank areas, and **0** means the opposite. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Trailing margin, in vp. |
+| .value[1].i32 | Whether to ignore blank areas. The value **1** means to ignore blank areas, and **0** means the opposite. |
+
+#### NODE_SWIPER_INDICATOR
+
+```
+NODE_SWIPER_INDICATOR = 1001017
+```
+
+Navigation indicator type of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Navigation indicator type. The parameter type is [ArkUI_SwiperIndicatorType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swiperindicatortype). |
+| .object | Additional configuration for the navigation indicator, depending on the type. For **ARKUI_SWIPER_INDICATOR_TYPE_DOT**, the parameter type is [ArkUI_SwiperIndicator](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperindicator). For **ARKUI_SWIPER_INDICATOR_TYPE_DIGIT**, the parameter type is [ArkUI_SwiperDigitIndicator](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperdigitindicator). The **ArkUI_SwiperDigitIndicator** type is supported since API version 19. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Navigation indicator type. The parameter type is [ArkUI_SwiperIndicatorType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swiperindicatortype). |
+| .object | Additional configuration for the navigation indicator, depending on the type. For **ARKUI_SWIPER_INDICATOR_TYPE_DOT**, the parameter type is [ArkUI_SwiperIndicator](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperindicator). For **ARKUI_SWIPER_INDICATOR_TYPE_DIGIT**, the parameter type is [ArkUI_SwiperDigitIndicator](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-swiperdigitindicator). The **ArkUI_SwiperDigitIndicator** type is supported since API version 19. |
+
+#### NODE_SWIPER_NESTED_SCROLL
+
+```
+NODE_SWIPER_NESTED_SCROLL = 1001018
+```
+
+Nested scrolling mode of the **Swiper** component and its parent component.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Nested scrolling mode of the **Swiper** component and its parent component. The parameter type is [ArkUI_SwiperNestedScrollMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swipernestedscrollmode). The default value is **ARKUI_SWIPER_NESTED_SRCOLL_SELF_ONLY**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Nested scrolling mode of the **Swiper** component and its parent component. The parameter type is [ArkUI_SwiperNestedScrollMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_swipernestedscrollmode). |
+
+#### NODE_SWIPER_SWIPE_TO_INDEX
+
+```
+NODE_SWIPER_SWIPE_TO_INDEX = 1001019
+```
+
+Sets the **Swiper** component to switch to the specified page.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute is as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Index of the target page in the **Swiper** component. |
+| .value[1]?.i32 | Whether to use an animation when the target page is reached. The value **1** indicates to use the animation, and the value **0** indicates not to use the animation. The default value is **0**. |
+
+#### NODE_SWIPER_INDICATOR_INTERACTIVE
+
+```
+NODE_SWIPER_INDICATOR_INTERACTIVE = 1001020
+```
+
+Whether the navigation dot indicator is interactive.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 12
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether the navigation dot indicator is interactive. The value **true** means that the navigation dot indicator is interactive, and **false** means the opposite. The default value is true. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the navigation dot indicator is interactive. |
+
+#### NODE_SWIPER_PAGE_FLIP_MODE
+
+```
+NODE_SWIPER_PAGE_FLIP_MODE = 1001021
+```
+
+Page flipping mode using the mouse wheel.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value [ArkUI_PageFlipMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_pageflipmode) are as follows.
+
+**Since**: 15
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Page flipping mode using the mouse wheel. The parameter type is [ArkUI_PageFlipMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-swiper-h#arkui_pageflipmode). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Page flipping mode using the mouse wheel. |
+
+#### NODE_SWIPER_AUTO_FILL
+
+```
+NODE_SWIPER_AUTO_FILL = 1001022
+```
+
+Configures the **Swiper** component to automatically adjust the number of elements displayed per page based on the minimum width of the elements. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Minimum width of the elements to be displayed, in vp. |
+| .value[1]?.i32 | Whether to paginate by group. The value **0** means to paginate by elements, and **1** means to paginate by groups of elements displayed within the viewport. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Minimum width of the elements to be displayed, in vp. |
+| .value[1].i32 | Whether pagination by group is enabled. |
+
+#### NODE_SWIPER_MAINTAIN_VISIBLE_CONTENT_POSITION
+
+```
+NODE_SWIPER_MAINTAIN_VISIBLE_CONTENT_POSITION = 1001023
+```
+
+Whether to maintain the visible content's position when data is inserted or deleted outside the display area of the **Swiper** component.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 20
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to maintain the visible content's position when data is inserted or deleted outside the display area of the **Swiper** component. The value **1** means to maintain the visible content's position, and **0** means the opposite. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the visible content's position is maintained when data is inserted or deleted outside the display area of the **Swiper** component. The value **1** means that the visible content's position is maintained, and **0** means the opposite. The default value is **0**. |
+
+#### NODE_SWIPER_ITEMFILLPOLICY
+
+```
+NODE_SWIPER_ITEMFILLPOLICY = 1001024
+```
+
+Responsive column layout policy of the **Swiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 22
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Number of columns at different breakpoint specifications. The parameter type is [ArkUI_ItemFillPolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_itemfillpolicy). |
+| .value[1]?.i32 | Whether to paginate by group. The value **0** means to paginate by elements, and **1** means to paginate by groups of elements displayed within the viewport. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Number of columns at different breakpoint specifications. The parameter type is [ArkUI_ItemFillPolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_itemfillpolicy). |
+| .value[1].i32 | Whether pagination by group is enabled. |
+
+#### NODE_ARC_ALPHABET_INDEXER_ARRAY
+
+```
+NODE_ARC_ALPHABET_INDEXER_ARRAY = MAX_NODE_SCOPE_NUM * ARKUI_NODE_ARC_ALPHABET_INDEXER = 23000
+```
+
+Index string array. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .object | Index string array. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .object | Index string array. |
+
+#### NODE_ARC_ALPHABET_INDEXER_COLOR
+
+```
+NODE_ARC_ALPHABET_INDEXER_COLOR = 23001
+```
+
+Text color of the index item in the unselected state. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. The default value is **0xFFFFFFFF**, which indicates white. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. |
+
+#### NODE_ARC_ALPHABET_INDEXER_SELECTED_COLOR
+
+```
+NODE_ARC_ALPHABET_INDEXER_SELECTED_COLOR = 23002
+```
+
+Text color of the index item in the selected state. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. The default value is **0xFFFFFFFF**, which indicates white. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. |
+
+#### NODE_ARC_ALPHABET_INDEXER_POPUP_COLOR
+
+```
+NODE_ARC_ALPHABET_INDEXER_POPUP_COLOR = 23003
+```
+
+Text color of the popup. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. The default value is **0xFFFFFFFF**, which indicates white. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].u32 | Text color, in 0xARGB format. |
+
+#### NODE_ARC_ALPHABET_INDEXER_SELECTED_BACKGROUND_COLOR
+
+```
+NODE_ARC_ALPHABET_INDEXER_SELECTED_BACKGROUND_COLOR = 23004
+```
+
+Background color of the index item in the selected state. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].u32 | Background color, in 0xARGB format. The default value is **0xFF1F71FF**, which indicates blue. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].u32 | Background color, in 0xARGB format. |
+
+#### NODE_ARC_ALPHABET_INDEXER_POPUP_BACKGROUND_COLOR
+
+```
+NODE_ARC_ALPHABET_INDEXER_POPUP_BACKGROUND_COLOR = 23005
+```
+
+Background color of the popup. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].u32 | Background color, in 0xARGB format. The default value is **0xD8404040**, which indicates dark gray. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].u32 | Background color, in 0xARGB format. |
+
+#### NODE_ARC_ALPHABET_INDEXER_USE_POPUP
+
+```
+NODE_ARC_ALPHABET_INDEXER_USE_POPUP = 23006
+```
+
+Whether to use the popup. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to use the popup. The value **1** indicates to use the popup, and **0** indicates the opposite. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the popup is used. |
+
+#### NODE_ARC_ALPHABET_SELECTED_FONT
+
+```
+NODE_ARC_ALPHABET_SELECTED_FONT = 23007
+```
+
+Font style of the selected index item. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). This is an optional parameter. The default value is **"HarmonyOS Sans"**. |
+| .value[0].f32 | Font size, in fp. This is an optional parameter. Default value is **13**. |
+| .value[1].i32 | Font weight. This is an optional parameter. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). The default value is **ARKUI_FONT_WEIGHT_W500**. |
+| .value[2].i32 | Font style. This is an optional parameter. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). The default value is **ARKUI_FONT_STYLE_NORMAL**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). |
+| .value[0].f32 | Font size, in fp. |
+| .value[1].i32 | Font weight. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). |
+| .value[2].i32 | Font style. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). |
+
+#### NODE_ARC_ALPHABET_INDEXER_POPUP_FONT
+
+```
+NODE_ARC_ALPHABET_INDEXER_POPUP_FONT = 23008
+```
+
+Font style of the popup. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). This is an optional parameter. The default value is **"HarmonyOS Sans"**. |
+| .value[0].f32 | Font size, in fp. This is an optional parameter. The default value is **19**. |
+| .value[1].i32 | Font weight. This is an optional parameter. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). The default value is **ARKUI_FONT_WEIGHT_W500**. |
+| .value[2].i32 | Font style. This is an optional parameter. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). The default value is **ARKUI_FONT_STYLE_NORMAL**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). |
+| .value[0].f32 | Font size, in fp. |
+| .value[1].i32 | Font weight. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). |
+| .value[2].i32 | Font style. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). |
+
+#### NODE_ARC_ALPHABET_FONT
+
+```
+NODE_ARC_ALPHABET_FONT = 23009
+```
+
+Default font style of the index item. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). This is an optional parameter. The default value is **"HarmonyOS Sans"**. |
+| .value[0].f32 | Font size, in fp. This is an optional parameter. The default value is **13**. |
+| .value[1].i32 | Font weight. This is an optional parameter. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). The default value is **ARKUI_FONT_WEIGHT_W500**. |
+| .value[2].i32 | Font style. This is an optional parameter. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). The default value is **ARKUI_FONT_STYLE_NORMAL**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .string | Font family. Multiple fonts are separated by comma (,). |
+| .value[0].f32 | Font size, in fp. |
+| .value[1].i32 | Font weight. The parameter type is [ArkUI_FontWeight](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontweight). |
+| .value[2].i32 | Font style. The parameter type is [ArkUI_FontStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-text-h#arkui_fontstyle). |
+
+#### NODE_ARC_ALPHABET_INDEXER_ITEM_SIZE
+
+```
+NODE_ARC_ALPHABET_INDEXER_ITEM_SIZE = 23010
+```
+
+Size of the letter area of the alphabet index bar. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].f32 | Diameter of the circle when the letter area is circular, in vp. The default value is **24**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].f32 | Diameter of the circle when the letter area is circular, in vp. |
+
+#### NODE_ARC_ALPHABET_INDEXER_SELECTED
+
+```
+NODE_ARC_ALPHABET_INDEXER_SELECTED = 23011
+```
+
+Index of the selected item. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Index of the selected item. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Index of the selected item. |
+
+#### NODE_ARC_ALPHABET_AUTO_COLLAPSE
+
+```
+NODE_ARC_ALPHABET_AUTO_COLLAPSE = 23012
+```
+
+Whether to collapse the characters when the space of the index bar is insufficient to display all characters. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to collapse the characters when the space of the index bar is insufficient to display all characters. The value **1** indicates to collapse the characters, and **0** indicates the opposite. The default value is **1**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the characters are collapsed when the space of the index bar is insufficient to display all characters. |
+
+#### NODE_ARC_ALPHABET_POPUP_BACKGROUND_BLUR_STYLE
+
+```
+NODE_ARC_ALPHABET_POPUP_BACKGROUND_BLUR_STYLE = 23013
+```
+
+Background blur style of the popup. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Background blur style of the popup. The parameter type is [ArkUI_BlurStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_blurstyle). The default value is **ARKUI_BLUR_STYLE_NONE**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Background blur style of the popup. |
+
+#### NODE_ARC_SWIPER_INDEX
+
+```
+NODE_ARC_SWIPER_INDEX = MAX_NODE_SCOPE_NUM * ARKUI_NODE_ARC_SWIPER = 1022000
+```
+
+Index of the child component currently displayed in the **ArcSwiper** container. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Index of the child component. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Index of the child component. |
+
+#### NODE_ARC_SWIPER_INDICATOR
+
+```
+NODE_ARC_SWIPER_INDICATOR = 1022001
+```
+
+Navigation dot indicator of the **ArcSwiper** component. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to display the navigation dot indicator. The value **1** indicates to display, and **0** indicates the opposite. The default value is **1**. |
+| .value[1].i32 | Direction of the **ArcSwiper** navigation dot indicator. The parameter type is [OH_ArkUI_ArcDirection](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#oh_arkui_arcdirection). The default value is **OH_ARKUI_ARCDIRECTION_SIX_CLOCK_DIRECTION**. This is an optional parameter. |
+| .value[2].i32 | Color of the unselected dot, in 0xARGB format. The default value is **0xA9FFFFFF**, which indicates white. This is an optional parameter. |
+| .value[3].i32 | Color of the selected dot, in 0xARGB format. The default value is **0xFF5EA1FF**, which indicates blue. This is an optional parameter. |
+| .value[4].i32 | Background color of the **ArcSwiper** navigation dot indicator after a long press, in 0xARGB format. The default value is **0xFF5EA1FF**, which indicates blue. This is an optional parameter. |
+| .object | Gradient color of the mask. This is an optional parameter. In a color stop array, each color stop consists of a color and its stop. The parameter type is [ArkUI_ColorStop](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-colorstop). Invalid colors are automatically skipped. **colors**: color of the color stop. **stops**: stop of the color. **size**: number of colors. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the navigation dot indicator is displayed. |
+| .value[1].i32 | Direction of the **ArcSwiper** navigation dot indicator. |
+| .value[2].u32 | Color of the unselected dot. |
+| .value[3].u32 | Color of the selected dot. |
+| .value[4].u32 | Background color of the **ArcSwiper** navigation dot indicator after a long press. |
+| .object | Gradient color of the mask. |
+
+#### NODE_ARC_SWIPER_DURATION
+
+```
+NODE_ARC_SWIPER_DURATION = 1022002
+```
+
+Animation duration for child component switching. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Duration of the animation for switching child components, in milliseconds. The default value is **400**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Duration of the animation for switching child components, in milliseconds. |
+
+#### NODE_ARC_SWIPER_VERTICAL
+
+```
+NODE_ARC_SWIPER_VERTICAL = 1022003
+```
+
+Whether to use vertical swiping. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to use vertical swiping. The value **1** indicates to use vertical swiping, and **0** indicates to use horizontal swiping. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether vertical swiping is used. |
+
+#### NODE_ARC_SWIPER_DISABLE_SWIPE
+
+```
+NODE_ARC_SWIPER_DISABLE_SWIPE = 1022004
+```
+
+Whether to disable swiping. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to disable swiping. The value **1** indicates to disable, and **0** indicates the opposite. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether swiping is disabled. |
+
+#### NODE_ARC_SWIPER_DIGITAL_CROWN_SENSITIVITY
+
+```
+NODE_ARC_SWIPER_DIGITAL_CROWN_SENSITIVITY = 1022005
+```
+
+Sensitivity of rotating the digital crown. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Sensitivity of rotating the digital crown. The parameter type is [ArkUI_CrownSensitivity](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_crownsensitivity). The default value is **ARKUI_CROWN_SENSITIVITY_MEDIUM**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Sensitivity of rotating the digital crown. |
+
+#### NODE_ARC_SWIPER_EFFECT_MODE
+
+```
+NODE_ARC_SWIPER_EFFECT_MODE = 1022006
+```
+
+Edge swipe effect of the **ArcSwiper** component when swiping to the boundary of the scrollable content. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Edge swipe effect of the **ArcSwiper** component when swiping to the boundary of the scrollable content. The parameter type is [ArkUI_EdgeEffect](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-scroll-h#arkui_edgeeffect). The default value is **ARKUI_EDGE_EFFECT_SPRING**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Edge swipe effect of the **ArcSwiper** component when swiping to the boundary of the scrollable content. The parameter type is [ArkUI_EdgeEffect](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-scroll-h#arkui_edgeeffect). |
+
+#### NODE_ARC_SWIPER_DISABLE_TRANSITION_ANIMATION
+
+```
+NODE_ARC_SWIPER_DISABLE_TRANSITION_ANIMATION = 1022007
+```
+
+Whether to disable the transition animation. This attribute can be set, reset, and obtained as required through APIs.
+
+The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter for setting the attribute and the format of the return value **ArkUI_AttributeItem** are as follows.
+
+**Since**: 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| .value[0].i32 | Whether to disable the transition animation. The value **1** indicates to disable, and **0** indicates the opposite. The default value is **0**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| .value[0].i32 | Whether the transition animation is disabled. |

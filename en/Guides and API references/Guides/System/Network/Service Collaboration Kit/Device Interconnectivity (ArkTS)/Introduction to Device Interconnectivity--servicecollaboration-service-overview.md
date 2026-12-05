@@ -1,0 +1,46 @@
+---
+title: "Introduction to Device Interconnectivity"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/servicecollaboration-service-overview
+fileName: servicecollaboration-service-overview
+lang: en
+section: "Guides and API references > Guides > System > Network > Service Collaboration Kit > Device Interconnectivity (ArkTS)"
+updated: "2026-12-02 11:52:58"
+---
+# Introduction to Device Interconnectivity
+
+For API versions earlier than 6.0.0(20), only cross-device photographing, document scanning, and image selector are supported. For API version 6.0.0(20) and later versions, cross-device photographing, document scanning, image selector, video selector, and image and video selector are supported. Since API version 6.1.0(23), a TV, phone, tablet, or PC/2-in-1 device can invoke a remote phone or tablet that supports photographing, scanning, and gallery (images and videos), as well as a PC/2-in-1 device that supports gallery (images and videos).
+
+Device Interconnectivity enables cross-device invoking of camera, scanning, and gallery (images and videos) functions. For example, a tablet or PC/2-in-1 device can invoke the camera, scanning, and gallery functions of a phone.
+
+This section details how to use the photographing function. The operations relating to scanning and gallery functions are similar to the photographing operations.
+
+When using a rich text editing app (such as a memo or note app, or an email app) on a tablet, PC/2-in-1 device, or phone, users may need to take some photos as material. However, it can be inconvenient to use the current device to take photos. In this case, users can leverage the photographing capability of Device Interconnectivity to specify another tablet or phone in the app on the current device and open the camera of the tablet or phone to take photos. A phone or tablet is more suitable for photo-taking thanks to its mobility, support for easy framing, and powerful camera capabilities. Captured photos can be quickly sent back to the rich text editing app on the tablet or PC/2-in-1 device, helping users efficiently design documents with images and text.
+
+If there are multiple phones or tablets on the same network, users can select different devices for photo-taking.
+
+#### Working Principles
+
+Based on the distributed collaboration framework, [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) (device-specific camera list component) and [CollaborationServiceStateDialog](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#collaborationservicestatedialog) (dialog box component showing remote camera status) are provided for cross-device photographing. Your app only needs to call these two components to implement cross-device photographing, rather than focusing on details such as data transmission and command control in distributed scenarios.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e2/v3/kNSuVxeqQtKtHMI01m0SOg/en-us_image_0000002828549765.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=243D549198227D80966DCD571FC6F8F9EB15448F8B0A98B6608432D5A0A29091)
+
+The above figure shows the process of using the photographing capability of Device Interconnectivity.
+
+1. **Automatic cross-device connection based on the distributed collaboration framework of the system**
+  Through the distributed collaboration framework of the system, the local device (PC, 2-in-1 device, or tablet) is automatically connected to the remote device (phone or tablet) if the same account is signed in on both devices. The system automatically completes the processes such as device discovery, connection, and authentication, provides information about available remote devices supporting the camera function to your app, and displays the information through [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) (device-specific camera list component).
+  The [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) component displays information about available devices nearby. If there is only one or two available devices nearby, the device information is directly displayed. If there are more than two available devices, a submenu is automatically created to display their information in a cascading manner.
+  | Only one or two available devices nearby | More than two available devices nearby |
+  | --- | --- |
+  | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/41/v3/3DYOAzZUQbeSACTc-Zx_Eg/en-us_image_0000002828669693.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=37CBFD5F9F9E789E6B4C73E6D84C3A45B2838790D8DB82E993457103AF3A376A) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/64/v3/zY24nP_xTtCDFSOJK7dGQA/en-us_image_0000002800269808.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=8001F71D5548FC6FA71CD0D2C1751CF3FCC0B3C8CEA183175269749BEE12BA87) |
+2. **User's operation in the app on the local device to wake up the camera**
+  1. A user selects a remote device through [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) (device-specific camera list component) in the app. The app initiates a cross-device photographing request through the distributed collaboration framework to wake up the camera on the corresponding remote device.
+  2. The system wakes up the camera on the remote device and displays the camera preview screen. The user can directly take photos.
+  3. The distributed collaboration framework sends the shooting status information of the remote device to the [CollaborationServiceStateDialog](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#collaborationservicestatedialog) component in real time. The [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) component displays the information in the app for the user to check.
+    The status can be: photo-taking on the remote device, image importing, collaboration failed, Wi-Fi not enabled on the local device, or Wi-Fi or Bluetooth not enabled on both devices.
+    | Photo-taking on the remote device | Image importing | Collaboration failed | Wi-Fi not enabled on the local device | Wi-Fi or Bluetooth not enabled on both devices |
+    | --- | --- | --- | --- | --- |
+    | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/bf/v3/G4LSoLsmQRGrU-acJar2ZQ/en-us_image_0000002800109872.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=75D9D27AF0405B3002607F7C454BFC3213F5A44C3D7C08A1339F1B8EB017C5B0) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/6f/v3/Of5YyRIRSYKM7j_SkUxLLQ/en-us_image_0000002828549767.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=9665715EF273D3EAEBA9312021FE044EBB5086C6AC44E9D80178E4C43B9CDA41) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a9/v3/lIIvQdI2S9eMxzGQT5DGRw/en-us_image_0000002828669695.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=AB721B1262CF49695251A07307A8A08E30DFB58A10447AB4AE5D373E1592C929) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/9b/v3/RjUq9NXfThmSGJIYBxpcCQ/en-us_image_0000002800269810.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=2107308426D167157819913532962FD38A8FDFDB7F6D9A01F398531CC318FA5A) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/ea/v3/VUhEcR11T0espkhISxoYmw/en-us_image_0000002800109874.png?HW-CC-KV=V1&HW-CC-Date=20261205T130439Z&HW-CC-Expire=31536000000&HW-CC-Sign=92E5C1C9D73610C106F6D7B4BC0AB6735D8632ECEA4630522C95DEE53366BDA3) |
+    If a failure message is displayed (including collaboration failure, Wi-Fi not enabled on the local device, or Wi-Fi or Bluetooth not enabled on both devices), the user needs to enable Wi-Fi or Bluetooth on the corresponding device as prompted, and then tap the [createCollaborationServiceMenuItems](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/servicecollaboration-collaborationservice#createcollaborationservicemenuitems) component again to trigger the process.
+3. **User's photo-taking with the remote device**
+  1. The user uses the remote device to take photos and confirm the photos, which are then sent back to the app on the local device.
+  2. The camera on the remote device is automatically closed, and the device returns to its original state.

@@ -1,0 +1,118 @@
+---
+title: "Digital Shield Access in Web Page Scenarios (FIDO2)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/devicesecurity-trustedauth-fido2-webauth
+fileName: devicesecurity-trustedauth-fido2-webauth
+lang: en
+section: "Guides and API references > Guides > System > Security > Device Security Kit > Digital Shield Service"
+updated: "2026-12-02 11:53:18"
+---
+# Digital Shield Access in Web Page Scenarios (FIDO2)
+
+Since API version 26.0.0, digital shield authentication in web page scenarios is supported.
+
+A web page can access the WebAuthn API provided by a browser to call the passkey (FIDO2) capability. Using its own digital shield authentication app, a web page can perform digital shield authentication, implementing secure e-banking sign-in and payment.
+
+#### Use Cases
+
+When users sign in to and make payments on e-banking websites using a browser, they often face security threats such as transaction data tampering and remote hijacking. Traditional USB keys can provide high security, but they have drawbacks such as inconvenience in carrying and the need to install drivers. To address this pain point, passkeys (FIDO2) support digital shield authentication on web pages, ensuring the security of e-banking payments while optimizing user experience.
+
+#### Constraints
+
+The web page meets the constraints of the passkey (FIDO2) capability. For details, see [Constraints](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/onlineauthentication-passkey-intro#constraints).
+
+#### Service Process
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b3/v3/SAo5KwOASRe-FPYnQe-Y6Q/en-us_image_0000002828549711.jpg?HW-CC-KV=V1&HW-CC-Date=20261205T130434Z&HW-CC-Expire=31536000000&HW-CC-Sign=24515F4723FB42E0E3B717DE6B15CB2DB6F31A2C87570B659A7F18AA30719D1C)
+
+When a web page implements digital shield authentication through FIDO2, the web page, browser, Online Authentication Kit (FIDO2), matching authentication app, and Device Security Kit need to work together. The process is as follows:
+
+1. A caller initiates a FIDO2 authentication request through the WebAuthn API of the browser and includes the digital shield data in the request.
+2. The browser forwards the request to FIDO2. FIDO2 parses the input parameters and enters the digital shield process if it detects that the value of **scene** is **digitalShield**.
+3. FIDO2 verifies the identity (consistency of the domain name, app ID signature, and RP ID in the [app link](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/applinking-introduction)).
+4. After the verification is successful, a pop-up is displayed to confirm the launch of the digital shield app and transfer the parsed largeBlob data.
+5. The digital shield app interacts with Device Security Kit to complete payment authentication.
+6. Device Security Kit returns the authToken carrying the transaction information hash to the digital shield app.
+7. The digital shield app encapsulates the authToken and authentication result data and returns them to FIDO2.
+8. FIDO2 parses the authentication result and verifies the authToken.
+9. After the verification is successful, FIDO2 returns the authentication result to the browser.
+10. The browser forwards the result to the API caller.
+
+#### Development Preparations
+
+1. For details about the development preparations for using the passkey (FIDO2) registration and authentication functions and how to configure the web page domain name associated with the digital shield authentication app, see [Passkey Development Preparations](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/onlineauthentication-passwordless-auth-preparation#preparing-for-passkey-development).
+2. The web page must implement the digital shield extended app to support the digital shield authentication capability. You can customize the digital shield TUI display icon in the app. For details about how to integrate the digital shield authentication capability into an app, see [Digital Shield Service Overview](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/devicesecurity-trustedauth-overview).
+3. The digital shield authentication app implemented by the web page must have been released to an app store and installed on the device. If the app is not installed, the user will be directed to the app store to download it.
+
+#### Development Procedure
+
+1. Register a passkey (FIDO2).
+  Before using the digital shield authentication capability on a web page, the web page needs to register a passkey (FIDO2) for the user. A web page can access the W3C WebAuthn standard API to call the passkey (FIDO2) capability and create a passkey (FIDO2) for a user.
+  ```
+  // The web page registers a passkey (FIDO2) through navigator.credentials.create.
+  const publicKeyCredentialCreationOptions = {
+    publicKey: {
+      challenge: new Uint8Array([...]),     // Challenge generated by the server
+      rp: { name: "Example xxx", id: "xxx.example.com" },     // The rp and user parameters are only examples and are not real data.
+      user: {
+        id: new Uint8Array([...]),
+        name: "user@example.xxx.com",
+        displayName: "Example User xxx"
+      },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        userVerification: "required"
+      }
+    }
+  };
+  const credential = await navigator.credentials.create(publicKeyCredentialCreationOptions);
+  ```
+2. Initiate a FIDO2 authentication request, with **largeBlob** carried in **extensions**.
+  When the web page initiates authentication through the **navigator.credentials.get** API, the **largeBlob.write** field of **extensions** carries the CBOR-encoded digital shield data.
+  ```
+  // Construct the largeBlob data of the digital shield and encode it using CBOR. The size of largeBlob cannot exceed 2 KB.
+  const digShieldBlob = {
+    scene: "digitalShield",                       // The value is fixed to digitalShield, which is used to trigger the digital shield process.
+    appIdentity: {
+      packageName: "com.huawei.hms.digshield",    // bundleName of the target digital shield app.
+      appId: "com.huawei.hms.digshield_Bxxxxxxxxx", // signature information of the target app, which can be viewed in the signature configuration.
+      rpId: "example.com"                          // Website relying party ID, which must be the same as rpId in the authentication request.
+    },
+    authData: ""                                   // Additional authentication data, which is defined by the service and transparently transmitted to the digital shield app.
+  };
+  // Encode digShieldBlob using CBOR, convert it into binary data, and assign the data to largeBlob.write.
+  // Use a third-party CBOR library to complete encoding.
+  const largeBlobWriteData = encodeCbor(digShieldBlob);
+  
+  // Initiate authentication through navigator.credentials.get.
+  const publicKeyCredentialRequestOptions = {
+    publicKey: {
+      challenge: new Uint8Array([...]),     // Challenge generated by the server
+      rpId: "example.com",
+      allowCredentials: [{
+        type: "public-key",
+        id: credential.rawId
+      }],
+      extensions: {
+        largeBlob: {
+          write: largeBlobWriteData
+        }
+      }
+    }
+  };
+  const assertion = await navigator.credentials.get(publicKeyCredentialRequestOptions);
+  ```
+  - When a user is redirected from a web page to a digital shield app for authentication, a pop-up window is displayed to obtain the user's consent to ensure security.
+  - Ensure that the data carried in the **largeBlob.write.appIdentity** field is consistent with the domain name and app ID signature in [App Linking](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/applinking-introduction). Otherwise, the verification will fail.
+3. Process the authentication result.
+  After the authentication succeeds, the web page can obtain the authentication result from the returned **PublicKeyCredential**. The extended authentication information of the digital shield is contained in the **authData** field of **clientExtensionResults**.
+  ```
+  // Obtain the extended data of the digital shield from the authentication result.
+  const clientExtensionResults = assertion.getClientExtensionResults();
+  const digShieldAuthData = clientExtensionResults.authData;  // Digital shield authentication result data.
+  
+  // Send the assertion response (including id, response.signature, response.authenticatorData,
+  // response.clientDataJSON, and so on) to the FIDO server for verification.
+  ```
+  - A digital shield app communicates with FIDO2 through the system ability launch mechanism (**startAbilityForResult**). FIDO2 transfers the **largeBlob** data to a digital shield app through the **Want** parameter. After completing the authentication, the digital shield app returns the authentication result through **AbilityResult**.
+  - The assembly format of the authentication response packet must comply with the W3C WebAuthn standard.

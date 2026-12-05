@@ -39,7 +39,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from html.parser import HTMLParser
 from pathlib import Path
 
-API = "https://svc-drcn.developer.huawei.com/community/servlet/consumer/{lang}/documentPortal"
+# The documentPortal servlet path is always "cn" (see main.js: ruleURL("/cn/documentPortal/...")),
+# also for the English site. The language is selected by the request payload, not the path.
+API = "https://svc-drcn.developer.huawei.com/community/servlet/consumer/cn/documentPortal"
 DOC_HOST = "https://developer.huawei.com"
 CENTER_PREFIX = "doccenter"
 
@@ -55,14 +57,14 @@ UA = (
 _print_lock = threading.Lock()
 
 
-def post_json(url: str, payload: dict, retries: int = 5, timeout: int = 60) -> dict:
+def post_json(url: str, payload: dict, retries: int = 5, timeout: int = 60, lang: str = "cn") -> dict:
     data = json.dumps(payload).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json, text/plain, */*",
         "User-Agent": UA,
         "Origin": DOC_HOST,
-        "Referer": f"{DOC_HOST}/consumer/cn/doc/",
+        "Referer": f"{DOC_HOST}/consumer/{lang}/doc/",
     }
     last = None
     for attempt in range(retries):
@@ -407,15 +409,16 @@ def html_to_markdown(html: str, source_url: str) -> str:
 # Catalog / document fetching
 # --------------------------------------------------------------------------- #
 
-def api_url(lang: str, endpoint: str) -> str:
-    return f"{API.format(lang=lang)}/{endpoint}"
+def api_url(endpoint: str) -> str:
+    return f"{API}/{endpoint}"
 
 
 def fetch_catalog(lang: str, timeout: int = 120) -> dict:
     res = post_json(
-        api_url(lang, "getCenterFullCatalogTree"),
+        api_url("getCenterFullCatalogTree"),
         {"centerPrefix": CENTER_PREFIX, "language": lang},
         timeout=timeout,
+        lang=lang,
     )
     if res.get("code") != 0:
         raise RuntimeError(f"catalog error: {res}")
@@ -492,7 +495,7 @@ def fetch_document(lang: str, task: dict) -> dict:
         "isApi": 1 if task["isApi"] else 0,
         "fileName": task["fileName"],
     }
-    return post_json(api_url(lang, "getCenterDocument"), payload)
+    return post_json(api_url("getCenterDocument"), payload, lang=lang)
 
 
 def doc_markdown(doc: dict, lang: str, task: dict) -> str:
@@ -553,9 +556,10 @@ def main() -> int:
 
     out_dir = Path(args.out).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    meta_dir = out_dir / "meta"
+    meta_dir = out_dir / ".meta"
     meta_dir.mkdir(parents=True, exist_ok=True)
-    catalog_path = meta_dir / "catalog.json"
+    # cache/manifest files are per language so cn and en scrapes never clobber each other
+    catalog_path = meta_dir / f"catalog.{args.lang}.json"
 
     catalog = load_or_fetch_catalog(args, catalog_path)
     tasks = build_tasks(catalog, args.lang)
@@ -582,8 +586,8 @@ def main() -> int:
     if args.limit:
         tasks = tasks[: args.limit]
 
-    manifest_path = meta_dir / "manifest.jsonl"
-    failed_path = meta_dir / "failed.txt"
+    manifest_path = meta_dir / f"manifest.{args.lang}.jsonl"
+    failed_path = meta_dir / f"failed.{args.lang}.txt"
     manifest_lock = threading.Lock()
 
     todo: list[dict] = []

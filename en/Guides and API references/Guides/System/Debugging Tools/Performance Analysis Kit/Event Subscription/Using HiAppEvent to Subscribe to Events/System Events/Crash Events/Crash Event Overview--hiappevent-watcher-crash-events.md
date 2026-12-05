@@ -1,0 +1,277 @@
+---
+title: "Crash Event Overview"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-crash-events
+fileName: hiappevent-watcher-crash-events
+lang: en
+section: "Guides and API references > Guides > System > Debugging Tools > Performance Analysis Kit > Event Subscription > Using HiAppEvent to Subscribe to Events > System Events > Crash Events"
+updated: "2026-12-02 11:53:33"
+---
+# Crash Event Overview
+
+#### Overview
+
+A crash is an unexpected exit of an application process. Specifically, crash events occur in the following scenarios:
+
+1. **NativeCrash** events are generated when the native code does not process [crash signals](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#crash-signals).
+2. **JsError** events are generated when ArkTS/JS code does not process exceptions.
+
+This topic describes the crash event detection principles, field meanings, and specifications. For details about how to use the ArkTs and C/C++ APIs provided by HiAppEvent to subscribe to system crash events, see the following documents: Currently, ArkTS and C/C++ APIs are provided. You can select the APIs as required.
+
+- [Subscribing to Crash Events (ArkTS)](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-crash-events-arkts)
+- [Subscribing to Crash Events (C/C++)](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-crash-events-ndk)
+
+Crash events can be subscribed to using HiAppEvent in [application clones](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/app-clone) and atomic services. Since API version 22, HiAppEvent can be used to subscribe to crash events in [input method applications](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/inputmethod-application-guide)
+
+#### Detection Principles
+
+#### NativeCrash
+
+Based on the POSIX signal mechanism, the process crash detection capability of the system is implemented as follows: When a process crashes, it receives a crash signal, enters the system signal registration handling process, collects crash information, generates an event, and reports the event to the crash event subscriber of the application process.
+
+The system detects a process crash as follows:
+
+1. After a process crashes, it receives a crash signal from the kernel, which is processed by the signal processing module registered by the process during startup.
+2. After receiving the crash signal, the process saves the current process context and forks a child process to execute the ProcessDump command to capture crash information.
+3. After collecting crash information, the ProcessDump process reports it to the HiView process. The HiView process stores the event information in the [application sandbox](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/app-sandbox-directory).
+4. The crash event watcher registered by HiAppEvent listens for the file changes in the application sandbox directory and delivers the event callback to the application process.
+
+#### JsError
+
+In ArkTS, the JsError crash detection detects global exceptions, collects the error object types (such as **Error**, **TypeError**, and **ReferenceError**), and reports them to the HiView process. The HiView process stores the event information in the [application sandbox](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/app-sandbox-directory). The crash event watcher registered by HiAppEvent listens for the file changes in the application sandbox directory and delivers the event callback to the application process, helping you quickly locate and rectify faults.
+
+#### Customizing Specifications
+
+#### setEventConfig API Description
+
+Since API version 20, crash log specifications can be customized.
+
+The system provides the common NativeCrash log generation feature and allows you to set crash log parameters to meet your requirements.
+
+| Name | Description |
+| --- | --- |
+| setEventConfig(name: string, config: Record<string, ParamType>): Promise<void> | Sets crash log parameters. The **name** parameter must be set to the crash event name constant **hiappevent.event.APP_CRASH**. This API supports only **NativeCrash**. |
+
+#### setEventConfig Parameter Setting Description
+
+You can set the crash log printing specifications in **Record <string, ParamType>** by using the API provided by HiAppEvent. The specific parameter descriptions are as follows.
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| extend_pc_lr_printing | boolean | No | The value **true** means to print the memory values of the 248 bytes before and 256 bytes after the PC and LR in the 64-bit system, or print the memory values of the 124 bytes before and 128 bytes after the PC and LR in the 32-bit system. The value **false** means to print the memory values of the 16 bytes before and 232 bytes after the PC and LR in the 64-bit system, or print the memory values of the 8 bytes before and 116 bytes after the PC and LR in the 32-bit system. Default value: **false**. |
+| log_file_cutoff_sz_bytes | number | No | Unit: byte. Value range: [0, 5242880]. If set, the crash log size is truncated as per the configured parameter value. If not set, the default value 0 indicates that crash logs are not truncated. |
+| simplify_vma_printing | boolean | No | The value **true** means to print only the Virtual Memory Area (VMA) mapping information of the addresses in the crash log, that is, **Maps** in the crash log, to reduce the log size. The value **false** means to print all VMA mapping information. Default value: **false**. |
+
+The following is an example of parameter configuration:
+
+```
+let configParams: Record<string, hiAppEvent.ParamType> = {
+    "extend_pc_lr_printing": true, // Enable the functionality of printing the memory values near the PC and LR.
+    "log_file_cutoff_sz_bytes": 102400, // Truncate the crash log to 100 KB.
+    "simplify_vma_printing": true // Enable simplified printing of maps.
+};
+```
+
+Taking a 64-bit system as an example, refer to [Subscribing to Crash Events (ArkTS)](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-crash-events-arkts#how-to-develop) to complete crash event subscription and log configuration parameter settings, and then obtain the NativeCrash type crash log content through the [external_log](#params) field. The log prints the following list of enabled configuration parameters:
+
+```
+...
+Build info:HarmonyOS 6.0.0.33
+Enabled app log configs:    <- List of enabled configuration parameters. Only the configuration parameters that are not set to the default values are printed.
+Extend pc lr printing:true  <- Set extend_pc_lr_printing to true.
+Log cut off size:102400B    <- Truncate the crash log to 100 KB.
+Simplify maps printing:true <- Set simplify vma_printing to true.
+Timestamp:2025-05-17 19:17:07.000
+...
+```
+
+For details about the crash log, see [Application Crash Log Configured by HiAppEvent](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#application-crash-log-configured-by-hiappevent).
+
+#### OH_HiAppEvent_SetEventConfig
+
+Starting from **API version 24**, crash log specification customization is supported, such as printing the memory content of the extended byte range of the PC and LR registers, truncating crash logs, printing the VMA to which addresses appearing in the crash log belong, and merging app logs. When an app crash fault occurs, the system can collect and report the crash log according to the set crash log specifications, helping you locate issues.
+
+Starting from **API version 26.0.0**, enabling [minidump](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/performance-analysis-kit-terminology#minidump) is supported.
+
+| API | Description |
+| --- | --- |
+| int [OH_HiAppEvent_SetEventConfig](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-hiappevent-h#oh_hiappevent_seteventconfig)(const char* name, HiAppEvent_Config* config) | Custom crash log specification setting, an API for merging app logs. **Only supports NativeCrash type crashes.** |
+
+#### OH_HiAppEvent_SetEventConfig Parameter Settings
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| name | const char* | Yes | App crash event name, which is the macro **EVENT_APP_CRASH**. |
+| config | HiAppEvent_Config* | Yes | App crash event configuration parameter. You can use the [OH_HiAppEvent_SetConfigItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-hiappevent-h#oh_hiappevent_setconfigitem) function to set configuration items for the config parameter. |
+
+| Configuration Item | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| Macro: OH_APP_CRASH_PARAM_EXTEND_PC_LR_PRINTING String: extend_pc_lr_printing | const char* | No | Whether to print the memory content in the extended byte range of PC and LR registers. "true": For a 64-bit system, prints the memory values in the range of 248 bytes forward and 256 bytes backward from the PC and LR register addresses. For a 32-bit system, prints the memory values in the range of 124 bytes forward and 128 bytes backward from the PC and LR register addresses. "false": For a 64-bit system, prints the memory values in the range of 16 bytes forward and 232 bytes backward from the PC and LR register addresses. For a 32-bit system, prints the memory values in the range of 8 bytes forward and 116 bytes backward from the PC and LR register addresses. Default when omitted: "false". **Note:** Supported from API version 24. |
+| Macro: OH_APP_CRASH_PARAM_LOG_FILE_CUTOFF_SZ_BYTES String: log_file_cutoff_sz_bytes | const char* | No | Whether to truncate the crash log (CPP_CRASH log, minidump), in bytes. Value range: [0, 5242880]. If set, the crash log size is truncated as specified by the parameter value. If not set, the default value 0 indicates that the crash log is not truncated. **Note:** Supported from API version 24. |
+| Macro: OH_APP_CRASH_PARAM_SIMPLIFY_VMA_PRINTING String: simplify_vma_printing | const char* | No | Whether to print the VMA (Virtual Memory Area) mapping information to which the addresses appearing in the crash log belong. "true": Prints only the VMA mapping information (i.e., Maps in the crash log) to which the addresses appearing in the crash log belong, to reduce the log size. "false": Prints all VMA mapping information. Default when omitted: "false". **Note:** Supported from API version 24. |
+| Macro: OH_APP_CRASH_PARAM_MERGE_CPPCRASH_APP_LOG String: merge_cppcrash_app_log | const char* | No | Whether to merge app sandbox logs. "true": Merges app logs in the Native Crash scenario. "false": Does not merge app-generated logs. The app log path read by the framework is: sandbox path + app package name + _CppCrash_AppMerge.log, for example: /data/storage/el2/log/com.samples.eventsub_CppCrash_AppMerge.log If you choose to generate the merged log in the signal handler, the maximum generation time is 5s. If it exceeds 5s, the app-generated log cannot be merged. **NOTE** The merged log generated by the app must exist in the sandbox path. **Note:** Supported from API version 24. |
+| Macro: OH_APP_CRASH_PARAM_COLLECT_MINIDUMP String: collect_minidump | const char* | No | Whether to enable minidump. The default value is "false". "true": A minidump file is generated in the native crash scenario. "false": No minidump file is generated in the native crash scenario. A minidump log file with the .dmp file name extension is generated and returned with the **APP_CRASH** event in the **external_log** field. **Note:** This configuration item is a persistent configuration. Its value remains unchanged until the application resets it. This parameter is supported since API version 26.0.0. |
+
+The following is an example of parameter configuration:
+
+For OH_HiAppEvent_SetEventConfig configuration, refer to [Subscribing to Crash Events (C/C++)](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hiappevent-watcher-crash-events-ndk#how-to-develop) to complete crash event subscription and log configuration parameter settings, and then obtain the crash log file path through the [external_log](#params) field.
+
+#### configEventPolicy
+
+Starting from **API version 24**, page switch log configuration is supported. When an app crash occurs, the system can collect and report the page switch log, helping you locate issues.
+
+Starting from **API version 26.0.0**, crash log specification customization is supported. The system provides the common NativeCrash log generation feature and allows you to set crash log configuration parameters to meet your customization requirements for log content.
+
+| API | Description |
+| --- | --- |
+| [configEventPolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-hiviewdfx-hiappevent#hiappeventconfigeventpolicy22) (policy: EventPolicy): Promise<void> | Sets crash event policy parameters, including enabling page switching log collection for crash events and setting crash log configuration parameters. This API uses a promise to return the result. |
+
+#### configEventPolicy Parameter Settings
+
+You can set crash log configuration parameters and enable page switch log collection for crash events by configuring the parameters of [EventPolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-hiviewdfx-hiappevent#eventpolicy22).
+
+| Name | Type | Read-only | Optional | Description |
+| --- | --- | --- | --- | --- |
+| appCrashPolicy | [AppCrashPolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-hiviewdfx-hiappevent#appcrashpolicy24) | No | Yes | Crash event configuration policy. |
+
+The following is an example of parameter configuration:
+
+```
+import { BusinessError } from '@kit.BasicServicesKit';
+import { hiAppEvent, hilog } from '@kit.PerformanceAnalysisKit';
+```
+
+```
+let policy: hiAppEvent.EventPolicy = {
+  appCrashPolicy: {
+    pageSwitchLogEnable: true, // Enable page switch logs. This parameter is supported since API version 24.
+    extendPcLrPrinting: true, // Enable extended printing of memory values near the pc and lr registers. This parameter is supported since API version 26.0.0.
+    logFileCutoffSzBytes: 102400, // Truncate the crash log to 100 KB. This parameter is supported since API version 26.0.0.
+    simplifyVmaPrinting: true, // Enable simplified maps printing. This parameter is supported since API version 26.0.0.
+    collectMinidump: true // Enable minidump for native crashes. This parameter is supported since API version 26.0.0.
+  }
+};
+hiAppEvent.configEventPolicy(policy).then(() => {
+  hilog.info(0x0000, 'hiAppEvent', `Set crash config policy successfully.`);
+}).catch((err: BusinessError) => {
+  hilog.error(0x0000, 'hiAppEvent', `Failed to set crash config policy. code: ${err.code}, message: ${err.message}`);
+});
+```
+
+#### Fields
+
+#### params
+
+**params** is the event parameter object in [AppEventInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-hiviewdfx-hiappevent#appeventinfo), which consists of a parameter name and a parameter value.
+
+The fields contained in **params** of a system event are defined by the event.
+
+The following table lists the common information predefined in the crash event.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| time | number | Event triggering time, in ms. |
+| crash_type | string | Crash type, which can be **NativeCrash** (native exception) or **JsError** (JS exception). For details about the detection method, see [C++ Crash (Process Crash) Detection](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines) and [JS Crash (Process Crash) Detection](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/jscrash-guidelines). |
+| foreground | boolean | Whether the application is running in the foreground. The value **true** indicates that the application is in the foreground, and the value **false** indicates the opposite. |
+| release_type | string | Application version type. The value **release** indicates that the application is a [release-type application](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-compilation-options-customizing-guide#section192461528194916), and the value **debug** indicates that the application is a [debug-type application](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-compilation-options-customizing-guide#section192461528194916). Note: This field is supported since API version 23. |
+| cpu_abi | string | ABI type. Note: This field is supported since API version 23. |
+| app_running_unique_id | string | Unique ID associated with the app runtime. **Note:** This parameter is supported since API version 24. |
+| bundle_version | string | Application version. |
+| bundle_name | string | Application name. |
+| pid | number | Process ID of an application. |
+| uid | number | User ID of an application. |
+| uuid | string | Error ID, which is generated based on fault information and uniquely identifies crash faults of the same type. |
+| exception | object | Exception information. For details, see [exception](#exception). Contains brief fault information. For complete fault information, see the external_log file. |
+| hilog | string[] | Log information, which displays a maximum of 100 lines of HiLog logs. For more logs, see the fault log file. |
+| process_life_time | number | Lifetime of the faulty process, in seconds. Note: This field is supported since API version 22. |
+| memory | object | Memory information. For details, see [memory](#memory). Note: This field is supported since API version 22. |
+| threads | object[] | Full thread call stack. For details, see [thread](#thread). This field applies only to **NativeCrash** events. |
+| external_log | string[] | Path to the fault log file in the [application sandbox directory](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/app-sandbox-directory). You can read the fault log file content through the path. **To prevent new log file write failures caused by directory space exceeding the limit, delete log files promptly after processing. For the limit specification, see the log_over_limit field.** |
+| log_over_limit | boolean | Whether the total size of generated and existing fault log files exceeds the 5 MB upper limit. The value **true** indicates that the limit is exceeded and log writing fails; **false** indicates that the limit is not exceeded. When [minidump](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/performance-analysis-kit-terminology#minidump) is enabled, the upper limit is adjusted to 35 MB; when minidump is disabled, the upper limit is restored to 5 MB. |
+| process_name | string | Name of the faulty process. Note: This field is supported since API version 21. |
+| page_switch_log | string | Page transition log path. For details about the log, see [Page Switch Logs](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/pageswitch-log). **Note:** Supported since API version 24. |
+
+#### exception
+
+**exception** of **JsError**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| name | string | Exception type. |
+| message | string | Exception cause. |
+| stack | string | Exception call stack. |
+| thread_name | string | Thread name. Note: This field is supported since API version 21. |
+| caught_by_errormanager | boolean | Whether the error manager capture is registered. true: The error manager capture is registered; false: The error manager capture is not registered. **Note:** This field is supported from API version 26.0.0. |
+| uncatchable_fault | boolean | Whether it is an uncatchable exception type. Currently, only OutOfMemoryError is included. true: Uncatchable exception type; false: Catchable exception type. **Note:** This field is supported from API version 26.0.0. |
+
+**exception** of **NativeCrash**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| message | string | Exception cause. |
+| signal | object | Signal information. For details, see [signal](#signal). |
+| thread_name | string | Thread name. |
+| tid | number | Thread ID. |
+| frames | object[] | Thread call stack. For details, see [frame](#frame). |
+
+#### signal
+
+For details, see [C++ Crash (Process Crash) Detection Implementation Principles](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#implementation-principles).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| signo | number | Signal value. |
+| code | number | Level-2 signal category. |
+| address | string | Address where an access error occurs. |
+
+#### thread
+
+| Name | Type | Description |
+| --- | --- | --- |
+| thread_name | string | Thread name. |
+| tid | number | Thread ID. |
+| frames | object[] | Thread call stack. For details, see [frame](#frame). |
+
+#### frame
+
+Native **frame**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| file | string | File name. |
+| symbol | string | Function name. The symbol may be empty due to the following reasons: 1. The function name is not saved in the binary file. 2. The function name is deleted because it contains more than 256 bytes. |
+| buildId | string | Build ID from the **.note.gnu.build-id** section of the ELF file. |
+| pc | string | Hexadecimal byte offset of the executed instruction within the file. |
+| offset | number | Byte offset of the executed instruction within the function. |
+
+For details, see [Call stack frame](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#common-faults).
+
+Js **frame**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| file | string | File name. |
+| packageName | string | Package name of the module. |
+| symbol | string | Function name. |
+| line | number | Code line number. |
+| column | number | Code column number. |
+
+For details, see [JS hybrid stack frame](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#common-faults).
+
+#### memory
+
+| Name | Type | Description |
+| --- | --- | --- |
+| rss | number | Actual memory size occupied by the process, in KB. Corresponds to the Process Memory field in the [cppcrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#log-specifications) or [jscrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/jscrash-guidelines#log-specifications). |
+| sys_free_mem | number | Free memory size, in KB. Corresponds to the Free value of the Device Memory field in the [cppcrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#log-specifications) or [jscrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/jscrash-guidelines#log-specifications). |
+| sys_avail_mem | number | Available memory size, in KB. Corresponds to the Available value of the Device Memory field in the [cppcrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#log-specifications) or [jscrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/jscrash-guidelines#log-specifications). |
+| sys_total_mem | number | Total memory size, in KB. Corresponds to the Total value of the Device Memory field in the [cppcrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cppcrash-guidelines#log-specifications) or [jscrash log](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/jscrash-guidelines#log-specifications). |
+
+#### Customizing Crash Event Parameters
+
+Currently, the crash event reports common system crash information, which may not meet your specific requirements. Therefore, the **setEventParam** method is provided to customize event reporting information.
+
+#### APIs
+
+| Name | Description |
+| --- | --- |
+| setEventParam(params: Record<string, ParamType>, domain: string, name?: string): Promise<void> | Sets custom event parameters. |

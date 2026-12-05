@@ -1,0 +1,41 @@
+---
+title: "Scan Kit"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/js-apidiff-scankit-7001
+fileName: js-apidiff-scankit-7001
+lang: en
+section: "Release Notes > HarmonyOS Version > Latest Version (26.0.0) > 26.0.0 > OS Capabilities > API Change List > APIs Introduced in 26.0.0 Beta1"
+updated: "2026-09-14 03:12:06"
+---
+# Scan Kit
+
+| Change Type | Old Version | New Version | d.ts File |
+| --- | --- | --- | --- |
+| API added | NA | Class Name：scanCore； API declaration：function isDefaultScanSupported(): boolean; Difference：function isDefaultScanSupported(): boolean; | api/@hms.core.scan.scanCore.d.ts |
+| API added | NA | Class Name：scanCore； API declaration：function isCustomScanSupported(): boolean; Difference：function isCustomScanSupported(): boolean; | api/@hms.core.scan.scanCore.d.ts |
+| API updated to support for atomic services | Class Name：global； API declaration：declare namespace detectBarcode Difference：NA | Class Name：global； API declaration：declare namespace detectBarcode Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：interface InputImage Difference：NA | Class Name：detectBarcode； API declaration：interface InputImage Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：InputImage； API declaration：uri: string; Difference：NA | Class Name：InputImage； API declaration：uri: string; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, options: scanBarcode.ScanOptions, callback: AsyncCallback<Array<scanBarcode.ScanResult>>): void; Difference：NA | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, options: scanBarcode.ScanOptions, callback: AsyncCallback<Array<scanBarcode.ScanResult>>): void; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, callback: AsyncCallback<Array<scanBarcode.ScanResult>>): void; Difference：NA | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, callback: AsyncCallback<Array<scanBarcode.ScanResult>>): void; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, options?: scanBarcode.ScanOptions): Promise<Array<scanBarcode.ScanResult>>; Difference：NA | Class Name：detectBarcode； API declaration：function decode(inputImage: InputImage, options?: scanBarcode.ScanOptions): Promise<Array<scanBarcode.ScanResult>>; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：interface ByteImage Difference：NA | Class Name：detectBarcode； API declaration：interface ByteImage Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ByteImage； API declaration：byteBuffer: ArrayBuffer; Difference：NA | Class Name：ByteImage； API declaration：byteBuffer: ArrayBuffer; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ByteImage； API declaration：width: number; Difference：NA | Class Name：ByteImage； API declaration：width: number; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ByteImage； API declaration：height: number; Difference：NA | Class Name：ByteImage； API declaration：height: number; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ByteImage； API declaration：format: ImageFormat; Difference：NA | Class Name：ByteImage； API declaration：format: ImageFormat; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：enum ImageFormat Difference：NA | Class Name：detectBarcode； API declaration：enum ImageFormat Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ImageFormat； API declaration：NV21 = 0 Difference：NA | Class Name：ImageFormat； API declaration：NV21 = 0 Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：interface DetectResult Difference：NA | Class Name：detectBarcode； API declaration：interface DetectResult Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：DetectResult； API declaration：scanResults: Array<scanBarcode.ScanResult>; Difference：NA | Class Name：DetectResult； API declaration：scanResults: Array<scanBarcode.ScanResult>; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：DetectResult； API declaration：zoomValue: number; Difference：NA | Class Name：DetectResult； API declaration：zoomValue: number; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：detectBarcode； API declaration：function decodeImage(image: ByteImage, options?: scanBarcode.ScanOptions): Promise<DetectResult>; Difference：NA | Class Name：detectBarcode； API declaration：function decodeImage(image: ByteImage, options?: scanBarcode.ScanOptions): Promise<DetectResult>; Difference：atomicservice | api/@hms.core.scan.detectBarcode.d.ts |
+| API updated to support for atomic services | Class Name：scanBarcode； API declaration：interface ScanCodeRect Difference：NA | Class Name：scanBarcode； API declaration：interface ScanCodeRect Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanCodeRect； API declaration：left: number; Difference：NA | Class Name：ScanCodeRect； API declaration：left: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanCodeRect； API declaration：top: number; Difference：NA | Class Name：ScanCodeRect； API declaration：top: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanCodeRect； API declaration：right: number; Difference：NA | Class Name：ScanCodeRect； API declaration：right: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanCodeRect； API declaration：bottom: number; Difference：NA | Class Name：ScanCodeRect； API declaration：bottom: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：scanBarcode； API declaration：interface Point Difference：NA | Class Name：scanBarcode； API declaration：interface Point Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：Point； API declaration：x: number; Difference：NA | Class Name：Point； API declaration：x: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：Point； API declaration：y: number; Difference：NA | Class Name：Point； API declaration：y: number; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanResult； API declaration：scanCodeRect?: ScanCodeRect; Difference：NA | Class Name：ScanResult； API declaration：scanCodeRect?: ScanCodeRect; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |
+| API updated to support for atomic services | Class Name：ScanResult； API declaration：cornerPoints?: Array<Point>; Difference：NA | Class Name：ScanResult； API declaration：cornerPoints?: Array<Point>; Difference：atomicservice | api/@hms.core.scan.scanBarcode.d.ts |

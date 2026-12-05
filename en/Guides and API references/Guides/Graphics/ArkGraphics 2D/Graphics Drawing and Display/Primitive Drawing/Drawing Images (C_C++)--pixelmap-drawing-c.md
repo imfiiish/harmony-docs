@@ -1,0 +1,98 @@
+---
+title: "Drawing Images (C/C++)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/pixelmap-drawing-c
+fileName: pixelmap-drawing-c
+lang: en
+section: "Guides and API references > Guides > Graphics > ArkGraphics 2D > Graphics Drawing and Display > Primitive Drawing"
+updated: "2026-12-02 11:47:20"
+---
+# Drawing Images (C/C++)
+
+A pixel map is a data structure used to store and represent images in memory. It is an uncompressed collection of pixels. Images in formats such as JPEG or PNG are compressed, which are different from pixel maps. If you need to draw JPEG or PNG images on the screen, decode them into the pixel map format first. For details about image decoding, see [Introduction to Image Kit](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/image-overview).
+
+Drawing pixel maps using the **Drawing** APIs (C/C++) depends on the **PixelMap** module, which can read or write image data and obtain image information. For details about the **PixelMap** APIs, see [drawing_pixel_map.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-drawing-pixel-map-h).
+
+You can create a **PixelMap** instance using multiple APIs. The following uses **OH_Drawing_PixelMapGetFromOhPixelMapNative()** as an example.
+
+1. Add link libraries.
+  Add the following link libraries to **src/main/cpp/CMakeLists.txt** of the Native project.
+  ```
+  target_link_libraries(entry PUBLIC libnative_drawing.so)
+  target_link_libraries(entry PUBLIC libhilog_ndk.z.so)
+  target_link_libraries(entry PUBLIC libpixelmap.so)
+  ```
+2. Import the required header files.
+  ```
+  #include <multimedia/image_framework/image/pixelmap_native.h>
+  ```
+3. Create an **OH_PixelmapNative** object.
+  The pixel map needs to be obtained from the **OH_PixelmapNative** object defined by the image framework. Therefore, you need to create **OH_PixelmapNative** by calling **OH_PixelmapNative_CreatePixelmap()**. This function takes four parameters: (1) buffer of the image pixel data, which is used to initialize the pixels of **PixelMap**; (2) buffer size; (3) pixel map format, including the width, height, color type, and alpha type; (4) **OH_PixelmapNative** object, which is used as an output parameter.
+  ```
+  // The image width x height is 600 x 400.
+  uint32_t width = 600;
+  uint32_t height = 400;
+  // Byte length. Each RGBA_8888 pixel occupies 4 bytes.
+  size_t bufferSize = width * height * 4;
+  uint8_t *pixels = new uint8_t[bufferSize];
+  for (uint32_t i = 0; i < width * height; ++i) {
+      // Traverse and edit each pixel to form red, green, and blue stripes.
+      uint32_t n = i / 20 % 3;
+      pixels[i * RGBA_SIZE] = RGBA_MIN; // Red channel.
+      pixels[i * RGBA_SIZE + 1] = RGBA_MIN; // Green channel.
+      pixels[i * RGBA_SIZE + 2] = RGBA_MIN; // Blue channel.
+      pixels[i * RGBA_SIZE + 3] = 0xFF; // Opacity channel.
+      if (n == 0) {
+          pixels[i * RGBA_SIZE] = 0xFF; // Assign a value to the red channel. The color is displayed in red.
+      } else if (n == 1) {
+          pixels[i * RGBA_SIZE + 1] = 0xFF; // Assign a value to the green channel while keeping other channels at 0. The color is displayed in green.
+      } else {
+          pixels[i * RGBA_SIZE + 2] = 0xFF; // Assign a value to the blue channel while keeping other channels at 0. The color is displayed in blue.
+      }
+  }
+  // Set the pixelmap format (width, height, color type, and alpha type).
+  OH_Pixelmap_InitializationOptions *createOps = nullptr;
+  OH_PixelmapInitializationOptions_Create(&createOps);
+  OH_PixelmapInitializationOptions_SetWidth(createOps, width);
+  OH_PixelmapInitializationOptions_SetHeight(createOps, height);
+  OH_PixelmapInitializationOptions_SetPixelFormat(createOps, PIXEL_FORMAT_RGBA_8888);
+  OH_PixelmapInitializationOptions_SetAlphaType(createOps, PIXELMAP_ALPHA_TYPE_UNKNOWN);
+  // Create an OH_PixelmapNative object.
+  OH_PixelmapNative *pixelMapNative = nullptr;
+  OH_PixelmapNative_CreatePixelmap(pixels, bufferSize, createOps, &pixelMapNative);
+  ```
+4. Create a **PixelMap** instance.
+  Obtain **PixelMap** from **OH_PixelmapNative** by calling the **OH_Drawing_PixelMapGetFromOhPixelMapNative()** function.
+  ```
+  OH_Drawing_PixelMap *pixelMap = OH_Drawing_PixelMapGetFromOhPixelMapNative(pixelMapNative);
+  ```
+5. Draw the PixelMap.
+  Use **OH_Drawing_CanvasDrawPixelMapRect()** to draw the pixel map. The function takes five parameters: (1) canvas; (2) **PixelMap** object; (3) cropping area of the pixels in the pixel map; (4) area displayed on the canvas; (5) sampling option object.
+  The sampling option object (**OH_Drawing_SamplingOptions**) indicates the specific method of sampling from the original pixel data to generate new pixel values. For details, see [drawing_sampling_options.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-drawing-sampling-options-h).
+  When drawing a PixelMap using the Canvas APIs, only PixelMaps in the PIXEL_FORMAT_RGB_565, PIXEL_FORMAT_RGBA_8888, PIXEL_FORMAT_BGRA_8888, PIXEL_FORMAT_ALPHA_8, PIXEL_FORMAT_RGBA_F16, and PIXEL_FORMAT_RGBA_1010102 pixel formats are supported.
+  ```
+  // Cropping area of the pixels in the pixel map.
+  OH_Drawing_Rect *src = OH_Drawing_RectCreate(0, 0, 600, 400);
+  // Area displayed on the canvas.
+  OH_Drawing_Rect *dst = OH_Drawing_RectCreate(value200_, value200_, value800_, value600_);
+  // Sampling option object.
+  OH_Drawing_SamplingOptions* samplingOptions = OH_Drawing_SamplingOptionsCreate(
+      FILTER_MODE_LINEAR, MIPMAP_MODE_LINEAR);
+  // Draw the pixel map.
+  OH_Drawing_CanvasDrawPixelMapRect(canvas, pixelMap, src, dst, samplingOptions);
+  ```
+6. Release related objects after the drawing is complete.
+  ```
+  OH_PixelmapNative_Release(pixelMapNative);
+  OH_PixelmapInitializationOptions_Release(createOps);
+  OH_Drawing_PixelMapDissolve(pixelMap);
+  OH_Drawing_RectDestroy(src);
+  OH_Drawing_RectDestroy(dst);
+  OH_Drawing_SamplingOptionsDestroy(samplingOptions);
+  delete[] pixels;
+  ```
+  The drawing effect is as follows:
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/77/v3/HQH0kubvRNWYWpPknQrIkg/en-us_image_0000002800270094.jpg?HW-CC-KV=V1&HW-CC-Date=20261205T130452Z&HW-CC-Expire=31536000000&HW-CC-Sign=43337B7AEFAC5D4C4C6AD1670A59C7435EDD0D6A2DE09D1C5992BBC44006F560)
+
+#### Sample Code
+
+- Drawing (C/C++)

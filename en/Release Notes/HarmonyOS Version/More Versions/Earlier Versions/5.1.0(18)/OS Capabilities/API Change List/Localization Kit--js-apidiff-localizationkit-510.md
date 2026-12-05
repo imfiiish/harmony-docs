@@ -1,0 +1,63 @@
+---
+title: "Localization Kit"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-release-notes/js-apidiff-localizationkit-510
+fileName: js-apidiff-localizationkit-510
+lang: en
+section: "Release Notes > HarmonyOS Version > More Versions > Earlier Versions > 5.1.0(18) > OS Capabilities > API Change List"
+updated: "2026-09-14 03:12:12"
+---
+# Localization Kit
+
+| Change Type | Old Version | New Version | d.ts File |
+| --- | --- | --- | --- |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValue(resource: Resource, num: number, callback: _AsyncCallback<string>): void; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValue(resource: Resource, num: number, callback: _AsyncCallback<string>): void; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValue(resource: Resource, num: number): Promise<string>; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValue(resource: Resource, num: number): Promise<string>; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValue(resId: number, num: number, callback: _AsyncCallback<string>): void; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValue(resId: number, num: number, callback: _AsyncCallback<string>): void; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValue(resId: number, num: number): Promise<string>; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValue(resId: number, num: number): Promise<string>; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringByName(resName: string, num: number, callback: _AsyncCallback<string>): void; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringByName(resName: string, num: number, callback: _AsyncCallback<string>): void; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringByName(resName: string, num: number): Promise<string>; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringByName(resName: string, num: number): Promise<string>; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValueSync(resId: number, num: number): string; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValueSync(resId: number, num: number): string; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringValueSync(resource: Resource, num: number): string; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringValueSync(resource: Resource, num: number): string; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API deprecated version changed | Class Name: ResourceManager; API declaration: getPluralStringByNameSync(resName: string, num: number): string; Difference: NA | Class Name: ResourceManager; API declaration: getPluralStringByNameSync(resName: string, num: number): string; Difference: 18 | api/@ohos.resourceManager.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export enum WeekDay Difference: export enum WeekDay | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: MON = 1 Difference: MON = 1 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: TUE = 2 Difference: TUE = 2 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: WED = 3 Difference: WED = 3 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: THU = 4 Difference: THU = 4 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: FRI = 5 Difference: FRI = 5 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: SAT = 6 Difference: SAT = 6 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: WeekDay; API declaration: SUN = 7 Difference: SUN = 7 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export enum TemperatureType Difference: export enum TemperatureType | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: TemperatureType; API declaration: CELSIUS = 1 Difference: CELSIUS = 1 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: TemperatureType; API declaration: FAHRENHEIT = 2 Difference: FAHRENHEIT = 2 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: TemperatureType; API declaration: KELVIN = 3 Difference: KELVIN = 3 | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatByPattern(pattern: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: export function getSimpleDateTimeFormatByPattern(pattern: string, locale?: intl.Locale): SimpleDateTimeFormat; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export function getSimpleDateTimeFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleDateTimeFormat; Difference: export function getSimpleDateTimeFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleDateTimeFormat; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export class SimpleDateTimeFormat Difference: export class SimpleDateTimeFormat | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: SimpleDateTimeFormat; API declaration: format(date: Date): string; Difference: format(date: Date): string; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export function getSimpleNumberFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleNumberFormat; Difference: export function getSimpleNumberFormatBySkeleton(skeleton: string, locale?: intl.Locale): SimpleNumberFormat; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export class SimpleNumberFormat Difference: export class SimpleNumberFormat | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: SimpleNumberFormat; API declaration: format(value: number): string; Difference: format(value: number): string; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export class StyledNumberFormat Difference: export class StyledNumberFormat | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: StyledNumberFormat; API declaration: format(value: number): StyledString; Difference: format(value: number): StyledString; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: i18n; API declaration: export interface StyledNumberFormatOptions Difference: export interface StyledNumberFormatOptions | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: StyledNumberFormatOptions; API declaration: integer?: TextStyle; Difference: integer?: TextStyle; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: StyledNumberFormatOptions; API declaration: decimal?: TextStyle; Difference: decimal?: TextStyle; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: StyledNumberFormatOptions; API declaration: fraction?: TextStyle; Difference: fraction?: TextStyle; | api/@ohos.i18n.d.ts |
+| API added | NA | Class Name: StyledNumberFormatOptions; API declaration: unit?: TextStyle; Difference: unit?: TextStyle; | api/@ohos.i18n.d.ts |
+| Initial version changed | Class Name: Resource; API declaration: params?: any[]; Difference: 7 | Class Name: Resource; API declaration: params?: any[]; Difference: 9 | api/global/resource.d.ts |
+| Initial version changed | Class Name: Resource; API declaration: type?: number; Difference: 7 | Class Name: Resource; API declaration: type?: number; Difference: 9 | api/global/resource.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: System; API declaration: static getTemperatureType(): TemperatureType; Difference: static getTemperatureType(): TemperatureType; | api/@ohos.i18n.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: System; API declaration: static getTemperatureName(type: TemperatureType): string; Difference: static getTemperatureName(type: TemperatureType): string; | api/@ohos.i18n.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: System; API declaration: static getFirstDayOfWeek(): WeekDay; Difference: static getFirstDayOfWeek(): WeekDay; | api/@ohos.i18n.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: I18NUtil; API declaration: static getUnicodeWrappedFilePath(path: string, delimiter?: string, locale?: intl.Locale): string; Difference: static getUnicodeWrappedFilePath(path: string, delimiter?: string, locale?: intl.Locale): string; | api/@ohos.i18n.d.ts |
+| Class Added Required Property Or Non-same-name Method | Class Name: global; API declaration: Difference: NA | Class Name: NumberFormat; API declaration: formatRange(startRange: number, endRange: number): string; Difference: formatRange(startRange: number, endRange: number): string; | api/@ohos.intl.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: getIntPluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getIntPluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: getIntPluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getIntPluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: getIntPluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; Difference: getDoublePluralStringValueSync(resId: number, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getDoublePluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; Difference: getDoublePluralStringValueSync(resource: Resource, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Interface Added Optional Or Required Method | Class Name: global; API declaration: Difference: NA | Class Name: ResourceManager; API declaration: getDoublePluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; Difference: getDoublePluralStringByNameSync(resName: string, num: number, ...args: Array<string \| number>): string; | api/@ohos.resourceManager.d.ts |
+| Optional properties added to an API | Class Name: global; API declaration: Difference: NA | Class Name: NumberOptions; API declaration: roundingPriority?: string; Difference: roundingPriority?: string; | api/@ohos.intl.d.ts |
+| Optional properties added to an API | Class Name: global; API declaration: Difference: NA | Class Name: NumberOptions; API declaration: roundingIncrement?: number; Difference: roundingIncrement?: number; | api/@ohos.intl.d.ts |
+| Optional properties added to an API | Class Name: global; API declaration: Difference: NA | Class Name: NumberOptions; API declaration: roundingMode?: string; Difference: roundingMode?: string; | api/@ohos.intl.d.ts |

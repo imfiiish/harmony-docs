@@ -1,0 +1,330 @@
+---
+title: "Keeping a Game Alive in the Background with the Live View Feature (ArkTS)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/gameservice-gameperformance-keep-alive
+fileName: gameservice-gameperformance-keep-alive
+lang: en
+section: "Guides and API references > Guides > Application Services > Game Service Kit > (Optional) Game Scene Perception > Development Procedure (ArkTS)"
+updated: "2026-12-02 11:49:35"
+---
+# Keeping a Game Alive in the Background with the Live View Feature (ArkTS)
+
+Starting from API version 26.0.0, the game scene perception service supports background keep-alive through the live view feature. Starting from API version 26.0.1, this capability supports local debugging. When a game moves to the background, it continues running and reporting information about its current scene. The live view content configured for the corresponding scene ID is then displayed to show the current game status.
+
+#### Service Process
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e5/v3/-M76VLuTSzeYyPyJen66lQ/en-us_image_0000002828550273.png?HW-CC-KV=V1&HW-CC-Date=20261205T130458Z&HW-CC-Expire=31536000000&HW-CC-Sign=B3B505CB628AC42745E1801CB65144753B011646EAE6114FF8E9804BCDB59296)
+
+1. The game calls the [gamePerformance.init()](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceinit) API to initialize the game scene perception module after being launched.
+2. After the initialization is successful, the game calls the [gamePerformance.updateGameInfo()](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceupdategameinfo) API to report the game scene information to the game scene perception module.
+3. When the game moves to the background, the live view keep-alive template corresponding to the reported game scene ID is displayed.
+
+#### API Description
+
+For details about the APIs, please refer to [API Reference](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance).
+
+| API | Description |
+| --- | --- |
+| [init](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceinit)(gamePackageInfo: GamePackageInfo): Promise<void> | Initializes the game scene perception module. This API uses a promise to return the result. |
+| [updateGameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceupdategameinfo)<T extends BaseGameInfo>(gameInfo: T): Promise<void> | Updates game information (including the package, configuration, scene, network, and game touch information). This API uses a promise to return the result. |
+
+#### Integration Procedure
+
+#### Importing Modules
+
+Import Game Service Kit and common modules.
+
+```
+import { gamePerformance } from '@kit.GameServiceKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+```
+
+#### Initializing the Game Scene Perception Service
+
+After importing the required modules, call the [init()](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceinit) API to initialize the game scene perception module. If the initialization is not performed or fails, other APIs cannot be called.
+
+```
+let gamePackageInfo: gamePerformance.GamePackageInfo = {
+  messageType: 0,
+  bundleName: 'com.example.demo', // Example. Replace it with the actual game package name.
+  appVersion: '1.0'
+};
+try {
+  gamePerformance.init(gamePackageInfo).then(() => {
+    // Initialization successful.
+    hilog.info(0x0001, 'demo', `Succeeded in initializing.`);
+  });
+} catch (error) {
+  // Initialization failed.
+  let err = error as BusinessError;
+  hilog.error(0x0001, 'demo', `Failed to initialize. Code: ${err.code}, message: ${err.message}`);
+}
+```
+
+#### Reporting Game Scene Information
+
+After the initialization is successful, you can call the [updateGameInfo()](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#gameperformanceupdategameinfo) API to report game scene information. When the game is switched to the background, the game scene perception service displays the live view content configured for the corresponding scene ID based on the reported scene ID. For details about the live view configuration, please refer to [Live View Configuration Templates](#live-view-configuration-templates).
+
+```
+let gameSceneInfo: gamePerformance.GameSceneInfo = {
+  messageType: 2,
+  sceneID: 7,
+  importanceLevel: 4
+};
+try {
+  gamePerformance.updateGameInfo(gameSceneInfo).then(() => {
+    // The game scene information is successfully updated.
+    hilog.info(0x0001, 'demo', `Succeeded in updating.`);
+  });
+} catch (error) {
+  // Failed to update the game scene information.
+  let err = error as BusinessError;
+  hilog.error(0x0001, 'demo', `Failed to update. Code: ${err.code}, message: ${err.message}`);
+}
+```
+
+#### Performing Local Debugging
+
+The game scene perception service is connected to [hidumper](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/hidumper), and you can use hidumper commands to configure a local keep-alive template, facilitating local debugging. If both a local template and a cloud template exist for the game scene, the local template is preferentially used to display the live view. After Game Service is restarted, the local template is automatically cleared.
+
+The basic format of the hidumper command used for local debugging is as follows:
+
+```
+hdc shell hidumper -s 66006 -a "<Command parameters>"
+```
+
+The command parameters following **-a** must be enclosed in quotation marks.
+
+The local debugging procedure is as follows:
+
+1. Store a JSON configuration file in the **/data/local/tmp/** directory of the device. This file will be read when the local keep-alive configuration is used. The required content of the file is as follows. For more scenario-specific configuration templates, please refer to [Live View Configuration Templates](#live-view-configuration-templates).
+  ```
+   [
+     {
+       "enterSceneId": 1,
+       "templateId": 0,
+       "maxKeepAliveTime": 300,
+       "keys": ["key1", "key2"],
+       "enterTitle": {"zh": "游戏运行中", "en": "Game Running"},
+       "enterDesc": {"zh": "正在%key1%", "en": "%key1% in progress"},
+       "exitTitle": {"zh": "游戏已退出", "en": "Game Exited"},
+       "exitDesc": {"zh": "已退出游戏", "en": "Game exited"},
+       "exitExtendData": {"zh": "扩展数据", "en": "Extend data"},
+       "isAlarmOnExit": false
+     }
+   ]
+  ```
+  | Parameter | Type | Optional | Description |
+  | --- | --- | --- | --- |
+  | enterSceneId | int64 | No | ID of the scene to enter. |
+  | templateId | int32 | No | Type of the live view template to be used. The options are as follows: **0**: common live view. The live view automatically stops when the game scene is switched or updated. The scene content is updated based on updates reported by the game. This type can be used for game matchmaking scenarios. **1**: countdown live view. The live view automatically stops when the game scene is switched or the countdown ends. The countdown is updated by the system. This type can be used for character respawn countdown scenarios. **2**: positive timing live view. The live view automatically stops when the game scene is switched. The timer is updated by the system. This type can be used for game matchmaking scenarios. **3**: progress live view. The progress ranges from 0 to 100. The live view automatically stops when the progress reaches 100 or the game scene is switched. This type can be used for game resource update scenarios. |
+  | maxKeepAliveTime | int32 | No | Maximum keep-alive duration, in minutes. |
+  | keys | string[] | Yes | Keys obtained from the **extra** field of [BaseGameInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/gameservice-gameperformance#basegameinfo). These keys are used to replace the **%key%** placeholder in the **enterDesc** field. |
+  | enterTitle | map | No | Title displayed in the live view when the player enters a scene. Pass it as a key-value pair, where each key is a language code, such as **zh** or **en**. |
+  | enterDesc | map | Yes | Content displayed in the live view when the player enters a scene. Pass it as a key-value pair, where each key is a language code, such as **zh** or **en**. |
+  | exitTitle | map | No | Title displayed in the live view when the player exits a scene. Pass it as a key-value pair, where each key is a language code, such as **zh** or **en**. |
+  | exitDesc | map | Yes | Content displayed in the live view when the player exits a scene. Pass it as a key-value pair, where each key is a language code, such as **zh** or **en**. |
+  | exitExtendData | map | Yes | Content displayed in the auxiliary area when the player exits a scene. Pass it as a key-value pair, where each key is a language code, such as **zh** or **en**. |
+  | isAlarmOnExit | boolean | No | Whether to notify the player when the game exits a scene. The options are as follows: - **true**: yes - **false**: no |
+2. Push the locally configured JSON configuration file to the device.
+  ```
+  hdc file send config.json /data/local/tmp/config.json
+  ```
+3. Enable the local keep-alive template to switch from the cloud-side configuration to the local configuration.
+  ```
+  hdc shell hidumper -s 66006 -a "-se keepLiveTemplate <bundleName> -f <fileName>"
+  ```
+  The following is an example:
+  ```
+  # Enable the local keep-alive template for **com.game.test**, using **config.json** as the configuration file.
+  hdc shell hidumper -s 66006 -a "-se keepLiveTemplate com.game.test -f config.json"
+  ```
+  The results are described in the following table.
+  | Result | Description |
+  | --- | --- |
+  | Enable local template success for com.game.test | The local keep-alive template is successfully enabled. |
+  | bundleName invalid | Invalid bundle name. |
+  | fileName invalid | Invalid file name. The file name contains slashes (/), backslashes (), and two consecutive periods (..). |
+  | Failed to read or parse config file | The local keep-alive template file does not exist or the JSON format is incorrect. |
+  - The configuration file size cannot exceed 512 KB.
+  - After the local template is enabled, the local configuration is preferentially used. After the local template is disabled, the cloud-side configuration is used.
+  - Enabling the template will overwrite the existing local configuration with the same package name.
+4. Switch the game to the background and check whether the live view for the corresponding scene is displayed on the device to verify that the keep-alive feature is working.
+5. You can export the keep-alive template currently in effect for the package to a specified JSON file for inspection.
+  ```
+  hdc shell hidumper -s 66006 -a "-xp keepLiveTemplate <bundleName> -f <fileName>"
+  ```
+  The following is an example:
+  ```
+  # Export the keep-alive template currently in effect for **com.game.test** to **output.json**.
+  hdc shell hidumper -s 66006 -a "-xp keepLiveTemplate com.game.test -f output.json"
+  ```
+  The results are described in the following table.
+  | Result | Description |
+  | --- | --- |
+  | Export keepalive template success to /data/local/tmp/output.json | The keep-alive template is successfully exported. |
+  | bundleName invalid | Invalid bundle name. |
+  | fileName invalid | Invalid file name. The file name contains a path separator or two consecutive periods (..). |
+  | No effective keepalive template for com.game.test | No valid configuration was found for this package name in either the local configuration or the database cache. |
+  | File already exists: /data/local/tmp/output.json | The target file already exists. Be careful not to overwrite it. |
+  After the keep-alive template is successfully exported, you can run the following command to pull the exported JSON file to your local path:
+  ```
+  hdc file recv /data/local/tmp/output.json ./output.json
+  ```
+6. If the local keep-alive template is updated, you can choose to refresh the exported local keep-alive template configuration to the cloud.
+  ```
+  hdc shell hidumper -s 66006 -a "-sr keepLiveTemplate <bundleName>"
+  ```
+  The following is an example:
+  ```
+  # Update the cloud-side keep-alive configuration for com.game.test.
+  hdc shell hidumper -s 66006 -a "-sr keepLiveTemplate com.game.test"
+  ```
+  The results are described in the following table.
+  | Result | Description |
+  | --- | --- |
+  | Refresh cloud config success | The cloud-side keep-alive configuration is refreshed successfully. |
+  | bundleName invalid | Invalid bundle name. |
+  | Operation too frequent, please try again later | Repeated operations within 1 minute. Please try again later. |
+  | Refresh cloud config failed for com.game.test | The cloud-side refresh request failed. |
+  | Refresh cloud config failed for com.game.test: no local config and cloud request failed | The cloud side has no keep-alive configuration for the current game. |
+  - The minimum interval between refresh operations is 1 minute. If you refresh too frequently, a rate limit message will be returned.
+  - The keep-alive configuration refreshed is the cloud-side configuration. If a local template exists, the local template will still take priority.
+  - To use the refreshed cloud-side configuration, you must first disable the local template.
+7. After the debugging is complete, disable the local template to resume using the cloud-side configuration.
+  ```
+  hdc shell hidumper -s 66006 -a "-sd keepLiveTemplate <bundleName>"
+  ```
+  The following is an example:
+  ```
+  # Disable the local keep-alive template for com.game.test to restore the cloud-side configuration.
+  hdc shell hidumper -s 66006 -a "-sd keepLiveTemplate com.game.test"
+  ```
+  The results are described in the following table.
+  | Result | Description |
+  | --- | --- |
+  | Disable local template success for com.game.test | Disabled successfully. |
+  | bundleName invalid | Invalid bundle name. |
+  | No local template found for com.game.test | No local configuration is available for this package name. |
+
+#### Live View Configuration Templates
+
+#### Game Matchmaking
+
+```
+{
+  "enterDesc": {
+    "en": "%key1% finding a match ...",
+    "zh": "%key1%开始匹配，请稍后..."
+  },
+  "enterSceneId": "0",
+  "enterTitle": {
+    "en": "Matching",
+    "zh": "正在匹配中"
+  },
+  "exitDesc": {
+    "en": "Match complete",
+    "zh": "匹配完成"
+  },
+  "exitTitle": {
+    "en": "Match complete",
+    "zh": "已匹配到玩家"
+  },
+  "isAlarmOnExit": true,
+  "keys": [
+    "key1"
+  ],
+  "exitExtendData": {
+    "en": "",
+    "zh": ""
+  },
+  "maxKeepAliveTime": 30,
+  "templateId": 0
+}
+```
+
+#### Respawn Countdown
+
+```
+{
+  "enterDesc": {
+    "zh": "%39%"
+  },
+  "enterSceneId": "7",
+  "enterTitle": {
+    "zh": "复活中"
+  },
+  "exitTitle": {
+    "zh": "已复活"
+  },
+  "isAlarmOnExit": true,
+  "keys": [
+    "39"
+  ],
+  "exitExtendData": {
+    "zh": "返回游戏"
+  },
+  "maxKeepAliveTime": 30,
+  "templateId": 1
+}
+```
+
+#### Game in Progress
+
+```
+{
+  "enterDesc": {
+    "en": "%key1% in game1...",
+    "zh": "%key1%正在对局中，请继续..."
+  },
+  "enterSceneId": "3",
+  "enterTitle": {
+    "en": "In game",
+    "zh": "正在对局中"
+  },
+  "exitDesc": {
+    "en": "game over",
+    "zh": "对局结束"
+  },
+  "exitTitle": {
+    "en": "Game over",
+    "zh": "退出对局"
+  },
+  "isAlarmOnExit": false,
+  "keys": [
+    "key1"
+  ],
+  "maxKeepAliveTime": 1,
+  "templateId": 2
+}
+```
+
+#### Resource Update
+
+```
+{
+  "enterDesc": {
+    "en": "%key1% downloading...",
+    "zh": "%key1%正在下载中，请稍后..."
+  },
+  "enterSceneId": "4",
+  "enterTitle": {
+    "en": "Downloading",
+    "zh": "资源下载中"
+  },
+  "exitDesc": {
+    "en": "download complete",
+    "zh": "资源已下载完成，可打开游戏"
+  },
+  "exitTitle": {
+    "en": "Download complete",
+    "zh": "资源下载完成"
+  },
+  "isAlarmOnExit": true,
+  "keys": [
+    "key1"
+  ],
+  "maxKeepAliveTime": 30,
+  "templateId": 3
+}
+```

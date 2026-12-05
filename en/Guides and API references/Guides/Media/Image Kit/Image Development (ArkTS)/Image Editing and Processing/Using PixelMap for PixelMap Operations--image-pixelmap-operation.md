@@ -1,0 +1,193 @@
+---
+title: "Using PixelMap for PixelMap Operations"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/image-pixelmap-operation
+fileName: image-pixelmap-operation
+lang: en
+section: "Guides and API references > Guides > Media > Image Kit > Image Development (ArkTS) > Image Editing and Processing"
+updated: "2026-12-02 11:48:00"
+---
+# Using PixelMap for PixelMap Operations
+
+To process a certain area in an image, you can perform PixelMap operations, which are usually used to beautify the image.
+
+As shown in the figure below, the pixel data of a rectangle in an image is read, modified, and then written back to the corresponding area of the original image.
+
+**Figure 1** PixelMap operation
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/22/v3/NJdOQcopQJK27oAwbC7Q8w/en-us_image_0000002800270010.png?HW-CC-KV=V1&HW-CC-Date=20261205T130449Z&HW-CC-Expire=31536000000&HW-CC-Sign=9E2B82BE8DE5E4EE28EC4206977BC126CBC97B5AD278A682D2302182AEBB9384)
+
+#### How to Develop
+
+For details about the APIs for PixelMap operations, see [Interface (PixelMap)](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-image-pixelmap).
+
+1. Complete [image decoding](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/image-decoding) and obtain a PixelMap object.
+2. Obtain information from the PixelMap object.
+  ```
+  // Obtain the total number of bytes of this PixelMap object.
+  const totalPixelBytes: number = this.pixelMap.getPixelBytesNumber();
+  Logger.info('Total bytes: ', totalPixelBytes.toString());
+  // Obtain the number of bytes per row of the image.
+  const rowBytes: number = this.pixelMap.getBytesNumberPerRow();
+  Logger.info('Row bytes: ', rowBytes.toString());
+  // Obtain the pixel density of the current image. Pixel density refers to the number of pixels per inch of an image. The higher the pixel density, the finer the image.
+  const density: number = this.pixelMap.getDensity();
+  Logger.info('Density: ', density.toString());
+  ```
+3. Read and modify the pixel data of the target area, and write the modified data back to the original image.
+  You are advised to use **readPixelsToBuffer** with **writeBufferToPixels**, and **readPixels** with **writePixels**, to prevent issues with the PixelMap due to inconsistent pixel formats.
+  ```
+  // Scenario 1: Read and modify the entire image data.
+  // Read the pixel data of the entire PixelMap and write it to the buffer in the PixelMap's pixel format.
+  const buffer = new ArrayBuffer(totalPixelBytes);
+  await this.pixelMap.readPixelsToBuffer(buffer).then(() => {
+    Logger.info('Succeeded in reading image pixel data.');
+  }).catch((error: BusinessError) => {
+    Logger.error('Failed to read image pixel data. The error is: ' + String(error));
+  });
+  // ...
+  // Read the image pixel data from the buffer in the PixelMap's pixel format and write it to the entire PixelMap.
+  this.pixelMap!.writeBufferToPixels(buffer).then(() => {
+    Logger.info('Succeeded in writing image pixel data.');
+    this.updateImageInfo();
+  }).catch((error: BusinessError) => {
+    Logger.error('Failed to write image pixel data. The error is: ' + String(error));
+  });
+  ```
+  ```
+  // Scenario 2: Read and modify image data in a specified region.
+  // Read the pixel data in the specified region of the PixelMap and write it to the PositionArea.pixels buffer in BGRA_8888 pixel format. The region is specified by PositionArea.region.
+  const regionWidth: number = 200;
+  const regionHeight: number = 100;
+  const area: image.PositionArea = {
+    pixels: new ArrayBuffer(regionWidth * regionHeight * 4), // Each pixel in BGRA_8888 format occupies 4 bytes.
+    offset: 0,
+    stride: regionWidth * 4, // Row stride of the specified region.
+    region: {
+      x: 0,
+      y: 0,
+      size: { width: regionWidth, height: regionHeight }
+    }
+  };
+  
+  await this.pixelMap.readPixels(area).then(() => {
+    Logger.info('Succeeded in reading the image data in the area.');
+    // ...
+  }).catch((error: BusinessError) => {
+    Logger.error('Failed to read the image data in the area. The error is: ' + String(error));
+  });
+  // Read the image pixel data from the PositionArea.pixels buffer and write it to the specified region of the PixelMap in BGRA_8888 pixel format. The region is specified by PositionArea.region.
+  await this.pixelMap.writePixels(area).then(() => {
+    this.updateImageInfo();
+    Logger.info('Succeeded in writing pixelMap into the specified area.');
+  }).catch((error: BusinessError) => {
+    Logger.error('Failed to write pixelMap into the specified area. The error is: ' + String(error));
+  });
+  ```
+
+#### Development Example
+
+#### Cloning (Deep Copying) a PixelMap and Changing the Pixel Format
+
+- This method only copies the basic content of a PixelMap. It does not support copying the color gamut or HDR metadata. If you do not need to change the pixel format of the new PixelMap, use clone or cloneSync.
+- This method does not support converting the new PixelMap to the following pixel formats: RGBA_1010102, YCBCR_P010, YCRCB_P010, and ASTC_4x4.
+
+1. Complete [image decoding](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/image-decoding) and obtain a PixelMap object.
+2. Perform a deep copy of the PixelMap by referring to the following code.
+  ```
+  /**
+   * Clone (deep copy) a PixelMap and change the pixel format.
+   *
+   * @param pixelMap - Original PixelMap.
+   * @param desiredPixelFormat - Pixel format of the new PixelMap. The pixel format of the original PixelMap is used if not specified.
+   * @returns Promise of the new PixelMap.
+   */
+  async function clonePixelMap(pixelMap: PixelMap, desiredPixelFormat?: image.PixelMapFormat): Promise<PixelMap> {
+    // Obtain the image information of the original PixelMap.
+    const imageInfo = pixelMap.getImageInfoSync();
+    // Read the pixel data of the original PixelMap and write it to the buffer in the original PixelMap's pixel format.
+    const buffer = new ArrayBuffer(pixelMap.getPixelBytesNumber());
+    await pixelMap.readPixelsToBuffer(buffer);
+  
+    // Generate initialization options based on the image information of the original PixelMap.
+    const options: image.InitializationOptions = {
+      // Pixel format of the data source: must match the pixel format of the original PixelMap; otherwise, the new PixelMap image will be abnormal.
+      srcPixelFormat: imageInfo.pixelFormat,
+      // Pixel format of the new PixelMap.
+      pixelFormat: desiredPixelFormat || imageInfo.pixelFormat,
+      // Alpha type of the new PixelMap.
+      alphaType: imageInfo.alphaType,
+      // Size of the new PixelMap: must match the size of the original PixelMap. Passing a different size for scaling is not supported.
+      size: imageInfo.size
+    };
+  
+    // Create a new PixelMap based on the pixel data and initialization options.
+    return await image.createPixelMap(buffer, options);
+  }
+  ```
+
+#### Vertically Stitching Two PixelMaps of the Same Width into a Long Image
+
+This method supports only PixelMaps in the following pixel formats: RGBA_8888, BGRA_8888, and RGBA_F16.
+
+1. Complete [image decoding](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/image-decoding) and obtain two PixelMap objects with the same width and pixel format.
+2. Stitch the two PixelMaps by referring to the following code.
+  ```
+  /**
+   * Vertically concatenate two PixelMaps of the same width into a long image.
+   *
+   * @param pixelMap1 - The first PixelMap.
+   * @param pixelMap2 - The second PixelMap. Its width must be the same as the first, but its height can differ.
+   * @returns A Promise of the new PixelMap after concatenation.
+   */
+  async function concatPixelMap(pixelMap1: PixelMap, pixelMap2: PixelMap): Promise<PixelMap> {
+    // Read the pixel data of pixelMap1 into area1.pixels.
+    const imageInfo1 = pixelMap1.getImageInfoSync();
+    const area1: image.PositionArea = {
+      pixels: new ArrayBuffer(pixelMap1.getPixelBytesNumber()),
+      offset: 0,
+      stride: pixelMap1.getBytesNumberPerRow(),
+      region: {
+        size: imageInfo1.size,
+        x: 0,
+        y: 0
+      }
+    };
+    await pixelMap1.readPixels(area1);
+  
+    // Read the pixel data of pixelMap2 into area2.pixels.
+    const imageInfo2 = pixelMap2.getImageInfoSync();
+    const area2: image.PositionArea = {
+      pixels: new ArrayBuffer(pixelMap2.getPixelBytesNumber()),
+      offset: 0,
+      stride: pixelMap2.getBytesNumberPerRow(),
+      region: {
+        size: imageInfo2.size,
+        x: 0,
+        y: 0
+      }
+    };
+    await pixelMap2.readPixels(area2);
+  
+    // Create a new blank PixelMap whose width equals that of pixelMap1 and pixelMap2, and whose height is the sum of pixelMap1 and pixelMap2.
+    const options: image.InitializationOptions = {
+      srcPixelFormat: imageInfo1.pixelFormat,
+      pixelFormat: imageInfo1.pixelFormat,
+      size: {
+        width: imageInfo1.size.width,
+        height: imageInfo1.size.height + imageInfo2.size.height
+      }
+    };
+    const newPixelMap = image.createPixelMapSync(options);
+  
+    // Write the previously obtained pixel data of pixelMap1 and pixelMap2 to the new PixelMap in order.
+    await newPixelMap.writePixels(area1);
+    area2.region.y = imageInfo1.size.height; // The write position of pixelMap2 pixels should start from the row after the last row of pixelMap1 pixels.
+    await newPixelMap.writePixels(area2);
+  
+    return newPixelMap;
+  }
+  ```
+
+#### Sample Code
+
+- PixelMap Deep Copy

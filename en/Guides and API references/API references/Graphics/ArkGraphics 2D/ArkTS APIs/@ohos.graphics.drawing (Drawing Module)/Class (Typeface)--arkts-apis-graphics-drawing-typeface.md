@@ -1,0 +1,308 @@
+---
+title: "Class (Typeface)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface
+fileName: arkts-apis-graphics-drawing-typeface
+lang: en
+section: "Guides and API references > API references > Graphics > ArkGraphics 2D > ArkTS APIs > @ohos.graphics.drawing (Drawing Module)"
+updated: "2026-12-02 11:53:44"
+---
+# Class (Typeface)
+
+The Typeface class is used to represent and manage font objects. Supported font operations include obtaining the font family name, constructing a font from a font file or rawfile resource, constructing a new font by combining font attributes, and checking whether a font is bold or italic.
+
+- The initial APIs of this module are supported since API version 11. Newly added APIs will be marked with a superscript to indicate their earliest API version.
+- This module uses the physical pixel unit, px.
+- The module operates under a single-threaded model. The caller needs to manage thread safety and context state transitions.
+
+#### Modules to Import
+
+```
+import { drawing } from '@kit.ArkGraphics2D';
+```
+
+#### getFamilyName
+
+getFamilyName(): string
+
+Obtains the name of the typeface family, which is the name given to a collection of related typeface designs.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| string | Font family name, which indicates the font design name corresponding to the current Typeface object. |
+
+**Example**
+
+```
+import { drawing } from '@kit.ArkGraphics2D';
+
+const font = new drawing.Font();
+let typeface = font.getTypeface();
+let familyName = typeface.getFamilyName();
+```
+
+#### makeFromCurrent20+
+
+makeFromCurrent(typefaceArguments: TypefaceArguments): Typeface
+
+Constructs a typeface object from the current typeface and its arguments.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| typefaceArguments | [TypefaceArguments](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typefacearguments) | Yes | Font attributes. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Typeface](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface) | Returns a font object constructed based on the current font combined with font attributes (returns a null pointer in exceptional cases). |
+
+**Example**
+
+```
+import { RenderNode } from '@kit.ArkUI';
+import { drawing } from '@kit.ArkGraphics2D';
+
+class TextRenderNode extends RenderNode {
+  async draw(context: DrawContext) {
+    const canvas = context.canvas;
+    let typeArguments = new drawing.TypefaceArguments();
+    typeArguments.addVariation("wght", 100);
+    const myTypeFace = drawing.Typeface.makeFromFile("/system/fonts/HarmonyOS_Sans_SC.ttf");
+    const typeFace1 = myTypeFace.makeFromCurrent(typeArguments);
+    let font = new drawing.Font();
+    font.setTypeface(typeFace1);
+    const textBlob = drawing.TextBlob.makeFromString("Hello World", font, drawing.TextEncoding.TEXT_ENCODING_UTF8);
+    canvas.drawTextBlob(textBlob, 60, 100);
+  }
+}
+```
+
+#### makeFromFile12+
+
+static makeFromFile(filePath: string): Typeface
+
+Constructs a typeface from a file.
+
+**Atomic service API**: This API can be used in atomic services since API version 22.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| filePath | string | Yes | Path of the file. For details, see [Mappings Between Application Sandbox Paths and Physical Paths](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/app-sandbox-directory#mappings-between-application-sandbox-paths-and-physical-paths). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Typeface](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface) | Returns the font object loaded from the specified font file. Returns undefined if the creation fails. |
+
+**Error codes**
+
+For details about the error codes, see [Universal Error Codes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-universal).
+
+| ID | Error Message |
+| --- | --- |
+| 401 | Parameter error. Possible causes: 1. Mandatory parameters are left unspecified; 2. Incorrect parameter types. |
+
+**Example**
+
+```
+import { RenderNode } from '@kit.ArkUI';
+import { drawing } from '@kit.ArkGraphics2D';
+
+class TextRenderNode extends RenderNode {
+  async draw(context: DrawContext) {
+    const canvas = context.canvas;
+    let font = new drawing.Font();
+    let str = "/system/fonts/HarmonyOS_Sans_Italic.ttf";
+    const mytypeface = drawing.Typeface.makeFromFile(str);
+    font.setTypeface(mytypeface);
+    const textBlob = drawing.TextBlob.makeFromString("Hello World", font, drawing.TextEncoding.TEXT_ENCODING_UTF8);
+    canvas.drawTextBlob(textBlob, 60, 100);
+  }
+}
+```
+
+#### makeFromRawFile18+
+
+static makeFromRawFile(rawfile: Resource): Typeface
+
+Constructs a font using the specified font file, which must be stored in the rawfile directory of the application resource folder.
+
+**Atomic service API**: This API can be used in atomic services since API version 22.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| rawfile | [Resource](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resource) | Yes | Resource object corresponding to the file. Currently, only resource objects referenced in **$rawfile** format are supported. The corresponding format is **$rawfile('filePath')**, where **filePath** is the relative path of the file to the **resources/rawfile** directory in the project. If the file is stored in **resources/rawfile**, the reference format is **$rawfile('HarmonyOS_Sans_Bold.ttf')**. If the file is stored in a subdirectory, for example, in **resources/rawfile/ttf**, the reference format is **$rawfile('ttf/HarmonyOS_Sans_Bold.ttf')**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Typeface](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface) | Returns the font object loaded from the rawfile resource (a null pointer is returned in exceptional cases). |
+
+**Example**
+
+```
+import { RenderNode } from '@kit.ArkUI';
+import { drawing } from '@kit.ArkGraphics2D';
+
+class TextRenderNode extends RenderNode {
+  async draw(context: DrawContext) {
+    const canvas = context.canvas;
+    let font = new drawing.Font();
+    const myTypeFace = drawing.Typeface.makeFromRawFile($rawfile('HarmonyOS_Sans_Bold.ttf'));
+    font.setTypeface(myTypeFace);
+    const textBlob = drawing.TextBlob.makeFromString("Hello World", font, drawing.TextEncoding.TEXT_ENCODING_UTF8);
+    canvas.drawTextBlob(textBlob, 60, 100);
+  }
+}
+```
+
+#### makeFromFileWithArguments20+
+
+static makeFromFileWithArguments(filePath: string, typefaceArguments: TypefaceArguments): Typeface
+
+Constructs a typeface from the typeface file path and arguments.
+
+**Atomic service API**: This API can be used in atomic services since API version 22.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| filePath | string | Yes | Path of the file. For details, see [Mappings Between Application Sandbox Paths and Physical Paths](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/app-sandbox-directory#mappings-between-application-sandbox-paths-and-physical-paths). |
+| typefaceArguments | [TypefaceArguments](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typefacearguments) | Yes | Font attributes. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Typeface](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface) | Returns a font object loaded from the specified font file and constructed with font attributes (a null pointer is returned in exceptional cases). |
+
+**Example**
+
+```
+import { RenderNode } from '@kit.ArkUI';
+import { drawing } from '@kit.ArkGraphics2D';
+
+class TextRenderNode extends RenderNode {
+  async draw(context: DrawContext) {
+    const canvas = context.canvas;
+    let font = new drawing.Font();
+    let str = "/system/fonts/HarmonyOS_Sans_Italic.ttf";
+    let typeFaceArgument = new drawing.TypefaceArguments();
+    const myTypeFace = drawing.Typeface.makeFromFileWithArguments(str, typeFaceArgument);
+    font.setTypeface(myTypeFace);
+    const textBlob = drawing.TextBlob.makeFromString("Hello World", font, drawing.TextEncoding.TEXT_ENCODING_UTF8);
+    canvas.drawTextBlob(textBlob, 60, 100);
+  }
+}
+```
+
+#### makeFromRawFileWithArguments20+
+
+static makeFromRawFileWithArguments(rawfile: Resource, typefaceArguments: TypefaceArguments): Typeface
+
+Constructs a new font using the specified font file and font attributes. The font file must be stored in the rawfile directory of the application resource folder.
+
+**Atomic service API**: This API can be used in atomic services since API version 22.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| rawfile | [Resource](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-types#resource) | Yes | Resource object corresponding to the font file. Currently, only resource objects referenced in the $rawfile format are supported. A null pointer is returned when a resource object in a non-$rawfile format is passed in. The corresponding format is written as $rawfile('filePath'), where filePath is the relative path of the specified font file to the resources/rawfile directory in the project. |
+| typefaceArguments | [TypefaceArguments](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typefacearguments) | Yes | Font attributes. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [Typeface](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-graphics-drawing-typeface) | Returns the font object loaded from a rawfile resource and constructed with font attributes (returns a null pointer in exceptional cases). |
+
+**Example**
+
+```
+import { RenderNode } from '@kit.ArkUI';
+import { drawing } from '@kit.ArkGraphics2D';
+
+class TextRenderNode extends RenderNode {
+  async draw(context: DrawContext) {
+    const canvas = context.canvas;
+    let font = new drawing.Font();
+    let typeFaceArgument = new drawing.TypefaceArguments();
+    const myTypeFace = drawing.Typeface.makeFromRawFileWithArguments($rawfile('HarmonyOS_Sans_Bold.ttf'), typeFaceArgument);
+    font.setTypeface(myTypeFace);
+    const textBlob = drawing.TextBlob.makeFromString("Hello World", font, drawing.TextEncoding.TEXT_ENCODING_UTF8);
+    canvas.drawTextBlob(textBlob, 60, 100);
+  }
+}
+```
+
+#### isBold23+
+
+isBold(): boolean
+
+Checks whether the font is bold.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| boolean | Check result. **true** if the font is bold; **false** otherwise. |
+
+**Example**
+
+```
+import { drawing } from '@kit.ArkGraphics2D';
+
+const font = new drawing.Font();
+let typeface = font.getTypeface();
+let result = typeface.isBold();
+```
+
+#### isItalic23+
+
+isItalic(): boolean
+
+Checks whether the font is italic.
+
+**System capability**: SystemCapability.Graphics.Drawing
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| boolean | Whether the current font is italic. The value true indicates that the font is italic, and false indicates the opposite. |
+
+**Example**
+
+```
+import { drawing } from '@kit.ArkGraphics2D';
+
+const font = new drawing.Font();
+let typeface = font.getTypeface();
+let result = typeface.isItalic();
+```

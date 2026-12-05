@@ -1,0 +1,223 @@
+---
+title: "FormMenu"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ohos-arkui-advanced-formmenu
+fileName: ohos-arkui-advanced-formmenu
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkUI > ArkTS Components > System Preset UI Component Library"
+updated: "2026-12-02 11:58:37"
+---
+# FormMenu
+
+The **FormMenu** component encapsulates an **Add to home screen** menu, which allows users to long-press a component in the application to add it to their home screen for direct access. During application usage, this component acts as a portal for retention and re-engagement, encouraging users to conveniently add features to their home screen.
+
+This component facilitates the quick addition of service widgets to the home screen through a long-press menu within the application:
+
+1. You pass the widget data and the ID of the in-application functional component to the service widget framework.
+2. The click event captures a snapshot and the position of the in-application functional component based on the component ID, which is used for the transition animation when the widget is added to the home screen.
+3. The service widget framework triggers the addition of the service widget to the home screen by sending the addition data to the home screen, initiating the service widget placement operation.
+
+This component is supported since API version 12. Newly added content in later versions will be marked with a superscript to indicate its initial version.
+
+This component is not supported on wearables.
+
+For details about widget development, see [Widget Development Guide](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/formkit-overview).
+
+Since API version 18, you are advised to use [formProvider.openFormManager](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-app-form-formprovider#formprovideropenformmanager18).
+
+#### Modules to Import
+
+```
+import { AddFormMenuItem } from '@kit.ArkUI';
+```
+
+#### Child Components
+
+Not supported
+
+#### Attributes
+
+The [universal attributes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-component-general-attributes) are not supported.
+
+#### AddFormMenuItem
+
+AddFormMenuItem(want: Want, componentId: string, options?: AddFormOptions): void
+
+**Decorator**: @Builder
+
+**Atomic service API**: This API can be used in atomic services since API version 12.
+
+**System capability**: SystemCapability.ArkUI.ArkUI.Full
+
+**Parameters**
+
+| Name | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| want | [Want](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-app-ability-want#want) | Yes | Want information of the functional component. |
+| componentId | string | Yes | In-application functional component ID, which corresponds to a UI similar to the UI of the service widget to add. |
+| options | [AddFormOptions](#addformoptions) | No | Options for adding the service widget. |
+
+#### AddFormOptions
+
+**Atomic service API**: This API can be used in atomic services since API version 12.
+
+**System capability**: SystemCapability.ArkUI.ArkUI.Full
+
+**Parameters**
+
+| Name | Type | Read-Only | Optional | Description |
+| --- | --- | --- | --- | --- |
+| formBindingData | [formBindingData.FormBindingData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-app-form-formbindingdata#formbindingdata) | No | Yes | Service widget data. |
+| callback | AsyncCallback<string> | No | Yes | Callback used to return the result. The value **0** means that the service widget is added successfully, and a non-zero value means that the service widget fails to be added. For details about the error codes, see [Form Error Codes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/errorcode-form). |
+| style | [FormMenuItemStyle](#formmenuitemstyle) | No | Yes | Custom menu style. |
+
+#### FormMenuItemStyle
+
+**Atomic service API**: This API can be used in atomic services since API version 12.
+
+**System capability**: SystemCapability.ArkUI.ArkUI.Full
+
+**Parameters**
+
+| Name | Type | Read-Only | Optional | Description |
+| --- | --- | --- | --- | --- |
+| options | [MenuItemOptions](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/ts-basic-components-menuitem#menuitemoptions) | No | Yes | Information about the menu item. |
+
+If **style** is left empty or unspecified, the default icon and menu text are applied.
+
+#### Events
+
+Menu click events are supported.
+
+#### Example
+
+```
+// index.ets
+import { AddFormMenuItem } from '@kit.ArkUI';
+import { formBindingData } from '@kit.FormKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const tag = 'AddFormMenuItem';
+
+@Entry
+@Component
+struct Index {
+  @State message: string = 'Long press show menu';
+  private compId: string = 'addforms@d46313145';
+
+  @Builder
+  MyMenu() {
+    Menu() {
+      AddFormMenuItem(
+        {
+          bundleName: 'com.example.myapplication', // Bundle name
+          abilityName: 'EntryFormAbility', // Module ability name.
+          parameters: {
+            'ohos.extra.param.key.form_dimension': 2, // Widget size: 1 for 1 x 2, 2 for 2 x 2, 3 for 2 x 4, 4 for 4 x 4, 7 for 6 x 4.
+            'ohos.extra.param.key.form_name': 'widget', // Widget name.
+            'ohos.extra.param.key.module_name': 'entry' // Module name of the widget.
+          },
+        },
+        this.compId,
+        {
+          formBindingData: formBindingData.createFormBindingData({}),
+          // formBindingData: formBindingData.createFormBindingData({ data: 'share' }),
+          callback: (error, formId) => {
+            hilog.info(0x3900, tag, `callback info: formId = ${formId}`);
+            if (error?.code === 0) {
+              hilog.info(0x3900, tag, "Added to the home screen.")
+            } else {
+              hilog.error(0x3900, tag, `Failed to add to the home screen. Try another method. Error code: ${error?.code}, error message: ${error?.message}`)
+            }
+          },
+          style: {
+            options: {
+              startIcon: $r("app.media.icon"), // Menu icon. You can provide your own. The system uses "sys.media.ic_public_add" by default.
+              content: "Add to home screen",  // Menu content. You can provide your own. "sys.string.ohos_add_form_to_desktop" is used by default.
+              endIcon: $r("app.media.icon") // Menu icon. You can provide your own.
+            }
+          }
+        }
+      )
+    }
+  }
+
+  build() {
+    Row() {
+      Column() {
+        Image($r("app.media.startIcon"))   // Custom image.
+          .id(this.compId)
+          .width(200)
+          .height(200)
+          .bindContextMenu(this.MyMenu, ResponseType.LongPress, {
+            placement: Placement.TopLeft
+          })
+      }
+      .width('100%')
+    }
+    .height('100%')
+  }
+}
+```
+
+```
+// WidgetCard.ets
+const local = new LocalStorage()
+
+@Entry(local)
+@Component
+struct WidgetCard {
+  @LocalStorageProp('data') data: string = 'defaultdata'; // Define the service widget data to be updated.
+  /*
+   * The action type.
+   */
+  readonly ACTION_TYPE: string = 'router';
+  /*
+   * The ability name.
+   */
+  readonly ABILITY_NAME: string = 'EntryAbility';
+  /*
+   * The message.
+   */
+  readonly MESSAGE: string = 'add detail';
+  /*
+   * The width percentage setting.
+   */
+  readonly FULL_WIDTH_PERCENT: string = '100%';
+  /*
+   * The height percentage setting.
+   */
+  readonly FULL_HEIGHT_PERCENT: string = '100%';
+
+  build() {
+    Row() {
+      Column() {
+        Text(this.data)
+          .fontSize($r('app.float.font_size'))
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.item_title_font'))
+      }
+      .width(this.FULL_WIDTH_PERCENT)
+    }
+    .height(this.FULL_HEIGHT_PERCENT)
+    .backgroundImage($r('app.media.startIcon'))
+    .backgroundImageSize({ width: '100%', height: '100%' })
+    .onClick(() => {
+      postCardAction(this, {
+        action: this.ACTION_TYPE,
+        abilityName: this.ABILITY_NAME,
+        params: {
+          message: this.MESSAGE
+        }
+      });
+    })
+  }
+}
+```
+
+**UI of the FormMenu component**
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c7/v3/36AJTB7mQL-zwp4_EYfOSA/en-us_image_0000002828551467.jpeg?HW-CC-KV=V1&HW-CC-Date=20261205T130532Z&HW-CC-Expire=31536000000&HW-CC-Sign=89EFD22AD36759973AC1C57865CAFD13F257230E78601A67998EDE43DAC1EC0C)
+
+**Result of using Add to home screen with the FormMenu component**
+
+The left side shows the result of adding to the home screen when **formBindingData** is empty, and the right side shows the result when **formBindingData** is **{ data: 'share' }**.

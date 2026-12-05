@@ -1,0 +1,159 @@
+---
+title: "Selecting Media Assets Using Picker"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/photoaccesshelper-photoviewpicker
+fileName: photoaccesshelper-photoviewpicker
+lang: en
+section: "Guides and API references > Guides > Media > Media Library Kit"
+updated: "2026-12-02 11:47:26"
+---
+# Selecting Media Assets Using Picker
+
+When a user needs to share files such as images and videos, use **Picker** to start Gallery for the user to select the files to share. No permission is required when Picker is used. Currently, a UIAbility is used to start Gallery with the window component. The procedure is as follows:
+
+Media Library Kit handles image and video management. If you need to read and save audio files, use [AudioViewPicker](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-picker#audioviewpicker).
+
+1. Import modules.
+  ```
+  import { fileIo } from '@kit.CoreFileKit';
+  import { photoAccessHelper } from '@kit.MediaLibraryKit';
+  ```
+2. Create a PhotoSelectOptions instance for image-video files.
+  ```
+  const photoSelectOptions = new photoAccessHelper.PhotoSelectOptions();
+  ```
+3. Set the type and maximum number of media files to select.
+  The following example uses image selection. For media file types, see [PhotoViewMIMETypes](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-e#photoviewmimetypes).
+  ```
+  photoSelectOptions.maxSelectNumber = 5;
+  photoSelectOptions.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_VIDEO_TYPE;
+  photoSelectOptions.isPhotoTakingSupported = true;
+  ```
+4. Create a photoViewPicker instance and call [PhotoViewPicker.select](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-photoviewpicker#select) to open Gallery for the user to select images. After the images are selected, [PhotoSelectResult](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-class#photoselectresult) is returned.
+  ```
+  const result = await photoViewPicker.select(photoSelectOptions);
+              
+  // After the files are selected, PhotoSelectResult is returned.
+  console.info('Selection successful, returning result: ' + JSON.stringify(result));
+  console.info('Number of selected files: ' + result.photoUris.length);
+        
+  // Update the list of selected URIs.
+  this.selectedUris = result.photoUris;
+  // Use the first selected URI as the default URI for read operations.
+  if (this.selectedUris.length > 0) {
+    this.selectedUriForRead = this.selectedUris[0];
+  }
+        
+  // Invoke the utility class to process the result.
+  this.processedItems = MediaLibraryPickerUtils.handleSelectResult(this.selectedUris);
+  console.info('Number of processed results: ' + this.processedItems.length);
+  ```
+  The permission on the URIs returned by **select()** is read-only. File data can be read based on the URI. Note that the URI cannot be directly used in the Picker callback to open a file. You need to define a global variable to save the URI and use a button to open the file. For details, see [Reading File Data by URI](#reading-file-data-by-uri).
+  You can also [obtain an image or video based on the URI](#obtaining-an-image-or-video-by-uri).
+  If you need to obtain metadata, you can use [@ohos.file.fs (File Management)](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-fs) and [File URI](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-fileuri) to get some file attribute information based on the URI, such as file size, access time, modification time, file name, and file path.
+
+#### Reading File Data by URI
+
+1. After the UI returns from Gallery, use a button-like component to call another function. In the function, call the [fileIo.openSync](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-fs#fileioopensync) API to open the media file using the [media file URI](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/user-file-uri-intro#media-file-uri) and obtain the file descriptor (FD). Note that the **mode** parameter of **fileIo.openSync()** must be **fileIo.OpenMode.READ_ONLY**.
+  ```
+  try {
+    const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+    console.info('file fd: ' + file.fd);
+    return { fd: file.fd, file: file };
+  } catch (error) {
+    console.error('openSync failed with err: ' + error);
+    return null;
+  }
+  ```
+2. Call [fileIo.readSync](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-file-fs#readsync) to read the file based on the FD, and close the FD after the data is read.
+  ```
+  try {
+    const buffer = new ArrayBuffer(bufferSize);
+    const readLen = fileIo.readSync(fileObj.fd, buffer);
+    console.info('readSync data to file succeed and buffer size is:' + readLen);
+    return { data: buffer, length: readLen };
+  } catch (error) {
+    console.error('readSync failed with err: ' + error);
+    return null;
+  }
+  ```
+
+#### Obtaining an Image or Video by URI
+
+The media library allows **Picker** to select a [media file URI](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/user-file-uri-intro#media-file-uri) and obtain the corresponding image or video. The following describes how to query a URI named **file://media/Photo/1/IMG_datetime_0001/displayName.jpg**.
+
+1. Define a media asset handler called [MediaAssetDataHandler](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-mediaassetdatahandler). The system calls back to the application with **onDataPrepared** when the asset is ready.
+  ```
+  export class MediaAssetDataHandler implements photoAccessHelper.MediaAssetDataHandler<ArrayBuffer> {
+    private callback?: MediaDataHandlerCallback;
+    
+    constructor(callback?: MediaDataHandlerCallback) {
+      this.callback = callback;
+    }
+  
+    // Use the arrow function to ensure that the this reference is not lost.
+    onDataPrepared = (data: ArrayBuffer, map?: Map<string, string>) => {
+      if (data === undefined) {
+        console.error('Error occurred when preparing data');
+        return;
+      }
+      console.info('on image data prepared, photo quality is ' + map?.get('quality'));
+      // Now this always points to the MediaAssetDataHandler instance.
+      if (this.callback) {
+        this.callback(data);
+      }
+    };
+  }
+  ```
+2. Call [getAssets](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-photoaccesshelper#getassets-1) to obtain the assets, and call [requestImageData](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/arkts-apis-photoaccesshelper-mediaassetmanager#requestimagedata11) to obtain the specific asset.
+  To protect user privacy, sensitive EXIF metadata, including geographical location and shooting parameters, is automatically anonymized in media files. To retrieve the original, non-anonymized EXIF information, your application must [request the permission](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/photoaccesshelper-preparation#requesting-permissions) ohos.permission.MEDIA_LOCATION from the **PhotoAccessHelper** module.
+  ```
+  static async getMediaResourceByUri(uri: string, context: common.Context, callback?: MediaDataHandlerCallback)
+  : Promise<void> {
+    let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> | null = null;
+    try {
+      // Create a PhotoAccessHelper instance.
+      const phAccessHelper = photoAccessHelper.getPhotoAccessHelper(context);
+        
+      // Create query conditions.
+      const predicates: dataSharePredicates.DataSharePredicates = new dataSharePredicates.DataSharePredicates();
+      predicates.equalTo(photoAccessHelper.PhotoKeys.URI, uri);
+        
+      // Configure query options.
+      const fetchOptions: photoAccessHelper.FetchOptions = {
+        fetchColumns: [photoAccessHelper.PhotoKeys.TITLE],
+        predicates: predicates
+      };
+  
+      // Query assets.
+      fetchResult = await phAccessHelper.getAssets(fetchOptions);
+        
+      const photoAsset: photoAccessHelper.PhotoAsset = await fetchResult.getFirstObject();
+      if (photoAsset) {
+        console.info('getAssets photoAsset.uri : ' + photoAsset.uri);
+        // Obtain the title property.
+        console.info('title : ' + photoAsset.get(photoAccessHelper.PhotoKeys.TITLE));
+          
+        // Configure request options.
+        const requestOptions: photoAccessHelper.RequestOptions = {
+          deliveryMode: photoAccessHelper.DeliveryMode.HIGH_QUALITY_MODE,
+        };
+          
+        // Request image data.
+        await photoAccessHelper.MediaAssetManager.requestImageData(
+          context, photoAsset, requestOptions, new MediaAssetDataHandler(callback));
+          
+        console.info('requestImageData successfully');
+      } else {
+        console.error('No asset found for URI: ' + uri);
+      }
+        
+    } catch (err) {
+      console.error('getMediaResourceByUri failed with err: ' + err);
+    } finally {
+       // Close the query result.
+       if (fetchResult !== null) {
+         fetchResult.close();
+       }
+    }
+  }
+  ```

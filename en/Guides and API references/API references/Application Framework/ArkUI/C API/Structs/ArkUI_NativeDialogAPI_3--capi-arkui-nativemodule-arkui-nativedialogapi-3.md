@@ -1,0 +1,587 @@
+---
+title: "ArkUI_NativeDialogAPI_3"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-3
+fileName: capi-arkui-nativemodule-arkui-nativedialogapi-3
+lang: en
+section: "Guides and API references > API references > Application Framework > ArkUI > C API > Structs"
+updated: "2026-12-02 11:58:55"
+---
+# ArkUI_NativeDialogAPI_3
+
+```
+typedef struct {...} ArkUI_NativeDialogAPI_3
+```
+
+#### Overview
+
+Provides a collection of native-side custom dialog box APIs provided by ArkUI, which supports the configuration of border styles, sizes, background effects, keyboard avoidance modes, and focus management, and other capabilities. It is used to precisely control the appearance and interaction behavior of custom dialog boxes at the native layer, and is suitable for scenarios requiring highly customized dialog box UIs.
+
+**Since**: 19
+
+**Related module**: [ArkUI_NativeModule](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule)
+
+**Header file**: [native_dialog.h](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-dialog-h)
+
+#### Summary
+
+#### Member Variables
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogAPI_1](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1) nativeDialogAPI1 | Collection of native-side custom dialog box APIs provided by ArkUI, covering the scope of [ArkUI_NativeDialogAPI_1](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1). **Since**: 19 |
+| [ArkUI_NativeDialogAPI_2](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-2) nativeDialogAPI2 | Collection of native-side custom dialog box APIs provided by ArkUI, covering the scope of [ArkUI_NativeDialogAPI_2](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-2). **Since**: 19 |
+
+#### Member Functions
+
+| Name | Description |
+| --- | --- |
+| [int32_t (*setLevelOrder)(ArkUI_NativeDialogHandle handle, double levelOrder)](#setlevelorder) | Sets the display order of the custom dialog box. |
+| [int32_t (*registerOnWillAppear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))](#registeronwillappear) | Registers a callback function that is triggered before the custom dialog box appears. |
+| [int32_t (*registerOnDidAppear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))](#registerondidappear) | Registers a callback function that is triggered after the custom dialog box appears. |
+| [int32_t (*registerOnWillDisappear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))](#registeronwilldisappear) | Registers a callback function that is triggered before the custom dialog box disappears. |
+| [int32_t (*registerOnDidDisappear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))](#registerondiddisappear) | Registers a callback function that is triggered after the custom dialog box disappears. |
+| [int32_t (*setBorderWidth)(ArkUI_NativeDialogHandle handle, float top, float right, float bottom, float left, ArkUI_LengthMetricUnit unit)](#setborderwidth) | Sets the border width of the custom dialog box. |
+| [int32_t (*setBorderColor)(ArkUI_NativeDialogHandle handle, uint32_t top, uint32_t right, uint32_t bottom, uint32_t left)](#setbordercolor) | Sets the border color of the custom dialog box. |
+| [int32_t (*setBorderStyle)(ArkUI_NativeDialogHandle handle, int32_t top, int32_t right, int32_t bottom, int32_t left)](#setborderstyle) | Sets the border style of the custom dialog box. |
+| [int32_t (*setWidth)(ArkUI_NativeDialogHandle handle, float width, ArkUI_LengthMetricUnit unit)](#setwidth) | Sets the backdrop width of the custom dialog box. |
+| [int32_t (*setHeight)(ArkUI_NativeDialogHandle handle, float height, ArkUI_LengthMetricUnit unit)](#setheight) | Sets the backdrop height of the custom dialog box. |
+| [int32_t (*setShadow)(ArkUI_NativeDialogHandle handle, ArkUI_ShadowStyle shadow)](#setshadow) | Sets the shadow of the custom dialog box's backdrop. |
+| [int32_t (*setCustomShadow)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* customShadow)](#setcustomshadow) | Sets the custom shadow of the custom dialog box's backdrop. |
+| [int32_t (*setBackgroundBlurStyle)(ArkUI_NativeDialogHandle handle, ArkUI_BlurStyle blurStyle)](#setbackgroundblurstyle) | Sets the backdrop blur style of the custom dialog box. |
+| [int32_t (*setKeyboardAvoidMode)(ArkUI_NativeDialogHandle handle, ArkUI_KeyboardAvoidMode keyboardAvoidMode)](#setkeyboardavoidmode) | Sets the keyboard avoidance mode of the custom dialog box. |
+| [int32_t (*enableHoverMode)(ArkUI_NativeDialogHandle handle, bool enableHoverMode)](#enablehovermode) | Sets whether the custom dialog box responds when the device is in hover mode. |
+| [int32_t (*setHoverModeArea)(ArkUI_NativeDialogHandle handle, ArkUI_HoverModeAreaType hoverModeAreaType)](#sethovermodearea) | Sets the default display area of the custom dialog box in hover mode. |
+| [int32_t (*setFocusable)(ArkUI_NativeDialogHandle handle, bool focusable)](#setfocusable) | Sets whether the custom dialog box can gain focus. |
+| [int32_t (*setBackgroundBlurStyleOptions)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* backgroundBlurStyleOptions)](#setbackgroundblurstyleoptions) | Sets the background blur effect of the custom dialog box. |
+| [int32_t (*setBackgroundEffect)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* backgroundEffect)](#setbackgroundeffect) | Sets the background effect parameters of the custom dialog box. |
+
+#### Member Function Description
+
+#### setLevelOrder()
+
+```
+int32_t (*setLevelOrder)(ArkUI_NativeDialogHandle handle, double levelOrder)
+```
+
+**Description**
+
+Sets the display order of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| double levelOrder | Display order of the custom dialog box. Default value: **0**. Value range: [-100000.0, 100000.0]. If the value is out of the range, the setting does not take effect. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### registerOnWillAppear()
+
+```
+int32_t (*registerOnWillAppear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))
+```
+
+**Description**
+
+Registers a callback function that is triggered before the custom dialog box appears.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| void* userData | Custom data. |
+| void (callback)(void userData) | Callback invoked before the custom dialog box appears. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### registerOnDidAppear()
+
+```
+int32_t (*registerOnDidAppear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))
+```
+
+**Description**
+
+Registers a callback function that is triggered after the custom dialog box appears.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| void* userData | Custom data. |
+| void (callback)(void userData) | Callback invoked after the custom dialog box appears. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### registerOnWillDisappear()
+
+```
+int32_t (*registerOnWillDisappear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))
+```
+
+**Description**
+
+Registers a callback function that is triggered before the custom dialog box disappears.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| void* userData | Custom data. |
+| void (callback)(void userData) | Callback invoked before the custom dialog box disappears. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### registerOnDidDisappear()
+
+```
+int32_t (*registerOnDidDisappear)(ArkUI_NativeDialogHandle handle, void* userData, void (*callback)(void* userData))
+```
+
+**Description**
+
+Registers a callback function that is triggered after the custom dialog box disappears.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| void* userData | Custom data. |
+| void (callback)(void userData) | Callback invoked after the custom dialog box disappears. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBorderWidth()
+
+```
+int32_t (*setBorderWidth)(ArkUI_NativeDialogHandle handle, float top, float right, float bottom, float left, ArkUI_LengthMetricUnit unit)
+```
+
+**Description**
+
+Sets the border width of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| float top | Top border width. |
+| float right | Right border width. |
+| float bottom | Bottom border width. |
+| float left | Left border width. |
+| [ArkUI_LengthMetricUnit](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_lengthmetricunit) unit | Unit of the width. The default value is vp. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBorderColor()
+
+```
+int32_t (*setBorderColor)(ArkUI_NativeDialogHandle handle, uint32_t top, uint32_t right, uint32_t bottom, uint32_t left)
+```
+
+**Description**
+
+Sets the border color of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| uint32_t top | Top border color, in 0xARGB format. |
+| uint32_t right | Right border color, in 0xARGB format. |
+| uint32_t bottom | Bottom border color, in 0xARGB format. |
+| uint32_t left | Left border color, in 0xARGB format. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBorderStyle()
+
+```
+int32_t (*setBorderStyle)(ArkUI_NativeDialogHandle handle, int32_t top, int32_t right, int32_t bottom, int32_t left)
+```
+
+**Description**
+
+Sets the border style of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| int32_t top | Top border style. The parameter type is [ArkUI_BorderStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_borderstyle). The default value is **ARKUI_BORDER_STYLE_SOLID**. |
+| int32_t right | Right border style. The parameter type is [ArkUI_BorderStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_borderstyle). The default value is **ARKUI_BORDER_STYLE_SOLID**. |
+| int32_t bottom | Bottom border style. The parameter type is [ArkUI_BorderStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_borderstyle). The default value is **ARKUI_BORDER_STYLE_SOLID**. |
+| int32_t left | Left border style. The parameter type is [ArkUI_BorderStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_borderstyle). The default value is **ARKUI_BORDER_STYLE_SOLID**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setWidth()
+
+```
+int32_t (*setWidth)(ArkUI_NativeDialogHandle handle, float width, ArkUI_LengthMetricUnit unit)
+```
+
+**Description**
+
+Sets the backdrop width of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| float width | Backdrop width. |
+| [ArkUI_LengthMetricUnit](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_lengthmetricunit) unit | Unit of the width. The default value is vp. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setHeight()
+
+```
+int32_t (*setHeight)(ArkUI_NativeDialogHandle handle, float height, ArkUI_LengthMetricUnit unit)
+```
+
+**Description**
+
+Sets the backdrop height of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| float height | Backdrop height. |
+| [ArkUI_LengthMetricUnit](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_lengthmetricunit) unit | Unit of the height. The default value is vp. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setShadow()
+
+```
+int32_t (*setShadow)(ArkUI_NativeDialogHandle handle, ArkUI_ShadowStyle shadow)
+```
+
+**Description**
+
+Sets the shadow of the custom dialog box's backdrop.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| [ArkUI_ShadowStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_shadowstyle) shadow | Shadow of the backdrop, which is an enumerated value. This parameter is used to set the shadow effect of the dialog box backdrop. Different enumerated values provide shadows of varying depth or floating styles. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setCustomShadow()
+
+```
+int32_t (*setCustomShadow)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* customShadow)
+```
+
+**Description**
+
+Sets the custom shadow of the custom dialog box's backdrop.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| const [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem)* customShadow | Custom shadow parameters. The format is consistent with the **NODE_SHADOW** property in [ArkUI_NodeAttributeType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-node-h#arkui_nodeattributetype). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBackgroundBlurStyle()
+
+```
+int32_t (*setBackgroundBlurStyle)(ArkUI_NativeDialogHandle handle, ArkUI_BlurStyle blurStyle)
+```
+
+**Description**
+
+Sets the background blur style of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| [ArkUI_BlurStyle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_blurstyle) blurStyle | Background blur style, which is an enumerated value. This parameter is used to set the blur effect of the dialog box backboard. Different enumerated values provide material textures of varying depth. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setKeyboardAvoidMode()
+
+```
+int32_t (*setKeyboardAvoidMode)(ArkUI_NativeDialogHandle handle, ArkUI_KeyboardAvoidMode keyboardAvoidMode)
+```
+
+**Description**
+
+Sets the keyboard avoidance mode of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| [ArkUI_KeyboardAvoidMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_keyboardavoidmode) keyboardAvoidMode | Keyboard avoidance mode, which is an enumerated value. This parameter is used to set the avoidance behavior of the dialog box when the keyboard is displayed. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### enableHoverMode()
+
+```
+int32_t (*enableHoverMode)(ArkUI_NativeDialogHandle handle, bool enableHoverMode)
+```
+
+**Description**
+
+Sets whether the custom dialog box responds when the device is in hover mode.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| bool enableHoverMode | Whether to respond when the device is in hover mode. The default value is **false**. The value **true** means to respond when the device is in hover mode, and **false** means the opposite. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setHoverModeArea()
+
+```
+int32_t (*setHoverModeArea)(ArkUI_NativeDialogHandle handle, ArkUI_HoverModeAreaType hoverModeAreaType)
+```
+
+**Description**
+
+Sets the default display area of the custom dialog box in hover mode.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| [ArkUI_HoverModeAreaType](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_hovermodeareatype) hoverModeAreaType | Display area in hover mode, which is an enumerated value. This parameter is used to set the default area position (upper or lower half of the screen) where the dialog box is displayed during hovering. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setFocusable()
+
+```
+int32_t (*setFocusable)(ArkUI_NativeDialogHandle handle, bool focusable)
+```
+
+**Description**
+
+Sets whether the custom dialog box can gain focus.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| bool focusable | Whether the custom dialog box can gain focus. The value **true** means that the custom dialog box can gain focus, and **false** means the opposite. The preset value is **true**. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBackgroundBlurStyleOptions()
+
+```
+int32_t (*setBackgroundBlurStyleOptions)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* backgroundBlurStyleOptions)
+```
+
+**Description**
+
+Sets the background blur effect of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| const [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem)* backgroundBlurStyleOptions | Background blur effect. The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) parameter is as follows: .value[0].i32: color mode, specified by an enumerated value of [ArkUI_ColorMode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_colormode). .value[1]?.i32: adaptive color mode, specified by an enumerated value of [ArkUI_AdaptiveColor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_adaptivecolor). .value[2]?.f32: blur degree. The value range is [0.0, 1.0]. If the value is out of the valid range, the boundary value is used. .value[3]?.u32: brightness of black in the grayscale blur. The value range is [0, 127]. If the value is out of the valid range, **0** is used. .value[4]?.u32: darkening degree of white in the grayscale blur. The value range is [0, 127]. If the value is out of the valid range, **0** is used. .value[5]?.i32: blur activation policy, specified by an enumerated value of [ArkUI_BlurStyleActivePolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_blurstyleactivepolicy). .value[6]?.u32: background color, in 0xARGB format, of the components within the window after the window loses focus (in which case, the blur effect on the components within the window is removed). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |
+
+#### setBackgroundEffect()
+
+```
+int32_t (*setBackgroundEffect)(ArkUI_NativeDialogHandle handle, const ArkUI_AttributeItem* backgroundEffect)
+```
+
+**Description**
+
+Sets the background effect parameters of the custom dialog box.
+
+This API must be called before the [show](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialogapi-1#show) API is invoked.
+
+**Since**: 19
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| [ArkUI_NativeDialogHandle](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-nativedialog8h) handle | Pointer to the custom dialog box controller. |
+| const [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem)* backgroundEffect | Background effect parameters. The format of the [ArkUI_AttributeItem](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-attributeitem) is as follows: .value[0].f32: blur radius, in vp. .value[1]?.f32: saturation. The value range is [0.0, 1.0]. .value[2]?.f32: brightness. The value range is [0.0, 1.0]. .value[3]?.u32: color, in 0xARGB format. .value[4]?.i32: adaptive color mode, specified by an enumerated value of [ArkUI_AdaptiveColor](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-h#arkui_adaptivecolor). .value[5]?.u32: brightness of black in the grayscale blur. The value range is [0, 127]. If the value is out of the valid range, **0** is used. .value[6]?.u32: darkening degree of white in the grayscale blur. The value range is [0, 127]. If the value is out of the valid range, **0** is used. .value[7]?.i32: blur activation policy, specified by an enumerated value of [ArkUI_BlurStyleActivePolicy](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-native-type-visual-h#arkui_blurstyleactivepolicy). .value[8]?.u32: background color, in 0xARGB format, of the components within the window after the window loses focus (in which case, the blur effect on the components within the window is removed). |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| int32_t | Result code. Returns [ARKUI_ERROR_CODE_NO_ERROR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if the operation is successful. Returns [ARKUI_ERROR_CODE_PARAM_INVALID](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-error-code-h#arkui_errorcode) if a parameter error occurs. |

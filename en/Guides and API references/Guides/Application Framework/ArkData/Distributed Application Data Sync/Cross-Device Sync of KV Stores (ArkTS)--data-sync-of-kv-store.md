@@ -1,0 +1,299 @@
+---
+title: "Cross-Device Sync of KV Stores (ArkTS)"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/data-sync-of-kv-store
+fileName: data-sync-of-kv-store
+lang: en
+section: "Guides and API references > Guides > Application Framework > ArkData > Distributed Application Data Sync"
+updated: "2026-12-02 11:49:52"
+---
+# Cross-Device Sync of KV Stores (ArkTS)
+
+#### When to Use
+
+KV Stores are suitable for storing service data with simple relationships. It provides higher read and write performance than the SQL database. KV stores are widely used because the simplicity of the KV data model poses fewer database version compatibility issues in distributed scenarios and simplifies conflict handling in cross-device data sync.
+
+#### Basic Concepts
+
+Before implementing cross-device data sync of KV stores, understand the following concepts:
+
+#### Single KV Store
+
+In a single KV store, data is stored locally as individual entries. When data is modified, the change is applied directly to the entry. After sync, only one global copy of the data is retained across multiple devices. If multiple devices have the same record (with the same primary key), the latest version is preserved irrespective of the device. If data with the same key is modified on multiple devices, the latest change will overwrite the previous ones. For the data written or modified locally, the data with the latest time is synced to other devices. Single KV store is used to store information, such as the contacts and weather application data.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/63/v3/NWoAjLm0QjewuY0e2r2V6Q/en-us_image_0000002828548559.jpg?HW-CC-KV=V1&HW-CC-Date=20261205T130413Z&HW-CC-Expire=31536000000&HW-CC-Sign=7459A8BF4178D9415A74A5C71BE9D32AB536A40D8CA6520D223966334DA98A05)
+
+#### Device KV Store
+
+In a device KV store, the local device ID is added before the key of the KV pair stored by an application. In this way, the data of different devices is isolated. Data is managed by device and can be queried by device.
+
+The underlying devices manage the data by device. The device KV stores support distributed data query by device, but do not support modification of the data synced from peer devices. Device KV stores are used to store the data that needs to be accessed by device, such as the Gallery thumbnails.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d/v3/REUnVk9-RGOeLnONIjUPqA/en-us_image_0000002828668485.jpg?HW-CC-KV=V1&HW-CC-Date=20261205T130413Z&HW-CC-Expire=31536000000&HW-CC-Sign=5EAC3F2B038356D92987BA838531A9E03B03C278968A69C4F1DE8D46A439DC07)
+
+#### Sync Types
+
+The data management service provides two sync types: manual sync and auto sync. You can use either mode to sync the data of an application across devices:
+
+#### Manual Sync
+
+Applications trigger end-to-end synchronization by calling the **sync** API, specifying the target device list and the synchronization mode. The sync mode can be **PULL_ONLY** (pulling remote data to the local end), **PUSH_ONLY** (pushing local data to the remote end), or **PUSH_PULL** (pushing local data to the remote end and pulling remote data to the local end). You can use [sync()](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-distributedkvstore#sync-1) with the **query** parameter to sync the data that meets the specified conditions.
+
+#### Auto Sync
+
+In multi-device collaboration scenarios implemented through cross-device call invocation, when an app updates data, the distributed database automatically pushes local data to remote devices and pulls remote data to the local device to synchronize the data. The app does not need to explicitly call the sync API.
+
+#### Working Principles
+
+After completing device discovery and authentication, the underlying communication component notifies the application that the device goes online. The **DatamgrService** then establishes an encrypted transmission channel to sync data between the two devices.
+
+#### Cross-Device Data Sync Mechanism
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3c/v3/gAS_QtLmSiaMk6TmE_7hVw/en-us_image_0000002800268604.jpg?HW-CC-KV=V1&HW-CC-Date=20261205T130413Z&HW-CC-Expire=31536000000&HW-CC-Sign=45873A8B592011339BA94530D26AAEF6731C69F5144E39CC2ACE377915D2EC8F)
+
+When **put()** or **delete()** is called successfully, an auto sync is triggered. The distributed data is sent to the peer device through the communication adaptation layer for sync.
+
+If **sync()** is called successfully, a manual sync is triggered to send distributed data to the peer device through the communication adaptation layer.
+
+#### Data Change Notification Mechanism
+
+When data is added, deleted, or modified, a notification is sent to the subscriber. The notifications can be classified into the following types:
+
+- Local data change notification: subscription of the application data changes on the local device. When the data in the local KV store is added, deleted, or modified in the database, a notification is received.
+- Distributed data change notification: subscription of the application data changes of other devices in the network. When the data in the local KV store changes after being synced with data from another device in the same network, a notification is received.
+
+#### Constraints
+
+- For each record in a device KV store, the key cannot exceed 896 bytes and the value must be less than 4 MB.
+- For each record in a single KV store, the key cannot exceed 1 KB and the value must be less than 4 MB.
+- The KV stores do not support custom conflict resolution policies for applications.
+- An application can open a maximum of 16 distributed KV stores at a time.
+- A single KV store supports a maximum of eight listener callbacks for data changes.
+
+#### Available APIs
+
+The following APIs are provided for end-to-end cross-device data synchronization in the single-version distributed KV store. For more APIs and their usage, see [@ohos.data.distributedKVStore (Distributed KV Store)](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-distributedkvstore).
+
+| Name | Description |
+| --- | --- |
+| createKVManager(config: KVManagerConfig): KVManager | Creates a **KvManager** instance to manage database objects. |
+| getKVStore<T>(storeId: string, options: Options, callback: AsyncCallback<T>): void | Obtains a KV store of the specified **options** and **storeId**. |
+| put(key: string, value: Uint8Array \| string \| number \| boolean, callback: AsyncCallback<void>): void | Inserts and updates data. |
+| on(event: 'dataChange', type: SubscribeType, listener: Callback<ChangeNotification>): void | Subscribes to data changes in the KV store. |
+| get(key: string, callback: AsyncCallback<boolean \| string \| number \| Uint8Array>): void | Queries the value of the specified key. |
+| sync(deviceIds: string[], mode: SyncMode, delayMs?: number): void | Triggers a manual sync of the KV store. |
+
+#### How to Develop
+
+The following uses a single KV store as an example to describe how to implement cross-device data sync. The development process is as follows.
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/fb/v3/7Jjr1R-yQDqDt1Q0LVmV3Q/en-us_image_0000002800108666.png?HW-CC-KV=V1&HW-CC-Date=20261205T130413Z&HW-CC-Expire=31536000000&HW-CC-Sign=EE97E88F1DFBAF8D6AEC7181D9B2CC0CD3B9C3926E690A09BC5F0E7A7AFD3273)
+
+Data can be synced only to a device whose security level is at least as high as the data's security label. For details, see [Access Control Mechanism in Cross-Device Sync](https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/access-control-by-device-and-data-level#access-control-mechanism-in-cross-device-sync).
+
+1. Import modules to obtain the context. This example uses the stage model. To obtain the context in the FA model, see [Context (FA Model)](https://developer.huawei.com/consumer/en/doc/lite-wearable-guides/application-context-fa).
+  ```
+  import { distributedKVStore } from '@kit.ArkData';
+  import { BusinessError } from '@kit.BasicServicesKit';
+  import { distributedDeviceManager } from '@kit.DistributedServiceKit';
+  import EntryAbility from '../entryability/EntryAbility';
+  import Logger from '../common/Logger';
+  
+  let kvManager: distributedKVStore.KVManager | undefined = undefined;
+  let kvStore: distributedKVStore.SingleKVStore | undefined = undefined;
+  let appId: string = 'com.example.kvstoresamples';
+  let storeId: string = 'storeId';
+  const context = EntryAbility.getContext();
+  ```
+2. Request permissions.
+  1. Declare the ohos.permission.DISTRIBUTED_DATASYNC permission. For details, see Declaring Permissions.
+  2. Display a dialog box to ask for authorization from the user when the application is started for the first time. For details, see Requesting User Authorization.
+3. Call the **createKVManager()** method to create a **KvManager** instance.
+  1. Create a kvManagerConfig object based on the application context.
+  2. Create a KvManager instance.
+  ```
+  public CreateKvManager = (() => {
+    Logger.info('CreateKvManager start');
+    if (typeof (kvManager) === 'undefined') {
+      const kvManagerConfig: distributedKVStore.KVManagerConfig = {
+        bundleName: appId,
+        context: context
+      };
+      try {
+        // Create a KVManager instance.
+        kvManager = distributedKVStore.createKVManager(kvManagerConfig);
+        Logger.info('Succeeded in creating KVManager.');
+      } catch (err) {
+        Logger.error(`Failed to create KVManager. Code:${err.code},message:${err.message}`);
+      }
+    } else {
+      Logger.info ('KVManager has created');
+    }
+  })
+  ```
+4. Call the **getKVStore()** method to obtain the KV store of the specified type.
+  1. Declare the ID of the distributed KV store to create, for example, 'storeId' in the sample code.
+  2. Disable the auto sync function (autoSync:false) to facilitate subsequent verification of the sync feature. If sync is required, call the sync() API.
+  ```
+  public GetKvStore = (() => {
+    Logger.info('GetKvStore start');
+    if (kvManager === undefined) {
+      Logger.info('KvManager not initialized');
+      return;
+    }
+    try {
+      let child1 = new distributedKVStore.FieldNode('id');
+      child1.type = distributedKVStore.ValueType.INTEGER;
+      child1.nullable = false;
+      child1.default = '1';
+      let child2 = new distributedKVStore.FieldNode('name');
+      child2.type = distributedKVStore.ValueType.STRING;
+      child2.nullable = false;
+      child2.default = 'zhangsan';
+  
+      let schema = new distributedKVStore.Schema();
+      schema.root.appendChild(child1);
+      schema.root.appendChild(child2);
+      schema.indexes = ['$.id', '$.name'];
+      // The value 0 indicates the compatible mode, and 1 indicates the strict mode.
+      schema.mode = 1;
+      // Set the number of bytes to be skipped during the value check. The value range is [0, 4M-2].
+      schema.skip = 0;
+  
+      const options: distributedKVStore.Options = {
+        createIfMissing: true,
+        // Whether to encrypt the KV store.
+        encrypt: true,
+        backup: false,
+        autoSync: false,
+        // If kvStoreType is left empty, a device KV store is created by default.
+        kvStoreType: distributedKVStore.KVStoreType.SINGLE_VERSION,
+        // Device KV store: kvStoreType: distributedKVStore.KVStoreType.DEVICE_COLLABORATION,
+        schema: schema,
+        // If the schema is not defined, you can leave it empty. For details about how to define the schema, see the example above.
+        securityLevel: distributedKVStore.SecurityLevel.S3
+      };
+      kvManager.getKVStore<distributedKVStore.SingleKVStore>(storeId, options,
+        (err, store: distributedKVStore.SingleKVStore) => {
+          if (err) {
+            Logger.error(`Failed to get KVStore: Code:${err.code},message:${err.message}`);
+            return;
+          }
+          Logger.info('Succeeded in getting KVStore.');
+          kvStore = store;
+          // Before performing related data operations, obtain a KV store instance.
+        });
+    } catch (e) {
+      let error = e as BusinessError;
+      Logger.error(`An unexpected error occurred. Code:${error.code},message:${error.message}`);
+    }
+  })
+  ```
+5. Call the **on()** method to subscribe to distributed data changes. To unsubscribe from the data changes, call [off('dataChange')](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-distributedkvstore#offdatachange).
+  ```
+  public On = (() =>{
+    Logger.info('On start');
+    if(kvStore === undefined) {
+      Logger.info('On: kvStore not initialized');
+      return;
+    }
+    try {
+      kvStore.on('dataChange', distributedKVStore.SubscribeType.SUBSCRIBE_TYPE_ALL, (data) => {
+        Logger.info(`dataChange callback call data: ${data}`);
+      });
+    } catch (e) {
+      let error = e as BusinessError;
+      Logger.error(`An unexpected error occurred. code:${error.code},message:${error.message}`);
+    }
+  })
+  ```
+6. Call the **put()** method to write data to the distributed KV store.
+  1. Construct the key and value to be written to the single KV store.
+  2. Write KV pairs to the single KV store.
+  ```
+  public Put = (() => {
+    Logger.info('Put start');
+    if (kvStore === undefined) {
+      Logger.info('Put: kvStore not initialized');
+      return;
+    }
+    const KEY_TEST_STRING_ELEMENT = 'key_test_string';
+    // If schema is not defined, pass in other values that meet the requirements.
+    const VALUE_TEST_STRING_ELEMENT = '{"id":0, "name":"lisi"}';
+    try {
+      kvStore.put(KEY_TEST_STRING_ELEMENT, VALUE_TEST_STRING_ELEMENT, (err) => {
+        if (err !== undefined) {
+          Logger.error(`Failed to put data. Code:${err.code},message:${err.message}`);
+          return;
+        }
+        Logger.info('Succeeded in putting data.');
+      });
+    } catch (e) {
+      let error = e as BusinessError;
+      Logger.error(`An unexpected error occurred. Code:${error.code},message:${error.message}`);
+    }
+  })
+  ```
+7. Query data from the distributed KV store.
+  1. Construct the key to be queried from the single KV store.
+  2. Query data from the single KV store.
+  ```
+  public Get = (() => {
+    Logger.info('Get start');
+    if (kvStore === undefined) {
+      Logger.info('Get: kvStore not initialized');
+      return;
+    }
+    const KEY_TEST_STRING_ELEMENT = 'key_test_string';
+    try {
+      kvStore.get(KEY_TEST_STRING_ELEMENT, (err, data) => {
+        if (err != undefined) {
+          Logger.error(`Failed to get data. Code:${err.code},message:${err.message}`);
+          return;
+        }
+        Logger.info(`Succeeded in getting data. Data:${data}`);
+      });
+    } catch (e) {
+      let error = e as BusinessError;
+      Logger.error(`Failed to get data. Code:${error.code},message:${error.message}`);
+    }
+  })
+  ```
+8. Call the **sync()** method to sync data to other devices.
+  Select the devices to be synced with data and the sync mode. The user needs to confirm the sync mode when the application is started for the first time.
+  In manual sync mode, **deviceIds** can be obtained by using [devManager.getAvailableDeviceListSync](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/js-apis-distributeddevicemanager#getavailabledevicelistsync).
+  ```
+  public Sync = (() =>{
+    Logger.info('Sync start');
+    if(kvStore === undefined) {
+      Logger.info('Sync: kvStore not initialized');
+      return;
+    }
+    let devManager: distributedDeviceManager.DeviceManager;
+    try {
+      // Create deviceManager.
+      devManager = distributedDeviceManager.createDeviceManager(context.applicationInfo.name);
+      // deviceIds is obtained by devManager.getAvailableDeviceListSync.
+      let deviceIds: string[] = [];
+      if (devManager != null) {
+        let devices = devManager.getAvailableDeviceListSync();
+        for (let i = 0; i < devices.length; i++) {
+          deviceIds[i] = devices[i].networkId as string;
+        }
+      }
+      if (deviceIds.length === 0) {
+        Logger.info('Sync failed networkId is empty.');
+        return;
+      }
+      try {
+        // 1000 indicates the maximum delay, in ms.
+        kvStore.sync(deviceIds, distributedKVStore.SyncMode.PUSH_PULL, 1000);
+      } catch (e) {
+        let error = e as BusinessError;
+        Logger.error(`An unexpected error occurred. Code:${error.code},message:${error.message}`);
+      }
+    } catch (err) {
+      let error = err as BusinessError;
+      Logger.error('createDeviceManager errCode:' + error.code + ',errMessage:' + error.message);
+    }
+  })
+  ```

@@ -1,0 +1,30 @@
+---
+title: "How do I resolve the 'java.io.IOException: DerValue.getOID, not an OID 49' error?"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-dev-faq/faqs-compiling-and-building-115
+fileName: faqs-compiling-and-building-115
+lang: en
+section: "Issue Handling & Operations > Development and testing FAQs > Develop > DevEco Studio > Compilation and Build"
+updated: "2026-05-15 01:46:40"
+---
+# How do I resolve the "java.io.IOException: DerValue.getOID, not an OID 49" error?
+
+**Symptom**
+
+The error "java.io.IOException: DerValue.getOID, not an OID 49" is reported during compilation and build.
+
+```
+hap-sign-tool: error: ACCESS_ERROR, code: 109. Details: java.io.IOException: DerValue.getOID, not an OID 49 Detail: Please check the message from tools
+```
+
+**Possible Causes**
+
+The certificate file fails to be parsed, because the OID is not found.
+
+**Scenarios**
+
+1. The certificate has been altered.
+2. The appCertPath parameter is pointing to a non-certificate file.
+
+**Solution**
+
+Check whether the certificate file is correct.

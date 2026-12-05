@@ -1,0 +1,620 @@
+---
+title: "video_processing.h"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h
+fileName: capi-video-processing-h
+lang: en
+section: "Guides and API references > API references > Media > Media Kit > C APIs > Header Files"
+updated: "2026-12-02 11:54:35"
+---
+# video_processing.h
+
+#### Overview
+
+The file declares the video processing functions.
+
+It provides video processing capabilities, including color space conversion, metadata generation, and video scaling.
+
+**File to include**: <multimedia/video_processing_engine/video_processing.h>
+
+**Library**: libvideo_processing.so
+
+**System capability**: SystemCapability.Multimedia.VideoProcessingEngine
+
+**Since**: 12
+
+**Related module**: [VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing)
+
+#### Summary
+
+#### Functions
+
+| Name | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_InitializeEnvironment(void)](#oh_videoprocessing_initializeenvironment) | Initializes the global video processing environment. This function is optional. It is called only once when the main process is started. This reduces the duration for running [OH_VideoProcessing_Create](#oh_videoprocessing_create). |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_DeinitializeEnvironment(void)](#oh_videoprocessing_deinitializeenvironment) | Releases the global video processing environment. Before calling this API, you must call [OH_VideoProcessing_InitializeEnvironment](#oh_videoprocessing_initializeenvironment) to initialize the environment. Generally, this function is called when the main process is about to exit. Do not call this function when a video processing instance is running. |
+| [bool OH_VideoProcessing_IsColorSpaceConversionSupported(const VideoProcessing_ColorSpaceInfo* sourceVideoInfo, const VideoProcessing_ColorSpaceInfo* destinationVideoInfo)](#oh_videoprocessing_iscolorspaceconversionsupported) | Checks whether color space conversion is supported during video processing. |
+| [bool OH_VideoProcessing_IsMetadataGenerationSupported(const VideoProcessing_ColorSpaceInfo* sourceVideoInfo)](#oh_videoprocessing_ismetadatagenerationsupported) | Checks whether metadata generation is supported during video processing. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_Create(OH_VideoProcessing** videoProcessor, int type)](#oh_videoprocessing_create) | Creates a video processing instance. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_Destroy(OH_VideoProcessing* videoProcessor)](#oh_videoprocessing_destroy) | Destroys a video processing instance. Before destroying the instance, call [OH_VideoProcessing_Stop](#oh_videoprocessing_stop) to stop it. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_RegisterCallback(OH_VideoProcessing* videoProcessor,const VideoProcessing_Callback* callback, void* userData)](#oh_videoprocessing_registercallback) | Registers a callback for video processing. The callback function should be registered before video processing starts. During video processing, it cannot be registered. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_SetSurface(OH_VideoProcessing* videoProcessor,const OHNativeWindow* window)](#oh_videoprocessing_setsurface) | Sets an output surface for video processing. An output surface must be set before video processing starts. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_GetSurface(OH_VideoProcessing* videoProcessor, OHNativeWindow** window)](#oh_videoprocessing_getsurface) | Obtains a surface for video processing. An input surface must be created before video processing starts, it must be destroyed by calling [OH_NativeWindow_DestroyNativeWindow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-external-window-h#oh_nativewindow_destroynativewindow) when it is no longer needed. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_SetParameter(OH_VideoProcessing* videoProcessor, const OH_AVFormat* parameter)](#oh_videoprocessing_setparameter) | Sets video processing parameters. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_GetParameter(OH_VideoProcessing* videoProcessor, OH_AVFormat* parameter)](#oh_videoprocessing_getparameter) | Obtains video processing parameters. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_Start(OH_VideoProcessing* videoProcessor)](#oh_videoprocessing_start) | Starts video processing. After video processing starts, the callback [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) reports the [VIDEO_PROCESSING_STATE_RUNNING](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_state) state. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_Stop(OH_VideoProcessing* videoProcessor)](#oh_videoprocessing_stop) | Stops video processing. After video processing stops, the callback [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) reports the [VIDEO_PROCESSING_STATE_STOPPED](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_state) state. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_RenderOutputBuffer(OH_VideoProcessing* videoProcessor, uint32_t index)](#oh_videoprocessing_renderoutputbuffer) | Renders and processes the buffer, and then outputs it. If the callback function [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) is set, the buffer index is returned through the callback function after the output buffer is ready. |
+| [VideoProcessing_ErrorCode OH_VideoProcessingCallback_Create(VideoProcessing_Callback** callback)](#oh_videoprocessingcallback_create) | Creates a video processing callback object. |
+| [VideoProcessing_ErrorCode OH_VideoProcessingCallback_Destroy(VideoProcessing_Callback* callback)](#oh_videoprocessingcallback_destroy) | Destroys a video processing callback object. The video processing callback object can be destroyed after the callback function is registered. |
+| [VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnError(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnError onError)](#oh_videoprocessingcallback_bindonerror) | Binds the callback function [OH_VideoProcessingCallback_OnError](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onerror) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect. |
+| [VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnState(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnState onState)](#oh_videoprocessingcallback_bindonstate) | Binds the callback function [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect. |
+| [VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnNewOutputBuffer(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnNewOutputBuffer onNewOutputBuffer)](#oh_videoprocessingcallback_bindonnewoutputbuffer) | Binds the callback function [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect. |
+| [bool OH_VideoProcessing_IsAutoEffectSupported(uint32_t type)](#oh_videoprocessing_isautoeffectsupported) | Queries whether the system supports the video automatic enhancement effect. |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_UseAutoEffect(uint32_t type, bool enable, const char *name)](#oh_videoprocessing_useautoeffect) | Specifies whether to enable the automatic enhancement effect of the type in the XComponent named name to be created. This API should be called before [OH_VideoProcessing_SetAutoEffectParam](#oh_videoprocessing_setautoeffectparam). |
+| [VideoProcessing_ErrorCode OH_VideoProcessing_SetAutoEffectParam(uint32_t type, const char *name, const OH_AVFormat *param)](#oh_videoprocessing_setautoeffectparam) | Sets the AISR parameter param for the XComponent named name. After this function is called, the XComponent named name specified in this call obtains the AISR effect, and other XComponents lose the AISR effect. |
+
+#### Function Description
+
+#### OH_VideoProcessing_InitializeEnvironment()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_InitializeEnvironment(void)
+```
+
+**Description**
+
+Initializes the global video processing environment.
+
+This function is optional.
+
+It is called only once when the main process is started to initialize the global video processing environment. This reduces the duration for running [OH_VideoProcessing_Create](#oh_videoprocessing_create).
+
+The global video processing environment must be released by calling [OH_VideoProcessing_DeinitializeEnvironment](#oh_videoprocessing_deinitializeenvironment).
+
+For details about how and when to release the environment, see [OH_VideoProcessing_DeinitializeEnvironment](#oh_videoprocessing_deinitializeenvironment).
+
+**Since**: 12
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The initialization is successful. **VIDEO_PROCESSING_ERROR_INITIALIZE_FAILED**: The initialization fails. If the operation fails, check whether the GPU works properly. |
+
+#### OH_VideoProcessing_DeinitializeEnvironment()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_DeinitializeEnvironment(void)
+```
+
+**Description**
+
+Releases the global video processing environment.
+
+Before calling this API, you must call [OH_VideoProcessing_InitializeEnvironment](#oh_videoprocessing_initializeenvironment) to initialize the environment.
+
+Generally, this function is called when the main process is about to exit.
+
+Do not call this function when a video processing instance is running.
+
+**Since**: 12
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The processing is successful. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: A video processing instance is not destroyed or [OH_VideoProcessing_InitializeEnvironment](#oh_videoprocessing_initializeenvironment) is not called to initialize the environment. |
+
+#### OH_VideoProcessing_IsColorSpaceConversionSupported()
+
+```
+bool OH_VideoProcessing_IsColorSpaceConversionSupported(const VideoProcessing_ColorSpaceInfo* sourceVideoInfo,const VideoProcessing_ColorSpaceInfo* destinationVideoInfo)
+```
+
+**Description**
+
+Checks whether color space conversion is supported during video processing.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| const [VideoProcessing_ColorSpaceInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-colorspaceinfo)* sourceVideoInfo | Pointer to the color space information of the input video. |
+| const [VideoProcessing_ColorSpaceInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-colorspaceinfo)* destinationVideoInfo | Pointer to the color space information of the output video. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| bool | Check result for the support of color space conversion. **true** if supported, **false** otherwise. |
+
+#### OH_VideoProcessing_IsMetadataGenerationSupported()
+
+```
+bool OH_VideoProcessing_IsMetadataGenerationSupported(const VideoProcessing_ColorSpaceInfo* sourceVideoInfo)
+```
+
+**Description**
+
+Checks whether metadata generation is supported during video processing.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| const [VideoProcessing_ColorSpaceInfo](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-colorspaceinfo)* sourceVideoInfo | Pointer to the color space information of the input video. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| bool | Check result for the support of metadata generation. **true** if supported, **false** otherwise. |
+
+#### OH_VideoProcessing_Create()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_Create(OH_VideoProcessing** videoProcessor, int type)
+```
+
+**Description**
+
+Creates a video processing instance.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)** videoProcessor | Double pointer to the video processing instance created. Before any input, **videoProcessor** must be nullptr. |
+| int type | Video processing type specified by the video processing instance constant. The processing type of an instance cannot be changed. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The video processing instance is created successfully. **VIDEO_PROCESSING_ERROR_UNSUPPORTED_PROCESSING**: The processing type is not supported. For example, metadata generation is not supported. **VIDEO_PROCESSING_ERROR_CREATE_FAILED**: The video processing instance fails to be created. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or the pointer to the instance is not null. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The video processing type is invalid. |
+
+#### OH_VideoProcessing_Destroy()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_Destroy(OH_VideoProcessing* videoProcessor)
+```
+
+**Description**
+
+Destroys a video processing instance.
+
+Before destroying the instance, call [OH_VideoProcessing_Stop](#oh_videoprocessing_stop) to stop it.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. You are advised to set the pointer to nullptr after the instance is destroyed. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The instance is destroyed. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: The instance is still running. |
+
+#### OH_VideoProcessing_RegisterCallback()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_RegisterCallback(OH_VideoProcessing* videoProcessor,const VideoProcessing_Callback* callback, void* userData)
+```
+
+**Description**
+
+Registers a callback for video processing.
+
+The callback function should be registered before video processing starts. During video processing, it cannot be registered.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| const [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)* callback | Pointer to the callback function. |
+| void* userData | Pointer to user-defined data, such as **this** pointer. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The callback function is registered. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The callback function pointer is null. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: The instance is still running. |
+
+#### OH_VideoProcessing_SetSurface()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_SetSurface(OH_VideoProcessing* videoProcessor,const OHNativeWindow* window)
+```
+
+**Description**
+
+Sets an output surface for video processing.
+
+An output surface must be set before video processing starts.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| const [OHNativeWindow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-nativewindow)* window | Pointer to the output surface. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The output surface is successfully set. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The window is nullptr. |
+
+#### OH_VideoProcessing_GetSurface()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_GetSurface(OH_VideoProcessing* videoProcessor, OHNativeWindow** window)
+```
+
+**Description**
+
+Obtains a surface for video processing.
+
+An input surface must be created before video processing starts, and it must be destroyed by calling [OH_NativeWindow_DestroyNativeWindow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-external-window-h#oh_nativewindow_destroynativewindow) when it is no longer needed.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| [OHNativeWindow](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-nativewindow)** window | Double pointer to the input surface. For example, the input surface pointer can point to an output surface of the video decoder. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The processing is successful. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The window is nullptr or the pointer to the window is null. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: The surface fails to be created, an input surface has been created, or the video processing instance is running. |
+
+#### OH_VideoProcessing_SetParameter()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_SetParameter(OH_VideoProcessing* videoProcessor,const OH_AVFormat* parameter)
+```
+
+**Description**
+
+Sets video processing parameters.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| const [OH_AVFormat](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-avformat)* parameter | Pointer to the video processing parameter instance, which is used to pass the video processing parameters to be set, such as the video width, height, pixel format, and codec format. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The parameters are successfully set. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The parameter is empty. **VIDEO_PROCESSING_ERROR_INVALID_VALUE**: Some properties of a parameter are invalid, for example, unsupported parameter value. **VIDEO_PROCESSING_ERROR_NO_MEMORY**: Memory allocation fails. |
+
+#### OH_VideoProcessing_GetParameter()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_GetParameter(OH_VideoProcessing* videoProcessor, OH_AVFormat* parameter)
+```
+
+**Description**
+
+Obtains video processing parameters.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| [OH_AVFormat](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-avformat)* parameter | Pointer to the video processing parameter instance, which is used to obtain the current video processing parameters, such as the video width, height, pixel format, and codec format. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The parameters are obtained. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The parameter is empty. |
+
+#### OH_VideoProcessing_Start()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_Start(OH_VideoProcessing* videoProcessor)
+```
+
+**Description**
+
+Starts video processing.
+
+After video processing starts, the callback [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) reports the [VideoProcessing_State](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_state).VIDEO_PROCESSING_STATE_RUNNING state.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The processing is successful. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: No output surface is set, no input surface is created, or the instance is running. |
+
+#### OH_VideoProcessing_Stop()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_Stop(OH_VideoProcessing* videoProcessor)
+```
+
+**Description**
+
+Stops video processing.
+
+After video processing stops, the callback [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) reports the [VideoProcessing_State](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_state).VIDEO_PROCESSING_STATE_STOPPED state.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The processing is successful. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: The instance is stopped. |
+
+#### OH_VideoProcessing_RenderOutputBuffer()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_RenderOutputBuffer(OH_VideoProcessing* videoProcessor, uint32_t index)
+```
+
+**Description**
+
+Renders and processes the buffer, and then outputs it.
+
+If the callback function [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) is set, the buffer index is returned through the callback function after the output buffer is ready.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [OH_VideoProcessing](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-videoprocessing)* videoProcessor | Pointer to the video processing instance. |
+| uint32_t index | Index of the output buffer. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The processing is successful. **VIDEO_PROCESSING_ERROR_INVALID_INSTANCE**: The instance is null or is not a video processing instance. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: The index is invalid. **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED**: The callback function [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) is not set or the instance is stopped. |
+
+#### OH_VideoProcessingCallback_Create()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessingCallback_Create(VideoProcessing_Callback** callback)
+```
+
+**Description**
+
+Creates a video processing callback object.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)** callback | Double pointer to the video processing callback object. Before creating a callback object, **callback** must be nullptr. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The callback object is created. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: **callback** is null. **VIDEO_PROCESSING_ERROR_NO_MEMORY**: The memory is insufficient. |
+
+#### OH_VideoProcessingCallback_Destroy()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessingCallback_Destroy(VideoProcessing_Callback* callback)
+```
+
+**Description**
+
+Destroys a video processing callback object. The video processing callback object can be destroyed after the callback function is registered.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)* callback | Pointer to the callback object. You are advised to set the pointer to nullptr after the callback object is destroyed. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The callback object is destroyed. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: **callback** is null. |
+
+#### OH_VideoProcessingCallback_BindOnError()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnError(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnError onError)
+```
+
+**Description**
+
+Binds the callback function [OH_VideoProcessingCallback_OnError](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onerror) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)* callback | Pointer to the callback object. |
+| [OH_VideoProcessingCallback_OnError](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onerror) onError | Callback function to bind. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The binding is successful. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: **callback** or **onError** is null. |
+
+#### OH_VideoProcessingCallback_BindOnState()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnState(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnState onState)
+```
+
+**Description**
+
+Binds the callback function [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)* callback | Pointer to the callback object. |
+| [OH_VideoProcessingCallback_OnState](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onstate) onState | Callback function to bind. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The binding is successful. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: **callback** or **onState** is null. |
+
+#### OH_VideoProcessingCallback_BindOnNewOutputBuffer()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessingCallback_BindOnNewOutputBuffer(VideoProcessing_Callback* callback,OH_VideoProcessingCallback_OnNewOutputBuffer onNewOutputBuffer)
+```
+
+**Description**
+
+Binds the callback function [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) to a video processing callback object. After the binding is complete, call [OH_VideoProcessing_RegisterCallback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-h#oh_videoprocessing_registercallback) to register the callback object with the video processing instance for the callback to take effect.
+
+**Since**: 12
+
+**Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| [VideoProcessing_Callback](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-videoprocessing-callback)* callback | Pointer to the callback object. |
+| [OH_VideoProcessingCallback_OnNewOutputBuffer](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#oh_videoprocessingcallback_onnewoutputbuffer) onNewOutputBuffer | Callback function to bind. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | **VIDEO_PROCESSING_SUCCESS**: The binding is successful. **VIDEO_PROCESSING_ERROR_INVALID_PARAMETER**: **callback** is null. |
+
+#### OH_VideoProcessing_IsAutoEffectSupported()
+
+```
+bool OH_VideoProcessing_IsAutoEffectSupported(uint32_t type)
+```
+
+**Description**
+
+Queries whether the video automatic enhancement effect is supported.
+
+**Since:** 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint32_t type | Type of the automatic enhancement effect to query. |
+
+**Returns:**
+
+| Type | Description |
+| --- | --- |
+| bool | Whether the video automatic enhancement effect is supported. The value true indicates that the video automatic enhancement effect is supported, and false indicates that it is not supported. |
+
+#### OH_VideoProcessing_UseAutoEffect()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_UseAutoEffect(uint32_t type, bool enable, const char *name)
+```
+
+**Description**
+
+Specifies whether to enable the automatic enhancement effect of the specified type in the XComponent named name. This API should be called before [OH_VideoProcessing_SetAutoEffectParam()](#oh_videoprocessing_setautoeffectparam).
+
+**Use scenarios**
+
+This API is used in video playback scenarios. AISR, short for AI super resolution, is a type of AutoEffect. When an application plays SDR video and wants to improve the clarity of the displayed frames, it can use the AISR super resolution capability of AUTOEFFECT to enable this effect for the XComponent used for video playback. This feature is not supported for HDR video.
+
+**Since:** 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint32_t type | Type of the automatic enhancement effect to use. |
+| bool enable | Whether to enable the automatic enhancement effect of the specified type in the specified XComponent. |
+| const char *name | Name of the XComponent. |
+
+**Return**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | Result code. - Returns **VIDEO_PROCESSING_SUCCESS** if the operation is successful. - Returns **VIDEO_PROCESSING_ERROR_INVALID_VALUE** if type is not [VIDEO_PROCESSING_TYPE_AUTOEFFECT_AISR](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#variables) or name is empty. - Returns **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED** if [OH_VideoProcessing_IsAutoEffectSupported()](#oh_videoprocessing_isautoeffectsupported) returns false for the type, or if the name has already been registered by calling this function. |
+
+#### OH_VideoProcessing_SetAutoEffectParam()
+
+```
+VideoProcessing_ErrorCode OH_VideoProcessing_SetAutoEffectParam(uint32_t type, const char *name, const OH_AVFormat *param)
+```
+
+**Description**
+
+Sets the AISR parameter **param** for the XComponent named **name**. After this function is called, the XComponent named **name** specified in this call obtains the AISR effect, and other XComponents lose the AISR effect.
+
+**Since:** 26.0.1
+
+**Parameters**
+
+| Name | Description |
+| --- | --- |
+| uint32_t type | Type of the automatic enhancement effect to use. |
+| const char *name | Name of the XComponent. |
+| const [OH_AVFormat](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-videoprocessing-oh-avformat)* param | This parameter depends on the **type** parameter. For the specific type, see [Variables](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#variables) in video_processing_types.h. |
+
+**Returns:**
+
+| Type | Description |
+| --- | --- |
+| [VideoProcessing_ErrorCode](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/capi-video-processing-types-h#videoprocessing_errorcode) | Result code. - Returns **VIDEO_PROCESSING_SUCCESS** if the operation is successful. - Returns **VIDEO_PROCESSING_ERROR_INVALID_VALUE** if **name** is empty or the value of **param** is invalid. - Returns **VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED** if [OH_VideoProcessing_IsAutoEffectSupported()](#oh_videoprocessing_isautoeffectsupported) returns false for this **type**, **name** does not match any registered name, the VPE instance has not been created, or [OH_VideoProcessing_UseAutoEffect()](#oh_videoprocessing_useautoeffect) has not been called for this **name**. - Returns **VIDEO_PROCESSING_ERROR_UNKNOWN** if an internal algorithm error occurs. |

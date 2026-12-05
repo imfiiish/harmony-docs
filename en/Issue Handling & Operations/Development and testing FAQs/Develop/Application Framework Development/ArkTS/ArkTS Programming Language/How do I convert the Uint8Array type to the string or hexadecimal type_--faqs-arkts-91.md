@@ -1,0 +1,88 @@
+---
+title: "How do I convert the Uint8Array type to the string or hexadecimal type?"
+source: https://developer.huawei.com/consumer/en/doc/doccenter-dev-faq/faqs-arkts-91
+fileName: faqs-arkts-91
+lang: en
+section: "Issue Handling & Operations > Development and testing FAQs > Develop > Application Framework Development > ArkTS > ArkTS Programming Language"
+updated: "2026-05-15 01:47:01"
+---
+# How do I convert the Uint8Array type to the string or hexadecimal type?
+
+Conversion between the Uint8Array type and the string or hexadecimal type is supported. Refer to the code snippet below.
+
+```
+import { buffer, util } from '@kit.ArkTS';
+
+// Convert string to byte stream
+function stringToUint8Array(str: string) {
+  console.info('Convert string to byte stream:' + new Uint8Array(buffer.from(str, 'utf-8').buffer));
+  return new Uint8Array(buffer.from(str, 'utf-8').buffer);
+}
+
+// Byte flow into understandable strings
+function uint8ArrayToString(array: Uint8Array) {
+  let textDecoderOptions: util.TextDecoderOptions = {
+    fatal: false,
+    ignoreBOM: true
+  }
+  let decodeToStringOptions: util.DecodeToStringOptions = {
+    stream: false
+  }
+  let textDecoder = util.TextDecoder.create('utf-8', textDecoderOptions);
+  let retStr = textDecoder.decodeToString(array, decodeToStringOptions);
+  console.info('Byte flow into understandable strings:' + retStr);
+  return retStr;
+}
+
+//Hexadecimal to Uint8Array
+function HexStrTouint8Array(data: string): Uint8Array {
+  console.info('Hexadecimal to Uint8Array:' + new Uint8Array(buffer.from(data, 'hex').buffer));
+  return new Uint8Array(buffer.from(data, 'hex').buffer);
+}
+
+// Uint8Array to hexadecimal
+function uint8ArrayToHexStr(data: Uint8Array): string {
+  let hexString = '';
+  let i: number;
+  for (i = 0; i < data.length; i++) {
+    let char = ('00' + data[i].toString(16)).slice(-2);
+    hexString += char;
+  }
+  console.info('Uint8Array to hexadecimal:' + hexString);
+  return hexString;
+}
+
+let uint8Array: Uint8Array;
+
+@Entry
+@Component
+struct TypeConversion {
+  build() {
+    Column({ space: 12 }) {
+      Button('Convert string to byte stream')
+        .onClick(() => {
+          let str = 'hello';
+          uint8Array = stringToUint8Array(str);
+        })
+      Button('Byte flow string')
+        .onClick(() => {
+          if (uint8Array) {
+            uint8ArrayToString(uint8Array);
+          }
+        })
+      Button('Hexadecimal to Uint8Array')
+        .onClick(() => {
+          let data = '05160b22';
+          HexStrTouint8Array(data);
+        })
+      Button('Uint8Array to hexadecimal')
+        .onClick(() => {
+          let uint8Array = new Uint8Array([5, 22, 11, 34]);
+          uint8ArrayToHexStr(uint8Array);
+        })
+    }
+    .width('100%')
+    .justifyContent(FlexAlign.Center)
+  }
+}
+```
