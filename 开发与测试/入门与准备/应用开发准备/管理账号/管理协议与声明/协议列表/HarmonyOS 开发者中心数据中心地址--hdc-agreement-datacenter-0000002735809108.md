@@ -1,0 +1,34 @@
+---
+title: "HarmonyOS 开发者中心数据中心地址"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/hdc-agreement-datacenter-0000002735809108
+fileName: hdc-agreement-datacenter-0000002735809108
+lang: cn
+section: "开发与测试 > 入门与准备 > 应用开发准备 > 管理账号 > 管理协议与声明 > 协议列表"
+updated: "2026-11-02 02:20:11"
+---
+# HarmonyOS 开发者中心数据中心地址
+
+最后一次修改日期：2019年12月20日
+
+我们在中国大陆以外地区拥有和购买了数据中心，以确保我们的产品可以在7X24的基础上不间断运行。
+
+|  |  |  |  |
+| --- | --- | --- | --- |
+| 分发区域/客户最终用户活跃区域（点此链接查询活跃区域信息：[03 HarmonyOS 开发者中心 数据处理信息](https://developer.huawei.com/consumer/cn/doc/76411906)） | 数据中心供应商 | 国家/地区 | 位置 |
+| 请参考[《开发者服务协议》](https://developer.huawei.com/consumer/cn/doc/start/agreement-0000001052728169)附件A中第Ⅱ部分 | T-Systems公司 | 德国 | 伯尔德兰 |
+| 马格德堡 |  |  |  |
+| 请参考[《开发者服务协议》](https://developer.huawei.com/consumer/cn/doc/start/agreement-0000001052728169)附件A中第Ⅲ部分，其中俄罗斯除外 | 华为服务(香港)有限公司 | 新加坡 | 新加坡 |
+| NTT Com Asia Limited | 中国香港 | 中国香港 |  |
+| NTT通信亚洲公司 |  |  |  |
+| 华为服务(香港)有限公司 |  |  |  |
+| 俄罗斯 | 华为服务(香港)有限公司 | 俄罗斯 | 莫斯科 |
+| 请参考[《开发者服务协议》](https://developer.huawei.com/consumer/cn/doc/start/agreement-0000001052728169)附件A中第Ⅰ部分 | 华为软件技术有限公司 | 中国大陆 | 北京 |
+| 重庆 |  |  |  |
+| 广东，东莞 |  |  |  |
+| 广东，佛山 |  |  |  |
+| 广东，广州 |  |  |  |
+| 河北，廊坊 |  |  |  |
+| 上海 |  |  |  |
+| 安徽，宿州 |  |  |  |
+| 内蒙古，乌兰察布 |  |  |  |
+| 湖北，武汉 |  |  |  |

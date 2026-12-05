@@ -1,0 +1,17 @@
+---
+title: "视频流支持哪些格式"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-camera-16
+fileName: faqs-camera-16
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 媒体开发 > 拍照和图片 > 相机开发（Camera）"
+updated: "2026-10-27 03:22:37"
+---
+# 视频流支持哪些格式
+
+#### 问题现象
+
+视频流除了使用ArrayBuffer和Uint8Array，还可以使用Blob。这些字节数据可以转换为不同格式的图片。
+
+#### 解决措施
+
+TS层无其他格式，这些字节数据可以转换为PixelMap，经过编码后可以转换为JPEG、WebP和PNG格式（目前支持这三种）。

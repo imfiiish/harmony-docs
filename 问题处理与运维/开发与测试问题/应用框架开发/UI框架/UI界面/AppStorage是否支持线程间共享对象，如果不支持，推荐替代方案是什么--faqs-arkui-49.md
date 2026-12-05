@@ -1,0 +1,15 @@
+---
+title: "AppStorage是否支持线程间共享对象，如果不支持，推荐替代方案是什么"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-49
+fileName: faqs-arkui-49
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > UI界面"
+updated: "2026-10-27 03:21:38"
+---
+# AppStorage是否支持线程间共享对象，如果不支持，推荐替代方案是什么
+
+AppStorage 支持应用主线程中多个 UIAbility 实例之间的状态共享。AppStorage 是与 UI 相关的数据，必须在 UI 线程中运行，无法与其他线程共享。当前没有替代方案。
+
+**参考链接**
+
+[AppStorage：应用全局的UI状态存储](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-appstorage)

@@ -1,0 +1,75 @@
+---
+title: "Emitter线程间通信对象传递问题"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faq-basics-service-kit-63
+fileName: faq-basics-service-kit-63
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 系统开发 > 基础功能 > 基础服务（Basics Service）"
+updated: "2026-10-27 03:22:28"
+---
+# Emitter线程间通信对象传递问题
+
+#### 问题现象
+
+Emitter发送的数据中如果包含复杂对象，在订阅回调中无法获取复杂对象的属性。
+
+#### 背景知识
+
+- 使用Emitter进行线程间通信。
+- sendable使用场景。
+
+#### 解决方案
+
+线程间通信共享对象，需封装成sendable对象。代码示例如下：
+
+```
+import { emitter } from '@kit.BasicServicesKit';
+
+@Sendable
+class Sample {
+  constructor() {
+    this.count = 100;
+  }
+
+  printCount() {
+    console.info('Print count : ' + this.count);
+  }
+
+  count: number;
+}
+
+class SelfEventData implements emitter.EventData {
+  data: Sample = new Sample();
+}
+
+let options: emitter.Options = {
+  priority: emitter.EventPriority.HIGH
+};
+
+let eventData = new SelfEventData();
+
+// 订阅事件
+emitter.on('eventId', (eventData: SelfEventData) => {
+  console.log('Event received:', eventData.data);
+  eventData.data.printCount();
+});
+
+@Entry
+@Component
+struct Index {
+  build() {
+    Column() {
+      Button('点击')
+        .onClick(() => {
+          console.log('Button clicked');
+          // 点击后打印当前 count 值
+          console.log('Current count:', eventData.data.count);
+          // 发送事件
+          emitter.emit('eventId', options, eventData);
+        });
+    }
+    .height('100%')
+    .width('100%')
+    .justifyContent(FlexAlign.Center);
+  }
+}
+```

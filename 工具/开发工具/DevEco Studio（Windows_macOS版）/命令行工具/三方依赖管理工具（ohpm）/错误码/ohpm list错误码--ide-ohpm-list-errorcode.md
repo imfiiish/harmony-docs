@@ -1,0 +1,63 @@
+---
+title: "ohpm list错误码"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-ohpm-list-errorcode
+fileName: ide-ohpm-list-errorcode
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 命令行工具 > 三方依赖管理工具（ohpm） > 错误码"
+updated: "2026-11-28 01:33:51"
+---
+# ohpm list错误码
+
+#### 00622014 parameterFile配置问题
+
+**错误信息**
+
+Parameter File Not Config Error.
+
+**错误描述**
+
+参数文件未配置。
+
+**可能原因**
+
+parameterFile配置问题。
+
+**处理步骤**
+
+确保parameterFile配置正确，具体修改可参考[parameterFile](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-oh-package-json5#section122411462820)。
+
+#### 00608001 包未找到
+
+**错误信息**
+
+Pkg Not Found.
+
+**错误描述**
+
+包未找到。
+
+**可能原因**
+
+目录中不存在oh-package.json5文件。
+
+**处理步骤**
+
+确保当前目录下存在oh-package.json5文件。
+
+#### 00618005 存在循环依赖
+
+**错误信息**
+
+Invalid Dependency.
+
+**错误描述**
+
+无效依赖。
+
+**可能原因**
+
+存在循环依赖，如ma@1.0.0 -> mb@1.0.0 -> mc@1.0.0 -> ma@1.0.0。
+
+**处理步骤**
+
+检查依赖配置，确保无循环依赖。

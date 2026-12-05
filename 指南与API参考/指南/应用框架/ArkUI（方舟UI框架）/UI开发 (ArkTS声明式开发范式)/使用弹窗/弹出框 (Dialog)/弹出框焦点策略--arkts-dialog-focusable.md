@@ -1,0 +1,180 @@
+---
+title: "弹出框焦点策略"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-dialog-focusable
+fileName: arkts-dialog-focusable
+lang: cn
+section: "指南与API参考 > 指南 > 应用框架 > ArkUI（方舟UI框架） > UI开发 (ArkTS声明式开发范式) > 使用弹窗 > 弹出框 (Dialog)"
+updated: "2026-11-30 07:13:07"
+---
+# 弹出框焦点策略
+
+ArkUI的弹出框焦点策略可以设定是否中断用户当前操作，并聚焦到新弹出的弹出框。若设定弹出框不获取焦点，则新弹出时不会中断用户当前操作，例如，当用户正在文本框中输入内容时，新弹出的弹出框不会关闭软键盘，焦点仍保留在文本框中。
+
+从API version 19开始，可以通过设置[focusable](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-promptaction#basedialogoptions11)参数来管理弹出框是否获取焦点。
+
+#### 使用约束
+
+[openCustomDialog](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-uicontext-custom-dialog)和[CustomDialog](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-common-components-custom-dialog)支持通过focusable参数来管理弹出框是否获取焦点。
+
+只有弹出覆盖在当前窗口之上的弹出框才可以获取焦点。
+
+#### 创建不获取焦点的弹出框
+
+详细变量定义请参考[完整示例](#完整示例)。
+
+1. 初始化一个弹出框内容区域，内含一个Text组件。
+  ```
+  @State dialogIdIndex: number = 0;
+  // 请在resources\base\element\string.json文件中配置name为'dialog_message'，value为非空字符串的资源
+  private message: string =
+    this.getUIContext().getHostContext()?.resourceManager.getStringByNameSync('dialog_message') as string;
+  // 存储所有弹窗延时关闭定时器ID数组，页面销毁统一清除
+  private timerIdList: number[] = [];
+  // 标记页面是否已销毁，销毁后不再执行弹窗关闭逻辑
+  private isPageDestroy: boolean = false;
+  
+  /**
+   * 页面销毁生命周期：清除所有定时器，防止延时关闭弹窗触发异常、内存泄漏
+   */
+  aboutToDisappear(): void {
+    this.isPageDestroy = true;
+    // 遍历清除全部未执行的定时器
+    this.timerIdList.forEach(timerId => {
+      clearTimeout(timerId);
+    });
+    this.timerIdList = [];
+  }
+  
+  @Builder
+  customDialogComponent() {
+    Column({ space: 5 }) {
+      Text(this.message + this.dialogIdIndex)
+        .fontSize(30)
+    }
+    .height(200)
+    .padding(5)
+    .justifyContent(FlexAlign.SpaceBetween)
+  }
+  ```
+2. 创建一个TextInput组件，在onChange事件函数中通过调用[UIContext](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-uicontext-uicontext)中的[getPromptAction](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-uicontext-uicontext#getpromptaction)方法获取[PromptAction](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-uicontext-promptaction)对象，再通过该对象调用[openCustomDialog](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-uicontext-promptaction#opencustomdialog12)接口，并设置[focusable](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-promptaction#basedialogoptions11)参数为false，以创建弹出框。
+  ```
+  TextInput()
+    .onChange(() => {
+      this.dialogIdIndex++;
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.customDialogComponent();
+        },
+        focusable: false
+      })
+      .then((dialogId: number) => {
+        // 创建延时关闭定时器
+        const timerId = setTimeout(() => {
+          // 页面已销毁则直接跳过关闭逻辑
+          if (this.isPageDestroy) {
+            return;
+          }
+          try {
+            this.getUIContext().getPromptAction().closeCustomDialog(dialogId);
+          } catch (error) {
+            console.error('closeCustomDialog error');
+          }
+          // 关闭弹窗后移除已完成定时器记录
+          const idx = this.timerIdList.findIndex(item => item === timerId);
+          if (idx > -1) {
+            this.timerIdList.splice(idx, 1);
+          }
+        }, 3000);
+        // 保存定时器ID，页面销毁时统一清理
+        this.timerIdList.push(timerId);
+      })
+      .catch(() => {
+        console.error('openCustomDialog failed');
+      });
+    })
+  ```
+
+#### 完整示例
+
+当用户正在文本框中输入内容时，新弹出的弹出框不会关闭软键盘，焦点仍保留在文本框中。
+
+```
+@Entry
+@Component
+export struct Index {
+  @State dialogIdIndex: number = 0;
+  // 请在resources\base\element\string.json文件中配置name为'dialog_message'，value为非空字符串的资源
+  private message: string =
+    this.getUIContext().getHostContext()?.resourceManager.getStringByNameSync('dialog_message') as string;
+  // 存储所有弹窗延时关闭定时器ID数组，页面销毁统一清除
+  private timerIdList: number[] = [];
+  // 标记页面是否已销毁，销毁后不再执行弹窗关闭逻辑
+  private isPageDestroy: boolean = false;
+
+  /**
+   * 页面销毁生命周期：清除所有定时器，防止延时关闭弹窗触发异常、内存泄漏
+   */
+  aboutToDisappear(): void {
+    this.isPageDestroy = true;
+    // 遍历清除全部未执行的定时器
+    this.timerIdList.forEach(timerId => {
+      clearTimeout(timerId);
+    });
+    this.timerIdList = [];
+  }
+
+  @Builder
+  customDialogComponent() {
+    Column({ space: 5 }) {
+      Text(this.message + this.dialogIdIndex)
+        .fontSize(30)
+    }
+    .height(200)
+    .padding(5)
+    .justifyContent(FlexAlign.SpaceBetween)
+  }
+
+  build() {
+    NavDestination() {
+      Column({ space: 5 }) {
+        TextInput()
+          .onChange(() => {
+            this.dialogIdIndex++;
+            this.getUIContext().getPromptAction().openCustomDialog({
+              builder: () => {
+                this.customDialogComponent();
+              },
+              focusable: false
+            })
+            .then((dialogId: number) => {
+              // 创建延时关闭定时器
+              const timerId = setTimeout(() => {
+                // 页面已销毁则直接跳过关闭逻辑
+                if (this.isPageDestroy) {
+                  return;
+                }
+                try {
+                  this.getUIContext().getPromptAction().closeCustomDialog(dialogId);
+                } catch (error) {
+                  console.error('closeCustomDialog error');
+                }
+                // 关闭弹窗后移除已完成定时器记录
+                const idx = this.timerIdList.findIndex(item => item === timerId);
+                if (idx > -1) {
+                  this.timerIdList.splice(idx, 1);
+                }
+              }, 3000);
+              // 保存定时器ID，页面销毁时统一清理
+              this.timerIdList.push(timerId);
+            })
+            .catch(() => {
+              console.error('openCustomDialog failed');
+            });
+          })
+      }.width('100%')
+    }
+  }
+}
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/2d/v3/Ettr4u9-T9-acOig2jFnYA/zh-cn_image_0000002797991466.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121142Z&HW-CC-Expire=31536000000&HW-CC-Sign=46AA9BC3B088AC402C6430A70DE5E6A7AF12B4D5F5AC47C7814CC3698403ACCF)

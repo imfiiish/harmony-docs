@@ -1,0 +1,80 @@
+---
+title: "AOD Navigation Kit简介"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/aodnavigation-introduction
+fileName: aodnavigation-introduction
+lang: cn
+section: "指南与API参考 > 指南 > 系统 > 硬件 > AOD Navigation Kit（熄屏导航服务）"
+updated: "2026-11-30 07:13:55"
+---
+# AOD Navigation Kit简介
+
+从API版本26.0.0开始，新增AOD Navigation Kit（熄屏导航服务）。
+
+AOD Navigation Kit提供了应用接入熄屏导航的能力，在保障导航实时性的同时有效控制设备功耗，支持轨迹、里程等关键导航信息在设备熄屏界面无需解锁即可便捷查看。
+
+#### 场景介绍
+
+AOD（Always On Display，熄屏显示）界面实时显示当前导航状态和信息，为应用提供了一个首眼直达、低功耗长续航的解决方案。
+
+接入场景示例：
+
+| 应用内体验 | 熄屏导航体验 |
+| --- | --- |
+| ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d3/v3/uHspbedPSrWVxw0lmSvfLQ/zh-cn_image_0000002826512143.png?HW-CC-KV=V1&HW-CC-Date=20261205T121157Z&HW-CC-Expire=31536000000&HW-CC-Sign=55105795CDEE835A6EA235BE08339AF12DC196702B61E3760A06508880F4F0F9) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/dc/v3/G6dtoDbcSfmlzFSGukUBoA/zh-cn_image_0000002798152144.png?HW-CC-KV=V1&HW-CC-Date=20261205T121157Z&HW-CC-Expire=31536000000&HW-CC-Sign=536911F86B66982BC52F3A8E9C509F6A5CF08C8E0AEBAA64F8F4D728C84FF3A1) |
+
+#### 运行机制
+
+熄屏导航服务为应用提供两种接入方式实现熄屏导航服务，开发者可根据自身业务情况选择不同的接入方式。
+
+**接入方式一：熄屏导航状态下应用休眠**
+
+1. 此种接入方式下，熄屏导航场景功耗对比设备解锁亮屏场景下应用导航功耗预计收益50%。
+2. 能力约束：熄屏导航时不支持联网功能、无法连接wearable设备数据、仅提供固定范围数据项代理能力。当前代理数据能力支持：里程、步数、步频、全程耗时、运动耗时、累计爬升、累计下降、当前速度、全程平均速度、运动平均速度、当前配速、平均配速。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d9/v3/_Rv8bswAQtSkYJE3JvOc2A/zh-cn_image_0000002797992218.png?HW-CC-KV=V1&HW-CC-Date=20261205T121157Z&HW-CC-Expire=31536000000&HW-CC-Sign=85520790CA6F7AF79ACB8364AE9ADF572569ADE47852F335974C364658A86C0F)
+
+说明：
+
+1. 设备熄屏后，应用需要将设备亮屏期间应用产生的导航数据下发给AOD Navigation Kit。
+2. AOD模块接收到应用下发的数据后将代理应用导航业务并且进行数据显示。
+3. 设备亮屏后将退出熄屏导航。
+4. AOD Navigation Kit将熄屏期间代理产生的导航数据回传给应用，应用接收到数据后进行合并。
+
+**接入方式二：熄屏导航状态下应用保活**
+
+1. 此种接入方式下，熄屏导航时应用不进入休眠状态，熄屏导航场景功耗对比设备解锁亮屏下导航功耗预计收益20%。
+2. 无能力约束，熄屏导航数据依旧来源于应用，熄屏导航时开发者仍可支持联网功能、可支持连接wearable设备数据（如步数、心率等）。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/03/v3/gktWzA8eRiSMXkZWgu5M0Q/zh-cn_image_0000002826632085.png?HW-CC-KV=V1&HW-CC-Date=20261205T121157Z&HW-CC-Expire=31536000000&HW-CC-Sign=46DE3979D6C0B1924817538FDC93C414F3B3B94378DBB9E4C1576D1541F6A11E)
+
+说明：
+
+1. 设备熄屏后，应用需要将设备亮屏期间应用产生的导航数据下发给AOD Navigation Kit，然后定时刷新熄屏导航显示数据项。
+2. AOD模块不进行业务代理，仅进行熄屏界面数据项显示。
+3. 设备亮屏后将退出熄屏导航。
+4. 应用取消熄屏导航数据刷新。
+
+#### 能力范围
+
+- 熄屏显示页面地图绘制能力：支持在熄屏显示页面绘制离线地图信息、预设轨迹线、实时轨迹线、关键导航过程信息。
+- 数据项低功耗代理计算：里程、步数、步频、全程耗时、运动耗时、累计爬升、累计下降、当前速度、全程平均速度、运动平均速度、当前配速、平均配速。
+- 语音播报数据项下沉计算：里程播报、时间播报、偏航事件播报、GPS定位播报事件、累计爬升播报事件、累计下降播报事件、速度播报事件、标记点播报。
+
+#### 亮点/特征
+
+1. 为应用提供低功耗导航代理能力，应用接入后可优化场景功耗预计50%，满足户外类应用导航类业务长续航诉求。
+2. 支持应用接入后在熄屏界面实时显示导航信息，用户无需解锁即可实时查看导航路线、轨迹路线、里程、耗时等关键信息，解决户外用户徒步、登山时查看导航信息不便的痛点。
+
+#### 约束与限制
+
+#### 支持的国家和地区
+
+当前仅支持在中国境内（香港特别行政区、澳门特别行政区、中国台湾除外）提供服务。
+
+#### 支持的设备
+
+本Kit仅支持Phone设备。
+
+#### 模拟器支持情况
+
+本Kit不支持模拟器使用。

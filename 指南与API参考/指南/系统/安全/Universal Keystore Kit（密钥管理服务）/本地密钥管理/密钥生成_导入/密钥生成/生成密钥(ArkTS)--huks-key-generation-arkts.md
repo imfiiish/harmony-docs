@@ -1,0 +1,90 @@
+---
+title: "生成密钥(ArkTS)"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/huks-key-generation-arkts
+fileName: huks-key-generation-arkts
+lang: cn
+section: "指南与API参考 > 指南 > 系统 > 安全 > Universal Keystore Kit（密钥管理服务） > 本地密钥管理 > 密钥生成/导入 > 密钥生成"
+updated: "2026-11-30 07:15:14"
+---
+# 生成密钥(ArkTS)
+
+以DH算法为例，生成随机密钥。具体的场景介绍及支持的算法规格，请参考[密钥生成支持的算法](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/huks-key-generation-overview#支持的算法)。
+
+密钥别名中禁止包含个人数据等敏感信息。
+
+#### 开发步骤
+
+1. 指定密钥别名，密钥别名命名规范参考[密钥生成介绍及算法规格](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/huks-key-generation-overview)。
+2. 初始化密钥属性集。
+  - 通过HuksParam封装密钥属性，搭配Array组成密钥属性集，并赋值给HuksOptions中的properties字段。
+  - 密钥属性集中必须包含HuksKeyAlg、HuksKeySize、HuksKeyPurpose属性，即必传TAG：HUKS_TAG_ALGORITHM、HUKS_TAG_PURPOSE、HUKS_TAG_KEY_SIZE。
+  一个密钥只能有一类PURPOSE，并且生成密钥时指定的用途要与使用时的方式一致，否则会导致异常。
+3. 调用[generateKeyItem](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-huks#huksgeneratekeyitem9)，传入密钥别名和密钥属性集，生成密钥。
+
+如果业务再次使用相同别名调用HUKS生成密钥，HUKS将生成新密钥并直接覆盖历史的密钥文件。
+
+```
+import { huks } from '@kit.UniversalKeystoreKit';
+
+/* 1.确定密钥别名 */
+let keyAlias = 'dh_key';
+/* 2.初始化密钥属性集 */
+let properties1: huks.HuksParam[] = [
+  {
+    tag: huks.HuksTag.HUKS_TAG_ALGORITHM,
+    value: huks.HuksKeyAlg.HUKS_ALG_DH
+  },
+  {
+    tag: huks.HuksTag.HUKS_TAG_PURPOSE,
+    value: huks.HuksKeyPurpose.HUKS_KEY_PURPOSE_AGREE
+  },
+  {
+    tag: huks.HuksTag.HUKS_TAG_KEY_SIZE,
+    value: huks.HuksKeySize.HUKS_DH_KEY_SIZE_2048
+  }
+];
+
+let huksOptions: huks.HuksOptions = {
+  properties: properties1,
+  inData: new Uint8Array([])
+}
+
+/* 3.生成密钥 */
+function generateKeyItem(keyAlias: string, huksOptions: huks.HuksOptions) {
+  return new Promise<void>((resolve, reject) => {
+    try {
+      huks.generateKeyItem(keyAlias, huksOptions, (error, data) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(data);
+        }
+      });
+    } catch (error) {
+      throw (error as Error);
+    }
+  });
+}
+
+async function publicGenKeyFunc(keyAlias: string, huksOptions: huks.HuksOptions): Promise<string> {
+  console.info(`enter promise generateKeyItem`);
+  try {
+    await generateKeyItem(keyAlias, huksOptions)
+      .then((data) => {
+        console.info(`promise: generateKeyItem success, data = ${JSON.stringify(data)}`);
+      })
+      .catch((error: Error) => {
+        console.error(`promise: generateKeyItem failed, ${JSON.stringify(error)}`);
+      });
+    return 'Success';
+  } catch (error) {
+    console.error(`promise: generateKeyItem input arg invalid, ` + JSON.stringify(error));
+    return 'Failed';
+  }
+}
+
+async function testGenKey(): Promise<string> {
+  let ret = await publicGenKeyFunc(keyAlias, huksOptions);
+  return ret;
+}
+```

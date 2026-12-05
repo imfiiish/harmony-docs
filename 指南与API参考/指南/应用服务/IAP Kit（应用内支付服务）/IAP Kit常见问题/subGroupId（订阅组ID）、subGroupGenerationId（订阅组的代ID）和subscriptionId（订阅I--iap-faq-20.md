@@ -1,0 +1,13 @@
+---
+title: "subGroupId（订阅组ID）、subGroupGenerationId（订阅组的代ID）和subscriptionId（订阅ID）说明"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/iap-faq-20
+fileName: iap-faq-20
+lang: cn
+section: "指南与API参考 > 指南 > 应用服务 > IAP Kit（应用内支付服务） > IAP Kit常见问题"
+updated: "2026-11-30 07:08:54"
+---
+# subGroupId（订阅组ID）、subGroupGenerationId（订阅组的代ID）和subscriptionId（订阅ID）说明
+
+- subGroupId(订阅组ID)标识一个订阅组，一个订阅组下存在多个自动续期订阅商品。
+- subGroupGenerationId(订阅组的代ID)是标识用户在同一订阅组下连续订阅的唯一ID。用户首次订阅时生成，在同一订阅组内切换其它订阅商品该ID不会改变，在订阅失效且超出[保留期](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/iap-subscription-functions#保留期)后，用户重新购买商品时改变。
+- subscriptionId(订阅ID)标识用户对订阅组中的一个商品存在订阅关系。

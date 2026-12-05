@@ -1,0 +1,48 @@
+---
+title: "Push Kit推送服务接入常见错误码和解决方案"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/push-kit-faq-0001
+fileName: push-kit-faq-0001
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用服务开发 > 消息推送服务（Push Kit） > 常见问题"
+updated: "2026-12-04 07:28:37"
+---
+# Push Kit推送服务接入常见错误码和解决方案
+
+**Q：消息推送时产生10009000xx、80xxxxxx等错误码，如何排查？**
+
+**A**：在消息推送对接过程中，用于定位的错误码（状态码）主要来自以下三种：
+
+1. REST API云侧接口业务响应码。
+2. Push Kit端侧ArkTS API错误码与通用错误码。
+3. 消息回执状态码。
+
+进行问题排查时首先排查云侧REST API接口是否正常下发。然后再排查端侧响应是否正常，是否产生ArkTS API错误码。以下按场景列举几个常见错误码及解决方式：
+
+场景一：REST API业务响应码错误。
+
+- 80200001 认证错误，常见于请求头中Authorization参数鉴权失败，建议排查方向：
+  1. 确认用于申请JWT Token的服务账号密钥凭证中project_id、推送请求接口URL中projectId与应用所属项目ID三者一致。
+  2. 请确认生成JWT Token的正确性后再推送消息，详情参见基于服务账号生成鉴权令牌。
+  3. HarmonyOS 5及以上系统版本使用V3版本的REST API下发消息，鉴权方式只支持JWT Token令牌；不支持Access Token的鉴权方式。
+- 80200003 Access token expired，该报错指的是JWT过期（参考JWT Payload数据中的exp字段），与pushToken无关。请参考基于服务账号生成鉴权令牌重新生成JWT Token后再发送请求。
+- 80300002 当前应用无权限下发推送消息。请确保当前应用所属的项目已开通了推送服务，并基于该项目重新生成鉴权令牌，并重新尝试推送消息。建议排查方向：
+  1. 是否已开通推送服务。
+  2. 推送请求URL中的projectId与当前应用所属的项目是否一致。
+- 80300007 所有Token都是无效的，请根据响应消息中的提示，按关键词排查问题。例如，下面日志中的关键词为noPushTypeRight，表示没有发送对应push-type场景的权益，需要申请对应场景的权益。其他问题情况可参考80300007相关详细解析。
+  code=80300007,
+  msg={"failure":1,"illegalTokens":{"noPushTypeRight":["MAM0Ku.........jixTSG"]}},
+  requestId=17xxxxxxxxxxxx001,
+- 更多参考ArkTS API错误码与通用错误码说明。
+
+场景二：Push Kit端侧ArkTS API错误码：
+
+- 1000900010 APP身份验证失败，常见于pushService.getToken失败的场景：
+  1. 确认当前HarmonyOS应用已经开启推送服务，生成Profile证书打包，且应用签名正确，详情参见开通推送服务步骤5、步骤6。
+  2. 如果生成Profile证书后，再开通推送服务。需要重新更新Profile文件，在HarmonyOS 开发者中心的“开发者管理 > APP ID > API管理”中启用“推送服务”开启后重新申请Profile文件。同时应用需要重新签名，
+  3. 保证设备网络环境通畅。
+  4. 建议使用真机进行调试，不要使用云真机调试。
+- 1000900009 推送服务内部错误：
+  1. 保证设备网络环境通畅。
+  2. 建议使用真机进行调试。
+  3. 重启设备。
+- 更多参考REST API云侧接口业务响应码。

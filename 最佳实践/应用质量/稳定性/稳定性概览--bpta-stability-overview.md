@@ -1,0 +1,17 @@
+---
+title: "稳定性概览"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-app-quality/bpta-stability-overview
+fileName: bpta-stability-overview
+lang: cn
+section: "最佳实践 > 应用质量 > 稳定性"
+updated: "2026-11-30 08:03:26"
+---
+# 稳定性概览
+
+应用稳定性是影响用户体验的重要因素之一，常见的稳定性问题包括：崩溃、应用冻屏、内存泄漏、内存越界等。HarmonyOS提供了完善的稳定性治理框架，围绕着稳定性治理活动，HarmonyOS提供了丰富的工具，工具覆盖开发、调试、上线及运维全生命周期。
+
+具体用于稳定性治理活动的工具有日志、应用事件、调用链跟踪、故障管理、观测信息剖析等。HarmonyOS生态厂家可以通过工具之一的应用事件获取相应的故障信息，进一步可以基于应用事件构造在线运维系统APM（Application Performance Management）。在开发阶段，开发者可以通过DevEco Studio调试调优工具进行快速的稳定性问题定界定位。在应用上线后，开发者可以基于APM系统进行故障分析与处理、指标度量、应用质量分析等各项运维活动，提升应用稳定性。
+
+以下稳定性最佳实践，结合HarmonyOS生态实践要求，按照故障稳定性检测、稳定性分析、稳定性优化、稳定性案例、稳定性运维等内容，介绍HarmonyOS生态稳定性治理的完整方案。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/9f/v3/Vo2eXtO3Qo6Lb48SeXz9gg/zh-cn_image_0000002370405532.png?HW-CC-KV=V1&HW-CC-Date=20261205T121456Z&HW-CC-Expire=31536000000&HW-CC-Sign=BEFE8AE27703176C00A28B70690C01F5FFF6B2C752479A39FD51F10D3D2FE59B)

@@ -1,0 +1,21 @@
+---
+title: "Account Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-accountkit-b065
+fileName: js-apidiff-accountkit-b065
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 历史版本 > 5.0.0(12) > OS平台能力 > API变更清单 > HarmonyOS NEXT Beta引入的API"
+updated: "2026-11-30 09:44:27"
+---
+# Account Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| 错误码变更 | 类名：minorsProtection； API声明：function leadToTurnOnMinorsMode(context: common.Context): Promise<void>; 差异内容：1001502009,1009900003,1009900005,1009900007,401 | 类名：minorsProtection； API声明：function leadToTurnOnMinorsMode(context: common.Context): Promise<void>; 差异内容：1001502009,1009900003,1009900005,1009900007,1009900011,401 | api/@hms.core.account.minorsProtection.d.ts |
+| 错误码变更 | 类名：minorsProtection； API声明：function leadToTurnOffMinorsMode(context: common.Context): Promise<void>; 差异内容：1001502009,1009900003,1009900006,401 | 类名：minorsProtection； API声明：function leadToTurnOffMinorsMode(context: common.Context): Promise<void>; 差异内容：1001502009,1009900003,1009900006,1009900011,401 | api/@hms.core.account.minorsProtection.d.ts |
+| 新增API | NA | 类名：minorsProtection； API声明：function supportMinorsMode(): boolean; 差异内容：function supportMinorsMode(): boolean; | api/@hms.core.account.minorsProtection.d.ts |
+| 新增API | NA | 类名：MinorsModeErrorCode； API声明：SERVICE_NOT_AVAILABLE = 1009900011 差异内容：SERVICE_NOT_AVAILABLE = 1009900011 | api/@hms.core.account.minorsProtection.d.ts |
+| 新增API | NA | 类名：LoginWithHuaweiIDButtonParams； API声明：loginButtonTextType?: LoginButtonTextType; 差异内容：loginButtonTextType?: LoginButtonTextType; | api/@hms.core.account.LoginComponent.d.ets |
+| 新增API | NA | 类名：loginComponentManager； API声明： export enum LoginButtonTextType 差异内容： export enum LoginButtonTextType | api/@hms.core.account.LoginComponent.d.ets |
+| 新增API | NA | 类名：LoginButtonTextType； API声明：QUICK_LOGIN = 0 差异内容：QUICK_LOGIN = 0 | api/@hms.core.account.LoginComponent.d.ets |
+| 新增API | NA | 类名：LoginButtonTextType； API声明：QUICK_REGISTRATION = 1 差异内容：QUICK_REGISTRATION = 1 | api/@hms.core.account.LoginComponent.d.ets |
+| 新增API | NA | 类名：RealNameErrorCode； API声明：REAL_NAME_VERIFICATION_ERROR = 1002500009 差异内容：REAL_NAME_VERIFICATION_ERROR = 1002500009 | api/@hms.core.account.realname.d.ts |

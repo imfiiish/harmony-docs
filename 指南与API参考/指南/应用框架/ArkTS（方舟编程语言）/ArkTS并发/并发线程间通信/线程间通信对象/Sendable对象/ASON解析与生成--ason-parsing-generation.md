@@ -1,0 +1,58 @@
+---
+title: "ASON解析与生成"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/ason-parsing-generation
+fileName: ason-parsing-generation
+lang: cn
+section: "指南与API参考 > 指南 > 应用框架 > ArkTS（方舟编程语言） > ArkTS并发 > 并发线程间通信 > 线程间通信对象 > Sendable对象"
+updated: "2026-11-30 07:13:45"
+---
+# ASON解析与生成
+
+[ASON](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-arkts-utils-ason)工具与JS提供的JSON工具类似，JSON用于进行JS对象的序列化（stringify）、反序列化（parse）。ASON则提供了[Sendable对象](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-sendable)的序列化、反序列化能力。使用ASON.stringify方法可将对象转换为字符串，使用ASON.parse方法可将字符串转换为Sendable对象，从而实现对象在并发任务间的高性能引用传递。
+
+ASON.stringify方法还支持将Map和Set对象转换为字符串，可转换的Map和Set类型包括：Map、Set、[collections.Map](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-arkts-collections-map)、[collections.Set](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-arkts-collections-set)、[HashMap](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-hashmap#hashmap)、[HashSet](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-hashset#hashset)。
+
+ASON.parse默认生成的对象为Sendable对象，布局不可变，不支持增删属性。如果返回的对象需要支持增删属性，可以指定返回类型为[collections.Map](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-arkts-collections-map)对象。
+
+#### 使用示例
+
+使用ASON提供的接口，对[Sendable对象](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-sendable)进行序列化、反序列化。
+
+```
+import { ArkTSUtils, collections } from '@kit.ArkTS';
+
+@Entry
+@Component
+struct Index {
+  @State message: string = 'Hello World';
+
+  build() {
+    RelativeContainer() {
+      Text(this.message)
+        .id('HelloWorld')
+        .fontSize(50)
+        .fontWeight(FontWeight.Bold)
+        .alignRules({
+          center: { anchor: '__container__', align: VerticalAlign.Center },
+          middle: { anchor: '__container__', align: HorizontalAlign.Center }
+        })
+        .onClick(() => {
+          console.info(`ASON parse object result is ${ArkTSUtils.ASON.parse('{}')}`)
+          console.info(ArkTSUtils.ASON.stringify(new collections.Array(1, 2, 3)));
+
+          let options2: ArkTSUtils.ASON.ParseOptions = {
+            bigIntMode: ArkTSUtils.ASON.BigIntMode.PARSE_AS_BIGINT,
+            parseReturnType: ArkTSUtils.ASON.ParseReturnType.MAP,
+          }
+          let jsonText = '{"largeNumber":112233445566778899}';
+          let map = ArkTSUtils.ASON.parse(jsonText, undefined, options2);
+          // 执行结果为：{"largeNumber":112233445566778899}
+          console.info(ArkTSUtils.ASON.stringify(map));
+          this.message = 'success';
+        })
+    }
+    .height('100%')
+    .width('100%')
+  }
+}
+```

@@ -1,0 +1,143 @@
+---
+title: "Scroll嵌套RichEditor时滚动冲突问题"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-667
+fileName: faqs-arkui-667
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 组件使用"
+updated: "2026-10-27 10:02:00"
+---
+# Scroll嵌套RichEditor时滚动冲突问题
+
+#### 问题现象
+
+RichEditor设置固定高度，文本过多会出现滚动条，导致和父组件Scroll产生滚动冲突，导致不能滑动到最底部，怎么避免这种情况？
+
+问题代码示例参考如下：
+
+```
+@Entry
+@Component
+struct Problem {
+  controller: RichEditorController = new RichEditorController();
+  scroller: Scroller = new Scroller();
+
+  build() {
+    Column() {
+      Scroll(this.scroller) {
+        RichEditor({ controller: this.controller })
+          .borderWidth(1)
+          .borderColor(Color.Gray)
+          .height(120)
+          .width(200);
+      }
+      .height(100)
+      .scrollBar(BarState.On);
+    }
+    .height('100%')
+    .width('100%');
+  }
+}
+```
+
+问题效果预览：
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/1d/v3/QhbDHX8hTACk99J1JsX8RQ/zh-cn_image_0000002658913883.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121418Z&HW-CC-Expire=31536000000&HW-CC-Sign=6F0A2B657B6047CBA790119A147627D1E6CCE9A527FB90EF22D9440587D36589)
+
+#### 背景知识
+
+- Scroll为可滚动的容器组件，当子组件的布局尺寸超过父组件的尺寸时，内容可以滚动。
+- RichEditor是支持图文混排和文本交互式编辑的组件。
+
+#### 解决方案
+
+- 方案一：设置父组件Scroll的高度大于等于子组件RichEditor的高度，此时只会出现子组件RichEditor的滚动条，RichEditor组件大小固定，否则只要子组件高度大于父组件高度，则父组件Scroll就会出现滚动条。
+  ```
+  @Entry
+  @Component
+  struct OptionOne {
+    controller: RichEditorController = new RichEditorController();
+    scroller: Scroller = new Scroller();
+  
+    build() {
+      Column() {
+        Scroll(this.scroller) {
+          RichEditor({ controller: this.controller })
+            .borderWidth(1)
+            .borderColor(Color.Gray)
+            .height(100)
+            .width(200);
+        }
+        .height(100)
+        .scrollBar(BarState.Off); // 关掉Scroll组件的滚动条
+      }
+      .height('100%')
+      .width('100%');
+    }
+  }
+  ```
+  效果预览：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/14/v3/oI2GCl-vTduSjkHIFaGemw/zh-cn_image_0000002658793941.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121418Z&HW-CC-Expire=31536000000&HW-CC-Sign=57F4E2E8FE180860CFEC7840E4D5837F9DB5CF608C5813B1FC1DEAD4C5B606D8)
+
+- 方案二：去掉子组件RichEditor的高度。此时RichEditor组件大小随着文本变化，超过父组件Scroll的高度后，只会出现父组件Scroll的滚动条，此时关掉Scroll组件的滚动条后就没有滚动条。
+  ```
+  @Entry
+  @Component
+  struct OptionTwo {
+    controller: RichEditorController = new RichEditorController();
+    scroller: Scroller = new Scroller();
+  
+    build() {
+      Column() {
+        Scroll(this.scroller) {
+          RichEditor({ controller: this.controller })
+            .borderWidth(1)
+            .borderColor(Color.Gray)
+            .width(200);
+        }
+        .height(100)
+        .scrollBar(BarState.Off); // 关掉Scroll组件的滚动条
+      }
+      .height('100%')
+      .width('100%');
+    }
+  }
+  ```
+  效果预览：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3b/v3/YnBJa1srR7q2Btqsr1VDIQ/zh-cn_image_0000002628394676.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121418Z&HW-CC-Expire=31536000000&HW-CC-Sign=00F56AF073ACDE74333420DBF1BB290E7A15D1E668425C26F17318C3D9270FAC)
+
+- 方案三：去掉父组件Scroll的高度，此时只会出现子组件RichEditor的滚动条，RichEditor组件大小固定。
+  ```
+  @Entry
+  @Component
+  struct OptionThree {
+    controller: RichEditorController = new RichEditorController();
+    scroller: Scroller = new Scroller();
+  
+    build() {
+      Column() {
+        Scroll(this.scroller) {
+          RichEditor({ controller: this.controller })
+            .borderWidth(1)
+            .borderColor(Color.Gray)
+            .height(100)
+            .width(200);
+        }
+        .scrollBar(BarState.Off); // 关掉Scroll组件的滚动条
+      }
+      .height('100%')
+      .width('100%');
+    }
+  }
+  ```
+  效果预览：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/5e/v3/U98gHPE1SK6sH3HJ0xGR5w/zh-cn_image_0000002628554562.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121418Z&HW-CC-Expire=31536000000&HW-CC-Sign=68CA3E47B9D4D1631E253F04F73D365210915715AC8B763A6A71574F2A788459)
+
+#### 总结
+
+上述三种解决方案都通过关掉Scroll组件的滚动条实现，这样不仅可以规避滚动冲突问题，还可以确定是哪个组件在进行滚动，方案一与方案三都是RichEditor在进行滚动，出现了RichEditor组件的滚动条，而方案二是Scroll组件进行滚动，此时可以对滚动条进行隐藏，由于RichEditor目前没有去掉滚动条的属性或者方法，所以方案二可以作为RichEditor组件去掉滚动条的问题的替代方案。
+
+#### 常见FAQ
+
+Q：可以通过滚动组件通用接口[nestedScroll](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-scrollable-common#nestedscroll11)来处理嵌套滚动模式，实现与父组件的滚动联动吗？
+
+A：此场景下不可以，因为此时的子组件为RichEditor，而滚动组件通用属性和事件目前只支持List、Grid、Scroll和WaterFlow组件。

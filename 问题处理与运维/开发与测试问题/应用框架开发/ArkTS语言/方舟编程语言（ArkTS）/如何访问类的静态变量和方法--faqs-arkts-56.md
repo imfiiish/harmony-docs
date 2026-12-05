@@ -1,0 +1,24 @@
+---
+title: "如何访问类的静态变量和方法"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkts-56
+fileName: faqs-arkts-56
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > ArkTS语言 > 方舟编程语言（ArkTS）"
+updated: "2026-10-27 03:20:30"
+---
+# 如何访问类的静态变量和方法
+
+在ArkTS中，静态变量和方法属于类自身，无法通过this访问，因为this指向类的实例。 若要在类中访问静态变量和方法，需要使用类名。
+
+```
+// Accessing static variables or executing static methods
+class TestStatic {
+  static aaa: string = '3333';
+
+  static getAAA () {
+    // console.log(this.aaa) Static variables cannot be accessed through this and can only be used in static methods
+    return TestStatic.aaa;
+  }
+}
+TestStatic.aaa;
+```

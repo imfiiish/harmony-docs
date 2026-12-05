@@ -1,0 +1,17 @@
+---
+title: "MDM Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-mdmkit-5031
+fileName: js-apidiff-mdmkit-5031
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 历史版本 > 5.0.3(15) > OS平台能力 > API变更清单 > HarmonyOS 5.0.3(15) Beta1引入的API"
+updated: "2026-11-30 09:44:37"
+---
+# MDM Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| 权限变更 | 类名：restrictions； API声明：function setDisallowedPolicy(admin: Want, feature: string, disallow: boolean): void; 差异内容：ohos.permission.ENTERPRISE_MANAGE_RESTRICTIONS | 类名：restrictions； API声明：function setDisallowedPolicy(admin: Want, feature: string, disallow: boolean): void; 差异内容：ohos.permission.ENTERPRISE_MANAGE_RESTRICTIONS or ohos.permission.PERSONAL_MANAGE_RESTRICTIONS | api/@ohos.enterprise.restrictions.d.ts |
+| 权限变更 | 类名：restrictions； API声明：function getDisallowedPolicy(admin: Want, feature: string): boolean; 差异内容：ohos.permission.ENTERPRISE_MANAGE_RESTRICTIONS | 类名：restrictions； API声明：function getDisallowedPolicy(admin: Want, feature: string): boolean; 差异内容：ohos.permission.ENTERPRISE_MANAGE_RESTRICTIONS or ohos.permission.PERSONAL_MANAGE_RESTRICTIONS | api/@ohos.enterprise.restrictions.d.ts |
+| 新增API | NA | 类名：adminManager； API声明： export enum AdminType 差异内容： export enum AdminType | api/@ohos.enterprise.adminManager.d.ts |
+| 新增API | NA | 类名：AdminType； API声明：ADMIN_TYPE_BYOD = 0x02 差异内容：ADMIN_TYPE_BYOD = 0x02 | api/@ohos.enterprise.adminManager.d.ts |
+| 新增API | NA | 类名：adminManager； API声明：function startAdminProvision(admin: Want, type: AdminType, context: common.Context, parameters: Record<string, string>): void; 差异内容：function startAdminProvision(admin: Want, type: AdminType, context: common.Context, parameters: Record<string, string>): void; | api/@ohos.enterprise.adminManager.d.ts |

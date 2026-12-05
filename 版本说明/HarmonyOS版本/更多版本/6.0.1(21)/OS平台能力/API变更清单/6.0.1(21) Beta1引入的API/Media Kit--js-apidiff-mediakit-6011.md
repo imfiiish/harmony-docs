@@ -1,0 +1,15 @@
+---
+title: "Media Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-mediakit-6011
+fileName: js-apidiff-mediakit-6011
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 6.0.1(21) > OS平台能力 > API变更清单 > 6.0.1(21) Beta1引入的API"
+updated: "2026-11-30 09:44:20"
+---
+# Media Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| 新增API | NA | 类名：MediaDescriptionKey； API声明：MD_KEY_ORIGINAL_WIDTH = 'original_width' 差异内容：MD_KEY_ORIGINAL_WIDTH = 'original_width' | api/@ohos.multimedia.media.d.ts |
+| 新增API | NA | 类名：MediaDescriptionKey； API声明：MD_KEY_ORIGINAL_HEIGHT = 'original_height' 差异内容：MD_KEY_ORIGINAL_HEIGHT = 'original_height' | api/@ohos.multimedia.media.d.ts |
+| 接口新增可选或必选方法 | 类名：global； API声明： 差异内容：NA | 类名：AVPlayer； API声明：setLoudnessGain(loudnessGain: number): Promise<void>; 差异内容：setLoudnessGain(loudnessGain: number): Promise<void>; | api/@ohos.multimedia.media.d.ts |

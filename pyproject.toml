@@ -1,0 +1,13 @@
+[project]
+name = "huawei-docs-scraper"
+version = "0.1.0"
+description = "Scrape Huawei Developer documentation center into Markdown"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "tqdm>=4.66",
+]
+
+[tool.uv]
+# This is a standalone script, not an installable package.
+package = false

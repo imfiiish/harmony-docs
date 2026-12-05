@@ -1,0 +1,13 @@
+---
+title: "Speech Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-speechkit-6101
+fileName: js-apidiff-speechkit-6101
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 6.1.0(23) > OS平台能力 > API变更清单 > 6.1.0(23) Beta1引入的变更"
+updated: "2026-11-30 09:44:22"
+---
+# Speech Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| API废弃版本变更 | 类名：AudioInfo； API声明：size: number; 差异内容：NA | 类名：AudioInfo； API声明：size: number; 差异内容：23 | api/@hms.ai.textReader.d.ets |

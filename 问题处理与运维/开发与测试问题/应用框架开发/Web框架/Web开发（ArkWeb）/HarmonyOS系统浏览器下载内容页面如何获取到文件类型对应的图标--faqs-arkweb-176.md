@@ -1,0 +1,17 @@
+---
+title: "HarmonyOS系统浏览器下载内容页面如何获取到文件类型对应的图标"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkweb-176
+fileName: faqs-arkweb-176
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > Web框架 > Web开发（ArkWeb）"
+updated: "2026-10-27 10:01:40"
+---
+# HarmonyOS系统浏览器下载内容页面如何获取到文件类型对应的图标
+
+#### 问题现象
+
+浏览器下载任务中可以展示下载内容的分类图标，如压缩文件、text、ppt、excel等图片，这个功能是如何实现的。
+
+#### 解决方案
+
+浏览器下载任务的图标是预置在浏览器内部的资源文件，根据下载资源的资源类型和资源库内的图标进行匹配后展示。文件类型和大小通过解析下载链接返回的Content-type和Content-size获取。

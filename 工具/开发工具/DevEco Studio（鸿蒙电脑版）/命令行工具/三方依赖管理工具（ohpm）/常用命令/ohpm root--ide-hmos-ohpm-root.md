@@ -1,0 +1,63 @@
+---
+title: "ohpm root"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-hmos-ohpm-root
+fileName: ide-hmos-ohpm-root
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（鸿蒙电脑版） > 命令行工具 > 三方依赖管理工具（ohpm） > 常用命令"
+updated: "2026-11-28 01:36:11"
+---
+# ohpm root
+
+在标准输出中打印有效的 oh_modules 目录路径信息。
+
+支持配置log_level和debug参数，用于查看日志级别和指定执行当前命令的日志级别。
+
+#### 命令格式
+
+```
+ohpm root
+```
+
+#### 功能描述
+
+可以在模块的任意子目录下执行，用于打印命令工作路径下所在包的有效 oh_modules 目录路径信息。
+
+#### Options
+
+#### prefix
+
+- 默认值：""
+- 类型： string
+
+可以在 root 命令后面配置 --prefix <string> 参数，用来指定包的根目录，该目录下必须存在 oh-package.json5 文件，将会打印该根目录中有效的 oh_modules 目录路径信息。
+
+#### log_level
+
+- 默认值：无
+- 类型： string
+
+可以在 root 命令后配置--log_level <string>参数，指定执行当前命令的日志级别（info、debug、warn、error），如果未指定该值则日志级别为.ohpmrc中配置的log_level的级别。
+
+#### debug
+
+- 默认值：false
+- 类型： boolean
+
+可以在命令后配置--debug参数，指定执行当前命令的日志级别为debug，该配置仅在当前命令行生效，不修改.ohpmrc中的日志级别，如果未指定该值则日志级别为.ohpmrc中配置的log_level的级别。
+
+#### 示例
+
+在entry模块的src目录下执行：
+
+```
+ohpm root
+```
+
+结果示例：
+
+```
+pwd
+/storage/Users/currentUser/Documents/DevEcoStudioProjects/MyApplication01/entry/src
+ohpm root
+/storage/Users/currentUser/Documents/DevEcoStudioProjects/MyApplication01/entry/oh_modules
+```

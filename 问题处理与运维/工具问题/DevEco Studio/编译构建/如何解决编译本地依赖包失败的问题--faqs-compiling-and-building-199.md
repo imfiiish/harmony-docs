@@ -1,0 +1,56 @@
+---
+title: "如何解决编译本地依赖包失败的问题"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-tools-faq/faqs-compiling-and-building-199
+fileName: faqs-compiling-and-building-199
+lang: cn
+section: "问题处理与运维 > 工具问题 > DevEco Studio > 编译构建"
+updated: "2026-11-11 06:52:22"
+---
+# 如何解决编译本地依赖包失败的问题
+
+#### 问题现象
+
+编译本地依赖包失败，一直报错：
+
+```
+dependent module does not exist.
+```
+
+#### 背景知识
+
+HSP（Harmony Shared Package）是动态共享包，包含代码、C++库、资源和配置文件，通过HSP可以实现代码和资源的共享。HSP不支持独立发布上架，而是跟随宿主应用的APP包一起发布，与宿主应用同进程，具有相同的包名和生命周期。
+
+- 应用内HSP：在编译过程中与应用包名（bundleName）强耦合，只能给某个特定的应用使用。
+- 集成态HSP：构建、发布过程中，不与特定的应用包名耦合；使用时，工具链支持自动将集成态HSP的包名替换成宿主应用包名，并且会重新签名生成一个新的HSP包，作为宿主应用的安装包，这个新的HSP也属于宿主应用HAP的应用内HSP。
+
+#### 问题定位
+
+- 检查依赖的共享包模块是否安装。
+- 检查Deploy Multi Hap Packages配置。
+- 检查Auto Dependencies配置。
+- 检查是否配置签名。
+
+#### 分析结论
+
+- 依赖的共享包模块未安装。
+- Deploy Multi Hap Packages配置错误。
+- Auto Dependencies配置错误。
+- 依赖的共享包模块未签名。
+
+#### 修改建议
+
+1. 安装引用共享包参考官方文档。
+2. 在运行配置页，选择Deploy Multi Hap标签页，勾选Deploy Multi Hap Packages，选择依赖的模块，点击OK保存配置。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c4/v3/ZkXIRy_OTkOJzvULerc3Nw/zh-cn_image_0000002628569172.png?HW-CC-KV=V1&HW-CC-Date=20261205T121403Z&HW-CC-Expire=31536000000&HW-CC-Sign=5E68FB3200AC20B6ACC890A390D32B113A2DD4B018B62867F9282111A6736A0A)
+3. 在运行配置页，选择General标签页中配置Auto Dependencies。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/dc/v3/zDQGr_dzQAStGYlukx3r0Q/zh-cn_image_0000002658928497.png?HW-CC-KV=V1&HW-CC-Date=20261205T121403Z&HW-CC-Expire=31536000000&HW-CC-Sign=5F67BACD9DCE66FC3755BC319D7FD0E5077A96E9E31226C3E8AEF1D78962FF81)
+4. 配置签名，DevEco Studio在打包时会对HSP模块重签名，只有重签名才会进行部署entry时自动部署HSP依赖。
+
+#### 总结
+
+entry通过tgz的方式引用HSP模块（即远程仓的方式），需要配置2个选项：
+
+1. 在运行配置页配置Auto Dependencies。
+2. 项目配置签名。
+
+配置后在真机上即可正常安装、调试。如果使用模拟器，需要注意安装模拟器PC的CPU架构。由于模拟器的限制，推荐使用真机运行。

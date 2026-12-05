@@ -1,0 +1,31 @@
+---
+title: "IPC Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-ipckit-7003
+fileName: js-apidiff-ipckit-7003
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 26.0.0 > OS平台能力 > API变更清单 > 26.0.0 Release引入的API"
+updated: "2026-11-30 09:44:18"
+---
+# IPC Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| API从不支持元服务到支持元服务 | 类名：global； API声明：declare namespace rpc 差异内容：NA | 类名：global； API声明：declare namespace rpc 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：rpc； API声明：class MessageSequence 差异内容：NA | 类名：rpc； API声明：class MessageSequence 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageSequence； API声明：writeInt(val: number): void; 差异内容：NA | 类名：MessageSequence； API声明：writeInt(val: number): void; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageSequence； API声明：writeString(val: string): void; 差异内容：NA | 类名：MessageSequence； API声明：writeString(val: string): void; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageSequence； API声明：readInt(): number; 差异内容：NA | 类名：MessageSequence； API声明：readInt(): number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageSequence； API声明：readString(): string; 差异内容：NA | 类名：MessageSequence； API声明：readString(): string; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：rpc； API声明：class MessageOption 差异内容：NA | 类名：rpc； API声明：class MessageOption 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：static readonly TF_SYNC: number; 差异内容：NA | 类名：MessageOption； API声明：static readonly TF_SYNC: number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：static readonly TF_ASYNC: number; 差异内容：NA | 类名：MessageOption； API声明：static readonly TF_ASYNC: number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：static readonly TF_ACCEPT_FDS: number; 差异内容：NA | 类名：MessageOption； API声明：static readonly TF_ACCEPT_FDS: number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：static readonly TF_WAIT_TIME: number; 差异内容：NA | 类名：MessageOption； API声明：static readonly TF_WAIT_TIME: number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：getFlags(): number; 差异内容：NA | 类名：MessageOption； API声明：getFlags(): number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：setFlags(flags: number): void; 差异内容：NA | 类名：MessageOption； API声明：setFlags(flags: number): void; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：isAsync(): boolean; 差异内容：NA | 类名：MessageOption； API声明：isAsync(): boolean; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：setAsync(isAsync: boolean): void; 差异内容：NA | 类名：MessageOption； API声明：setAsync(isAsync: boolean): void; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：getWaitTime(): number; 差异内容：NA | 类名：MessageOption； API声明：getWaitTime(): number; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：MessageOption； API声明：setWaitTime(waitTime: number): void; 差异内容：NA | 类名：MessageOption； API声明：setWaitTime(waitTime: number): void; 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：rpc； API声明：class RemoteObject 差异内容：NA | 类名：rpc； API声明：class RemoteObject 差异内容：atomicservice | api/@ohos.rpc.d.ts |
+| API从不支持元服务到支持元服务 | 类名：RemoteObject； API声明：onRemoteMessageRequest(code: number, data: MessageSequence, reply: MessageSequence, options: MessageOption): boolean \| Promise<boolean>; 差异内容：NA | 类名：RemoteObject； API声明：onRemoteMessageRequest(code: number, data: MessageSequence, reply: MessageSequence, options: MessageOption): boolean \| Promise<boolean>; 差异内容：atomicservice | api/@ohos.rpc.d.ts |

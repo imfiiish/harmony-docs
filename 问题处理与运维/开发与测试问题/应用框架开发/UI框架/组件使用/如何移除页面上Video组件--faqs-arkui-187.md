@@ -1,0 +1,21 @@
+---
+title: "如何移除页面上Video组件"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-187
+fileName: faqs-arkui-187
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 组件使用"
+updated: "2026-10-27 10:01:33"
+---
+# 如何移除页面上Video组件
+
+**问题现象**
+
+ForEach刷新UI，数组中的Video组件移除了，但屏幕上还有之前的Video组件占着屏幕。
+
+**解决措施**
+
+采用规避的方式，在移除Video前调用[exitFullscreen()](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-media-components-video#exitfullscreen)方法退出全屏播放，这样才能正常的移除掉Video组件。
+
+**参考链接**
+
+[Video](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-media-components-video)

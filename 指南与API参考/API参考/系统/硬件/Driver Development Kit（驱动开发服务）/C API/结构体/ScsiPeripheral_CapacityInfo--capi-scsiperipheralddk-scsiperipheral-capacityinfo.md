@@ -1,0 +1,32 @@
+---
+title: "ScsiPeripheral_CapacityInfo"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-scsiperipheralddk-scsiperipheral-capacityinfo
+fileName: capi-scsiperipheralddk-scsiperipheral-capacityinfo
+lang: cn
+section: "指南与API参考 > API参考 > 系统 > 硬件 > Driver Development Kit（驱动开发服务） > C API > 结构体"
+updated: "2026-11-30 07:26:36"
+---
+# ScsiPeripheral_CapacityInfo
+
+```
+typedef struct ScsiPeripheral_CapacityInfo {...} ScsiPeripheral_CapacityInfo
+```
+
+#### 概述
+
+SCSI READ CAPACITY结构体。用于在开发SCSI设备驱动时获取设备的存储容量信息，支持进行分区管理、可用空间检查和存储资源分配等操作。
+
+**起始版本：** 18
+
+**相关模块：** [ScsiPeripheralDDK](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-scsiperipheralddk)
+
+**所在头文件：** [scsi_peripheral_types.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-scsi-peripheral-types-h)
+
+#### 汇总
+
+#### 成员变量
+
+| 名称 | 描述 |
+| --- | --- |
+| uint32_t lbAddress | 返回的逻辑块地址，表示可寻址的最后一块逻辑块的编号，逻辑块总数为该值加1。 |
+| uint32_t lbLength | 单个逻辑块长度（单位：Byte）。表示每个逻辑块的字节大小，通常为512、2048或4096等标准值，具体取决于设备类型和格式化方式。 |

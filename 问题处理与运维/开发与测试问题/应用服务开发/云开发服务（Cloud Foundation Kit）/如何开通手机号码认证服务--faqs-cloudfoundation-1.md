@@ -1,0 +1,49 @@
+---
+title: "如何开通手机号码认证服务"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-cloudfoundation-1
+fileName: faqs-cloudfoundation-1
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用服务开发 > 云开发服务（Cloud Foundation Kit）"
+updated: "2026-10-27 03:02:20"
+---
+# 如何开通手机号码认证服务
+
+#### 问题现象
+
+认证服务可以在应用中使用"手机号码+密码"或者"手机号码+验证码"的方式来登录应用，如何开通认证服务并完成手机号认证。
+
+#### 背景知识
+
+- 认证服务能为您的应用迅速搭建起安全可靠的用户认证系统，您只需在应用中调用认证服务的相关功能，无需担心云侧的设施和实现细节。认证服务提供了SDK和后端支持，内置多种认证方式，配备强大的管理平台，让您可以轻松完成用户认证的开发与管理工作。
+- 开发准备：
+  1. 创建项目和创建HarmonyOS应用。
+  2. 开通认证服务。
+
+#### 解决方案
+
+1. 在HarmonyOS 开发者中心中，启用手机号码认证。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c0/v3/BGVtV8xVSIagxHXTwd_aag/zh-cn_image_0000002658555602.png?HW-CC-KV=V1&HW-CC-Date=20261205T121450Z&HW-CC-Expire=31536000000&HW-CC-Sign=CD5FBBCBEBC18B463867C87A06494976C5437E03223692D5222B4DE1A5FCB896)
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/9d/v3/BMVjikkcRMKUUmIEARIMaw/zh-cn_image_0000002658395850.png?HW-CC-KV=V1&HW-CC-Date=20261205T121450Z&HW-CC-Expire=31536000000&HW-CC-Sign=6A7A6CB2FCE60AF015F766348B051EDD9B7614B35E9BD93F5544176A3692F92A)
+2. 获取SDK配置信息，添加到项目中。将"agconnect-services.json"文件拷贝到DevEco Studio项目的"AppScope/resources/rawfile"目录下，"AppScope/resources"目录下默认不存在"rawfile"文件夹，需要您手动创建。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/60/v3/buqMHYyiQf2m98Kv24lHyQ/zh-cn_image_0000002688435381.png?HW-CC-KV=V1&HW-CC-Date=20261205T121450Z&HW-CC-Expire=31536000000&HW-CC-Sign=0C932DE85938881C17D2EB86DD72A2F228065A61347385AA2FD4A2C6693F34A8)
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/41/v3/1r3fa9LERmuoSRwdKeuiTA/zh-cn_image_0000002688435429.png?HW-CC-KV=V1&HW-CC-Date=20261205T121450Z&HW-CC-Expire=31536000000&HW-CC-Sign=25C592B3110DAE145588579A270F7868DC3ADF1879236480363959D2521402FE)
+3. 添加配置文件后，需要在DevEco Studio项目中配置SDK依赖。可参考：配置SDK依赖。
+  并在"entry/src/main/module.json5"文件中添加网络权限：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/13/v3/Bjsi72QGTh6g1AZ0Sxt8QA/zh-cn_image_0000002688555733.png?HW-CC-KV=V1&HW-CC-Date=20261205T121450Z&HW-CC-Expire=31536000000&HW-CC-Sign=60C88EED6817820C89413133EF3752052258BA5F3BC8EE417135E9046CFDBFEF)
+4. 集成HarmonyOS 开发者中心 SDK，在EntryAbility的onCreate中初始化SDK，可参考：集成SDK。
+
+#### 常见FAQ
+
+Q：使用手机验证码登录，之前可以正常使用，为什么最近无法获取验证码？
+
+A：依照国家反诈工作部署及相关行业监管政策要求，对认证服务的短信发送能力进行了调整，具体可以查看[关于认证服务短信发送能力调整的通知](https://developer.huawei.com/consumer/cn/doc/AppGallery-connect-Guides/agc-auth-adjust-sms-sending-0000002287652381)。
+
+开发者若需要使用认证服务的短信发送能力，需要自行购买三方短信服务，认证服务可对接开发者提供的短信发送接口，来进行后续短信的正常下发。具体可参考[启用手机号码](https://developer.huawei.com/consumer/cn/doc/doccenter-operations/agc-help-auth-enable-authentication-method-0000002383148278#section16830152153116)。
+
+Q：如何集成统一认证服务？
+
+A：可以通过[Account Kit](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/account-introduction)来集成统一认证服务，具体参考Account Kit简介文档。
+
+#### 总结
+
+除手机号码登录外，其他的如邮箱、华为账号等登录方式的接入都是类似的，可以参考[认证服务-登录](https://developer.huawei.com/consumer/cn/doc/doccenter-operations/agc-help-auth-login-0000002271496189)文档进行接入。

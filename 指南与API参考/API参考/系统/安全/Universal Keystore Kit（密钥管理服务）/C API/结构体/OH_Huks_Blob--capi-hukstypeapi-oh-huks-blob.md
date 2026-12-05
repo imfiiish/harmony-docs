@@ -1,0 +1,32 @@
+---
+title: "OH_Huks_Blob"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-hukstypeapi-oh-huks-blob
+fileName: capi-hukstypeapi-oh-huks-blob
+lang: cn
+section: "指南与API参考 > API参考 > 系统 > 安全 > Universal Keystore Kit（密钥管理服务） > C API > 结构体"
+updated: "2026-11-30 07:26:17"
+---
+# OH_Huks_Blob
+
+```
+struct OH_Huks_Blob {...}
+```
+
+#### 概述
+
+定义存放数据的结构体类型。
+
+**起始版本：** 9
+
+**相关模块：** [HuksTypeApi](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-hukstypeapi)
+
+**所在头文件：** [native_huks_type.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-native-huks-type-h)
+
+#### 汇总
+
+#### 成员变量
+
+| 名称 | 描述 |
+| --- | --- |
+| uint32_t size | 数据大小。 |
+| uint8_t *data | 指向数据的指针。 |

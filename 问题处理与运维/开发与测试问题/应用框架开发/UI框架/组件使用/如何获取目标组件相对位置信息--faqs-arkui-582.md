@@ -1,0 +1,166 @@
+---
+title: "如何获取目标组件相对位置信息"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-582
+fileName: faqs-arkui-582
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 组件使用"
+updated: "2026-10-27 10:01:50"
+---
+# 如何获取目标组件相对位置信息
+
+#### 问题现象
+
+如何获取当前组件相对位置信息有以下场景：
+
+- 如何获取目标组件相对父元素位置信息？
+- 如何获取目标组件相对屏幕顶部的信息？
+
+#### 背景知识
+
+- onAreaChange：组件区域变化时触发该回调。仅会响应由布局变化所导致的组件大小、位置发生变化时的回调。
+- createComponentObserver：注册组件布局和组件绘制送显完成回调通知。
+- getRectangleById：获取组件大小、位置、平移、缩放、旋转及仿射矩阵属性信息。
+
+#### 解决方案
+
+- 方案一：通过onAreaChange中返回参数获取目标组件相对父元素和页面左上角的坐标位置。
+  | 名称 | 类型 | 说明 |
+  | --- | --- | --- |
+  | position | [Position](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#position) | 目标元素左上角在以父元素为基准的组件坐标系中的位置。 |
+  | globalPosition | Position | 目标元素左上角在当前窗口坐标系中的位置。 |
+  ```
+  import { window } from '@kit.ArkUI';
+  
+  interface T {
+    x: string,
+    y: string
+  }
+  
+  @Entry
+  @Component
+  struct AreaExample {
+    @State sizeValue: string = '';
+    @State pos: T | undefined = undefined;
+    @State statusBarHeight: number = 0;
+  
+    aboutToAppear(): void {
+      let type1 = window.AvoidAreaType.TYPE_SYSTEM;
+      window.getLastWindow(this.getUIContext().getHostContext())
+        .then((data) => {
+          // 获取系统默认区域，一般包括状态栏、导航栏
+          let avoidArea1 = data.getWindowAvoidArea(type1);
+          // 顶部状态栏高度
+          this.statusBarHeight = avoidArea1.topRect.height;
+        });
+    }
+  
+    build() {
+      Column() {
+        Row() {
+          Text('目标组件')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .onAreaChange((oldValue: Area, newValue: Area) => {
+              this.sizeValue = `${Number(newValue.globalPosition.y).toFixed()}vp。`;
+              this.pos = {
+                x: Number(newValue.position.x).toFixed(),
+                y: Number(newValue.position.y).toFixed()
+              };
+              console.info(oldValue.width.toString());
+            });
+        }
+        .width('calc(100% - 32vp)')
+        .height(200)
+        .backgroundColor('#f1f3f5')
+        .margin({
+          left: 16,
+          right: 16
+        })
+        .alignItems(VerticalAlign.Center)
+        .justifyContent(FlexAlign.Center);
+  
+        Column() {
+          Text(`通过getLastWindow获取顶部状态栏高度：${this.getUIContext().px2vp(this.statusBarHeight).toFixed()}vp。`)
+            .width('100%');
+          Divider().height(22).color('#182431').opacity(0.6);
+          Text(`通过onAreaChange获取目标组件距离屏幕顶部的距离：${this.sizeValue}`).width('100%');
+          Text(`通过onAreaChange获取目标组件距离父元素的位置：${JSON.stringify(this.pos)}。`).width('100%');
+        }
+        .margin({ top: 30, left: 16, right: 16});
+      }
+      .width('100%').height('100%');
+    }
+  }
+  ```
+  示例实现效果图如下：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/7d/v3/Y_Ve49jRQ1yD-J74lIiu4A/zh-cn_image_0000002628392494.png?HW-CC-KV=V1&HW-CC-Date=20261205T121417Z&HW-CC-Expire=31536000000&HW-CC-Sign=9847F76FEBDBDACE3906066C3CBE6537BA8086CD79B70A299B42FDB2DF282102)
+
+- 方案二：通过inspector.createComponentObserver绑定指定组件，返回对应的监听句柄，结合getRectangleById中返回参数获取目标组件相对父元素和相对于屏幕的信息。
+  | 名称 | 类型 | 说明 |
+  | --- | --- | --- |
+  | localOffset | [Offset](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-arkui-componentutils#offset) | 组件相对于父组件信息。 |
+  | screenOffset | Offset | 组件相对于屏幕信息。 |
+  ```
+  @Entry
+  @Component
+  struct AreaExample2 {
+    @State localOffset: string = '';
+    @State screenOffset: string = '';
+  
+    aboutToAppear(): void {
+      this.init();
+    }
+  
+    // 初始化方法：获取初始位置
+    init() {
+      // 绑定指定组件，返回对应的监听句柄
+      let observer = this.getUIContext().getUIInspector().createComponentObserver('target');
+      // 通过句柄向对应的查询条件注册回调，当组件布局完成时会触发该回调。type:必须填写字符串'layout'或'draw'。layout:组件布局完成。draw:组件绘制送显完成。
+      observer.on('layout', () => {
+        let node = this.getUIContext().getComponentUtils().getRectangleById('target');
+        if (node) {
+          this.localOffset = JSON.stringify(node.localOffset);
+          this.screenOffset = JSON.stringify(node.screenOffset);
+        }
+        // 通过句柄向对应的查询条件取消注册回调，当组件布局完成时不再触发指定的回调。
+        observer.off('layout');
+      });
+    }
+  
+    build() {
+      Column() {
+        Row() {
+          Text('目标组件')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .key('target');
+        }
+        .width('calc(100% - 32vp)')
+        .height(200)
+        .backgroundColor('#f1f3f5')
+        .margin({
+          left: 16,
+          right: 16
+        })
+        .alignItems(VerticalAlign.Center)
+        .justifyContent(FlexAlign.Center);
+  
+        Column() {
+          Text(`通过getRectangleById获取目标组件相对于屏幕信息：${this.screenOffset}。`).width('100%');
+          Text(`通过getRectangleById获取目标组件距离父元素的位置：${this.localOffset}。`).width('100%');
+        }
+        .margin({ top: 30, left: 16, right: 16});
+      }
+      .width('100%').height('100%');
+    }
+  }
+  ```
+  示例实现效果图如下：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/1d/v3/NOwE41AQSU6wO_AFT5ciEg/zh-cn_image_0000002658911711.png?HW-CC-KV=V1&HW-CC-Date=20261205T121417Z&HW-CC-Expire=31536000000&HW-CC-Sign=BEFB6ABE088876C1CB8BC161B6DB37CFC11634741D6B9B7F1E0F5FB19BFB20C4)
+
+#### 总结
+
+| 方案 | 区别 |
+| --- | --- |
+| 方案一 | onAreaChange组件区域变化时触发该回调。仅会响应由布局变化所导致的组件大小、位置发生变化时的回调。由绘制变化所导致的渲染属性变化不会响应回调，如translate、offset。若组件自身位置由绘制变化决定也不会响应回调，如bindSheet。 |
+| 方案二 | createComponentObserver注册组件布局和组件绘制送显完成回调通知。getRectangleById可获取组件大小、位置、平移、缩放、旋转及仿射矩阵属性信息。 |

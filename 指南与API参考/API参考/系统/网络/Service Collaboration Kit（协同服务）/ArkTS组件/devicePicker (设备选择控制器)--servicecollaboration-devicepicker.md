@@ -1,0 +1,390 @@
+---
+title: "devicePicker (设备选择控制器)"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/servicecollaboration-devicepicker
+fileName: servicecollaboration-devicepicker
+lang: cn
+section: "指南与API参考 > API参考 > 系统 > 网络 > Service Collaboration Kit（协同服务） > ArkTS组件"
+updated: "2026-11-30 07:25:24"
+---
+# devicePicker (设备选择控制器)
+
+该模块提供设备选择控制器和设备选择面板的能力。设备选择面板没有对外提供直接显示的接口，需要结合[CollaborationDevicePicker (流转控件)](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/servicecollaboration-collaborationdevicepicker)组件一起使用，点击[CollaborationDevicePicker (流转控件)](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/servicecollaboration-collaborationdevicepicker)组件后该面板会自动显示。通过设备选择控制器可以和设备选择面板进行交互，设备选择面板中包括：应用的描述信息和发现的已组网设备列表（当前设备列表中只支持显示已组网的可信设备）。
+
+用户点击设备后，会触发设备选择控制器对应的接口回调，并返回已选择的设备信息；应用可以通过获取到的设备信息处理分布式业务，比如通过startAbility启动远端UIAbility；待启动远端ability成功后，可以通过[updateState](#updatestate)接口更新业务状态，界面上将会显示指定的状态。
+
+**起始版本：** 4.0.0(10)
+
+#### 导入模块
+
+```
+import { devicePicker } from '@kit.ServiceCollaborationKit';
+```
+
+#### DeviceEvent
+
+type DeviceEvent = 'deviceSelected' | 'deviceUnselected' | 'selectedDeviceOffline'
+
+设备事件类型，支持设备选择事件、设备取消事件、已选择设备的下线事件。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+| 类型 | 说明 |
+| --- | --- |
+| 'deviceSelected' | 设备选择事件。 当设备处于空闲状态时，点击设备会触发该事件。 |
+| 'deviceUnselected' | 设备取消选择事件。 当设备处于成功状态时，点击该设备会触发该事件；在设备A处于成功状态时，点击设备B也会触发设备A的deviceUnselected事件。 |
+| 'selectedDeviceOffline' | 已选择设备的下线事件。 当已经处于成功状态的设备下线后，会触发该事件。 |
+
+#### createDevicePickerController
+
+createDevicePickerController(): DevicePickerController
+
+创建设备选择控制器，通过该控制器提供的接口可以与设备选择面板进行交互。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+**返回值：**
+
+| 类型 | 说明 |
+| --- | --- |
+| [DevicePickerController](#devicepickercontroller) | 返回设备选择控制器实例，可以与流转控件[CollaborationDevicePicker (流转控件)](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/servicecollaboration-collaborationdevicepicker)配合使用。 |
+
+**示例：**
+
+```
+import { devicePicker, CollaborationDevicePicker } from '@kit.ServiceCollaborationKit';
+
+@Entry
+@Component
+struct Index {
+  controller: devicePicker.DevicePickerController = devicePicker.createDevicePickerController();
+
+  build() {
+    Column() {
+      // 流转控件，应用流转的入口
+      CollaborationDevicePicker({
+        controller: this.controller, attribute: {
+          abilityName: '流转测试',
+          abilityDesc: '这是一个流转测试的控件',
+          abilityIcon: $r('sys.media.ohos_app_icon'),
+          businessDesc: '流转到'
+        }
+      })
+    }.width('100%').alignItems(HorizontalAlign.Center)
+  }
+}
+```
+
+#### DevicePickerController
+
+DevicePickerController类提供了与设备选择面板交互的接口。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+#### on('deviceSelected' | 'deviceUnselected' | 'selectedDeviceOffline')
+
+on(event: DeviceEvent, callback: Callback<distributedDeviceManager.DeviceBasicInfo>): void
+
+注册设备相关的事件回调，目前支持：设备选择、设备取消选择、已选择设备的下线事件。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| event | [DeviceEvent](#deviceevent) | 是 | 设备相关的事件，目前支持：设备选择、设备取消选择、已选择设备的下线事件。 |
+| callback | Callback<[distributedDeviceManager.DeviceBasicInfo](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-distributeddevicemanager#devicebasicinfo)> | 是 | 返回发生对应事件的设备信息，可以在callback中使用返回的设备信息进行跨设备应用ability组件启动。 |
+
+**示例：**
+
+```
+import { common, Want } from '@kit.AbilityKit';
+import { CollaborationDevicePicker, devicePicker } from '@kit.ServiceCollaborationKit';
+import { distributedDeviceManager } from '@kit.DistributedServiceKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+@Entry
+@Component
+struct CustomControls {
+  // 创建设备选择控制器
+  controller: devicePicker.DevicePickerController = devicePicker.createDevicePickerController();
+  // 获取所属ability的context
+  context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  abilityId: number = 0;
+
+  aboutToAppear() {
+    // 注册设备选择事件
+    this.controller.on('deviceSelected', (device: distributedDeviceManager.DeviceBasicInfo) => {
+      let want: Want = {
+        // 通过device获取设备的id
+        deviceId: device.networkId,
+        // 此处bundleName和abilityName是示例，实际使用必须传递远端设备真实存在的bundleName和abilityName才能拉起指定服务
+        bundleName: 'com.example.myapplication',
+        abilityName: 'ExtensionAbility'
+      };
+      this.getUIContext().getPromptAction().showToast({ message: 'device selected' });
+      this.context.startAbility(want).then(() => {
+        hilog.info(0x0000, 'testTag', '%{public}s', 'Succeeded in starting Ability');
+        // 更新设备状态
+        this.controller.updateState(device.networkId, devicePicker.BusinessState.SUCCESSFUL);
+      }).catch(() => {
+        hilog.error(0x0000, 'testTag', '%{public}s', 'Failed to startAbility');
+        // 更新设备状态，同时添加失败的原因，这个原因会展示在设备下方
+        this.controller.updateState(device.networkId, devicePicker.BusinessState.FAILED, 'the remote device is busy');
+      });
+    });
+
+    // 注册设备取消选择事件
+    this.controller.on('deviceUnselected', () => {
+      this.getUIContext().getPromptAction().showToast({ message: 'device unselected' });
+    });
+  }
+
+  build() {
+    Column() {
+      CollaborationDevicePicker({
+        controller: this.controller, attribute: {
+          abilityName: '流转测试',
+          abilityDesc: '这是一个流转测试的控件',
+          abilityIcon: $r('sys.media.ohos_app_icon'),
+          businessDesc: '流转到'
+        }
+      });
+    }.width('100%').alignItems(HorizontalAlign.Center);
+  }
+}
+```
+
+| **图1** 设备空闲状态效果图 | **图2** 设备成功状态效果图 |
+| --- | --- |
+| 下图中my phone处于空闲状态，点击该设备后会触发deviceSelected事件![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b5/v3/mDzA8D9cTQy_8wKG_JHyJQ/zh-cn_image_0000002797994542.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=4266CAB9349B85D5C350FE92B1C4701D91F8435790538BB4D28CD0764250FFC7) | 下图中my phone处于成功状态，点击该设备后会触发deviceUnselected事件![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/1e/v3/VNn5FjpxTeSYLZ4-6K-blw/zh-cn_image_0000002826634413.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=D0C2D0F754B47EC60E681F106A2EEF0C654C1E6AC48770561EA12DF727760D3F) |
+
+#### off('deviceSelected' | 'deviceUnselected' | 'selectedDeviceOffline')
+
+off(event: DeviceEvent, callback?: Callback<distributedDeviceManager.DeviceBasicInfo>): void
+
+取消注册设备相关的事件回调，目前支持的事件：设备选择、设备取消选择、已选择设备的下线事件。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| event | [DeviceEvent](#deviceevent) | 是 | 设备相关的事件，目前支持：设备选择、设备取消选择、已选择设备的下线事件。 |
+| callback | Callback<[distributedDeviceManager.DeviceBasicInfo](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-distributeddevicemanager#devicebasicinfo)> | 否 | 返回发生指定事件的设备信息，与[on('deviceSelected' \| 'deviceUnselected' \| 'selectedDeviceOffline')](#ondeviceselected--deviceunselected--selecteddeviceoffline)接口对应，可以在不需要监听设备事件的位置进行取消。比如在组件生命周期的aboutToAppear()调用了on注册接口，则可以在页面aboutToDisappear()调用off取消注册。 |
+
+**示例：**
+
+```
+import { common } from '@kit.AbilityKit';
+import { CollaborationDevicePicker, devicePicker } from '@kit.ServiceCollaborationKit';
+
+@Entry
+@Component
+struct CustomControls {
+  // 创建设备选择控制器
+  controller: devicePicker.DevicePickerController = devicePicker.createDevicePickerController();
+  // 获取所属ability的context
+  context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+
+  aboutToDisappear() {
+    // 取消注册设备选择事件
+    this.controller.off('deviceSelected', () => {
+      this.getUIContext().getPromptAction().showToast({ message: 'off device selected' });
+    });
+
+    // 取消注册设备取消选择事件
+    this.controller.off('deviceUnselected', () => {
+      this.getUIContext().getPromptAction().showToast({ message: 'device unselected' });
+    });
+  }
+
+  build() {
+    Column() {
+      CollaborationDevicePicker({
+        controller: this.controller, attribute: {
+          abilityName: '流转测试',
+          abilityDesc: '这是一个流转测试的控件',
+          abilityIcon: $r('sys.media.ohos_app_icon'),
+          businessDesc: '流转到'
+        }
+      });
+    }.width('100%').alignItems(HorizontalAlign.Center)
+  }
+}
+```
+
+#### updateState
+
+updateState(networkId: string, state: BusinessState, desc?: ResourceStr): void
+
+更新设备的业务状态，在设备选择面板上会显示更新后的状态。业务失败情况下，可以传入失败的描述信息，会随着状态一起显示。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| networkId | string | 是 | 设备的networkId信息。 |
+| state | [BusinessState](#businessstate) | 是 | 业务状态，当前支持IDLE、SUCCESSFUL、FAILED三种状态类型。 |
+| desc | [ResourceStr](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#resourcestr) | 否 | 导致业务失败的具体描述信息。在业务失败情况下，可以传入该参数，会将该信息显示在指定设备名字下方。长度限制1-128。 |
+
+**示例：**
+
+```
+import { common, Want } from '@kit.AbilityKit';
+import { CollaborationDevicePicker, devicePicker } from '@kit.ServiceCollaborationKit';
+import { distributedDeviceManager } from '@kit.DistributedServiceKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+@Entry
+@Component
+struct CustomControls {
+  // 创建设备选择控制器
+  controller: devicePicker.DevicePickerController = devicePicker.createDevicePickerController();
+  // 获取所属ability的context
+  context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  abilityId: number = 0;
+
+  aboutToAppear() {
+    // 注册设备选择事件
+    this.controller.on('deviceSelected', (device: distributedDeviceManager.DeviceBasicInfo) => {
+      let want: Want = {
+        // 通过device获取设备的id
+        deviceId: device.networkId,
+        // 此处bundleName和abilityName是示例，实际使用必须传递远端设备真实存在的bundleName和abilityName才能拉起指定服务
+        bundleName: 'com.example.myapplication',
+        abilityName: 'ExtensionAbility'
+      };
+      this.getUIContext().getPromptAction().showToast({ message: 'device selected' });
+      this.context.startAbility(want).then(() => {
+        hilog.info(0x0000, 'testTag', '%{public}s', 'Succeeded in starting Ability');
+        // 更新设备状态
+        this.controller.updateState(device.networkId, devicePicker.BusinessState.SUCCESSFUL);
+      }).catch(() => {
+        hilog.error(0x0000, 'testTag', '%{public}s', 'Failed to startAbility');
+        // 更新设备状态，同时添加失败的原因，这个原因会展示在设备下方
+        this.controller.updateState(device.networkId, devicePicker.BusinessState.FAILED, 'the remote device is busy');
+      });
+    })
+
+    // 注册设备取消选择事件
+    this.controller.on('deviceUnselected', () => {
+      this.getUIContext().getPromptAction().showToast({ message: 'device unselected' });
+    });
+  }
+
+  build() {
+    Column() {
+      CollaborationDevicePicker({
+        controller: this.controller, attribute: {
+          abilityName: '流转测试',
+          abilityDesc: '这是一个流转测试的控件',
+          abilityIcon: $r('sys.media.ohos_app_icon'),
+          businessDesc: '流转到'
+        }
+      });
+    }.width('100%').alignItems(HorizontalAlign.Center);
+  }
+}
+```
+
+| **图3** 设备流转过程效果图 | **图4** 设备流转成功效果图 | **图5** 设备流转失败效果图 | **图6** 应用描述信息效果图 |
+| --- | --- | --- | --- |
+| 下图中my phone处于流转中，设备名称右侧会有流转过程动画![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/1/v3/DNOODy2mQ0eFfQVOj3_-eQ/zh-cn_image_0000002826514475.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=0BC06F8CAC87A1CE90678E738C80D7402F0969999F39CD5A14C15AE7C764B033) | 下图中my phone流转成功![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d8/v3/7A2Xfzj0T9--40nXTMELnQ/zh-cn_image_0000002798154476.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=F64239B2CFFB9EB6A6F69403EF7B1BEFE94EC7235B7C23FB773A64C460F005C0) | 下图中my phone流转失败，失败原因是对端设备忙![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/11/v3/DjvESY7pQdmM5_0VNG8_mg/zh-cn_image_0000002797994546.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=A576B506B09E3A467B0A82175DE2A3B06995AE7D5D783D615B05032628259244) | 在设备选择面板的最上方显示应用的相关信息，包括应用图标、应用名称、应用描述信息![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/82/v3/E_O-KDJBTx2CE1hM-0KKGw/zh-cn_image_0000002826634415.png?HW-CC-KV=V1&HW-CC-Date=20261205T121252Z&HW-CC-Expire=31536000000&HW-CC-Sign=8C79080F00367EDA5FBE997257FF35E8E9B3AF379B480CCB8025250F75ACF17A) |
+
+#### release
+
+release(): void
+
+释放设备选择控制器，与[createDevicePickerController](#createdevicepickercontroller)方法对应。
+
+在应用不需要设备选择控制器的时候需要调用release()接口进行释放，比如在应用onCreate()生命周期回调中通过[createDevicePickerController](#createdevicepickercontroller)创建了设备选择控制器，可以在onDestroy()生命周期回调中通过release()进行释放。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+**示例：**
+
+```
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { UIAbility } from '@kit.AbilityKit';
+import { devicePicker } from '@kit.ServiceCollaborationKit';
+
+export default class EntryAbility extends UIAbility {
+  // 创建设备选择控制器
+  controller: devicePicker.DevicePickerController = devicePicker.createDevicePickerController();
+
+  onCreate() {
+    hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onCreate');
+  }
+
+  onDestroy() {
+    hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onDestroy');
+    // 释放设备选择控制器
+    this.controller.release();
+  }
+}
+```
+
+#### DevicePickerAttribute
+
+设备选择器属性类，在设备选择面板的应用描述部分会显示该属性配置的信息；如果未设置则使用调用者对应的ability配置文件中的标签信息。该属性与流转组件接口[CollaborationDevicePicker](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/servicecollaboration-collaborationdevicepicker)配合使用。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+| 名称 | 类型 | 只读 | 可选 | 说明 |
+| --- | --- | --- | --- | --- |
+| abilityIcon | [ResourceStr](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#resourcestr) | 否 | 是 | ability对用户显示的图标，在设备选择面板的应用描述部分显示；如果不设置该属性，默认使用module.json5中的icon标签配置。 |
+| abilityName | [ResourceStr](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#resourcestr) | 否 | 是 | ability对用户显示的名称，在设备选择面板的应用描述部分显示；如果不设置该属性，默认使用module.json5中的label标签配置。 |
+| abilityDesc | [ResourceStr](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#resourcestr) | 否 | 是 | ability的描述信息，在设备选择面板的应用描述部分显示；如果不设置该属性，默认使用module.json5中的description标签配置。 |
+| businessDesc | [ResourceStr](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types#resourcestr) | 否 | 是 | 分布式业务描述信息，比如流转业务：“流转到”，投屏业务：“投屏到”；如果不设置该属性，对于流转业务默认使用“流转到”。 |
+
+#### BusinessState
+
+业务状态枚举类。
+
+**模型约束：** 此模块的接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.Collaboration.DevicePicker
+
+**起始版本：** 4.0.0(10)
+
+| 名称 | 值 | 说明 |
+| --- | --- | --- |
+| IDLE | 0 | 业务空闲状态。 |
+| SUCCESSFUL | 1 | 业务成功状态。 |
+| FAILED | 2 | 业务失败状态。 |

@@ -1,0 +1,180 @@
+---
+title: "Map Kit如何添加自定义信息窗并实现点击响应"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-map-45
+fileName: faqs-map-45
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用服务开发 > 地图服务（Map Kit）"
+updated: "2026-10-27 03:02:34"
+---
+# Map Kit如何添加自定义信息窗并实现点击响应
+
+#### 问题现象
+
+Map Kit中Marker标记仅能实现简单图标的显示，如何实现标记点更多信息的展示，自定义设计展示的样式，并实现信息窗的点击响应交互。
+
+#### 背景知识
+
+- 开发准备：使用地图服务，需要先开通地图服务。
+- customInfoWindow：自定义信息窗。在customInfoWindowCallback中绘制自定义UI样式。
+
+#### 解决方案
+
+1. 添加Marker，在MarkerOptions中设置clickable为true，设置信息窗title。如果需在信息窗中展示副标题信息，也可以设置snippet信息。
+  ```
+  let markerOptions: mapCommon.MarkerOptions = {
+    position: {
+      latitude: 32.120750,
+      longitude: 118.788765
+    },
+    clickable: true,
+    // 设置信息窗标题，点击标记后可展示信息窗
+    title: '☆点击收藏'
+  };
+  await this.mapController?.addMarker(markerOptions);
+  ```
+2. 设置自定义信息窗UI样式，通过getTitle和setTitle可以获取和设置当前Marker信息窗的标题。在UI中添加onClick点击事件，进行相关点击的响应和操作。
+  ```
+  // 自定义信息窗BuilderParam
+  @BuilderParam customInfoWindow: ($$: map.MarkerDelegate) => void = this.customInfoWindowBuilder;
+  
+  
+  // 自定义信息窗Builder
+  @Builder
+  customInfoWindowBuilder($$: map.MarkerDelegate) {
+    if ($$.marker) {
+      Text($$.marker.getTitle())
+        .width(120)
+        .height(30)
+        .margin({ bottom: 3 })
+        .backgroundColor(Color.White)
+        .textAlign(TextAlign.Center)
+        .fontColor(Color.Black)
+        .font({ size: 18, weight: 10 })
+        .border({ width: 1, color: Color.Black, radius: 8 })
+        .onClick(() => {
+          $$.marker?.setTitle('★已收藏');
+        });
+  
+  
+    }
+  }
+  ```
+3. 在初始化地图时，设置customInfoWindow。
+  ```
+  build() {
+    Stack() {
+      Column() {
+        MapComponent({
+          mapOptions: this.mapOptions,
+          mapCallback: this.callback,
+          // 自定义信息窗
+          customInfoWindow: this.customInfoWindow
+        })
+          .height(this.mapHeight);
+      }.width('100%');
+    }.ignoreLayoutSafeArea();
+  }
+  ```
+  实现效果：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/48/v3/xR56--VTStCx8C7wOuqTRw/zh-cn_image_0000002658793655.png?HW-CC-KV=V1&HW-CC-Date=20261205T121446Z&HW-CC-Expire=31536000000&HW-CC-Sign=C5BD1C63298E82F641BC9224DF8B57D50CDE1A68EB2E76D531D031881B5D32AB)
+  完整代码：
+  ```
+  import { MapComponent, mapCommon, map } from '@kit.MapKit';
+  import { AsyncCallback } from '@kit.BasicServicesKit';
+  import { display } from '@kit.ArkUI';
+  
+  
+  @Entry
+  @Component
+  struct MarkerDemo {
+    private mapOptions?: mapCommon.MapOptions;
+    private mapController?: map.MapComponentController;
+    private callback?: AsyncCallback<map.MapComponentController>;
+    @State mapHeight: number = 0;
+  
+  
+    aboutToAppear(): void {
+      let displayClass = display.getDefaultDisplaySync();
+      this.mapHeight = this.getUIContext().px2vp(displayClass.height);
+      this.mapOptions = {
+        position: {
+          target: {
+            latitude: 32.120750,
+            longitude: 118.788765
+          },
+          zoom: 15
+        }
+      };
+  
+  
+      this.callback = async (err, mapController) => {
+        if (!err) {
+          this.mapController = mapController;
+          let markerOptions: mapCommon.MarkerOptions = {
+            position: {
+              latitude: 32.120750,
+              longitude: 118.788765
+            },
+            clickable: true,
+            // 设置信息窗标题，点击标记后可展示信息窗
+            title: '☆点击收藏'
+          };
+          await this.mapController?.addMarker(markerOptions);
+        } else {
+          console.error(`Failed to initialize the map, code is：${err.code}, message is ${err.message}`);
+        }
+      };
+    }
+  
+  
+    build() {
+      Stack() {
+        Column() {
+          MapComponent({
+            mapOptions: this.mapOptions,
+            mapCallback: this.callback,
+            // 自定义信息窗
+            customInfoWindow: this.customInfoWindow
+          })
+            .height(this.mapHeight);
+        }.width('100%');
+      }.ignoreLayoutSafeArea();
+    }
+  
+  
+  
+  
+    // 自定义信息窗BuilderParam
+    @BuilderParam customInfoWindow: ($$: map.MarkerDelegate) => void = this.customInfoWindowBuilder;
+  
+  
+    // 自定义信息窗Builder
+    @Builder
+    customInfoWindowBuilder($$: map.MarkerDelegate) {
+      if ($$.marker) {
+        Text($$.marker.getTitle())
+          .width(120)
+          .height(30)
+          .margin({ bottom: 3 })
+          .backgroundColor(Color.White)
+          .textAlign(TextAlign.Center)
+          .fontColor(Color.Black)
+          .font({ size: 18, weight: 10 })
+          .border({ width: 1, color: Color.Black, radius: 8 })
+          .onClick(() => {
+            $$.marker?.setTitle('★已收藏');
+          });
+  
+  
+      }
+    }
+  
+  
+  }
+  ```
+
+#### 常见FAQ
+
+Q：如何默认显示信息窗？
+
+A：在初始化地图时，添加Marker后，设置[setInfoWindowVisible](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/map-map-marker#setinfowindowvisible)为true。

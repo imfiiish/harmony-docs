@@ -1,0 +1,14 @@
+---
+title: "开启和激活应用内购买服务"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/iap-enable-in-app-purchases
+fileName: iap-enable-in-app-purchases
+lang: cn
+section: "指南与API参考 > 指南 > 应用服务 > IAP Kit（应用内支付服务） > 开发准备 > 基本准备工作"
+updated: "2026-11-30 07:09:18"
+---
+# 开启和激活应用内购买服务
+
+1. 使用IAP Kit功能前，请确保已开启应用内购买服务（HarmonyOS NEXT）开关。此开关是应用级别的，即所有使用IAP Kit功能的应用均需执行此步骤，具体操作请参见[打开应用内购买服务（HarmonyOS NEXT）API开关](https://developer.huawei.com/consumer/cn/doc/doccenter-distribution/switch-0000001958955097)。
+2. 开启应用内购买服务（HarmonyOS NEXT） 开关后，开发者需进一步激活应用内购买服务（HarmonyOS NEXT），具体请参见[激活服务和配置事件通知](https://developer.huawei.com/consumer/cn/doc/doccenter-distribution/parameters-0000001931995692)。
+
+发布阶段**必须**[申请发布证书](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/agc-help-release-cert-0000002283336729)、开启和激活“应用内购买服务”后**需要重新**申请[发布Profile文件](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/agc-help-release-profile-0000002248341090)，并完成[手动签名](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-signing-manual)。

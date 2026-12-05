@@ -1,0 +1,13 @@
+---
+title: "二进制优化服务FAQ"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-games/games-binary-optimization-faq-0000002377194865
+fileName: games-binary-optimization-faq-0000002377194865
+lang: cn
+section: "开发与测试 > 游戏开发 > 游戏指南 > HarmonyOS APP游戏专区 > 游戏性能分析与提升 > 二进制优化服务"
+updated: "2026-10-26 08:58:40"
+---
+# 二进制优化服务FAQ
+
+#### 如何对现网优化后的release包进行堆栈恢复？
+
+debug so的使用场景：release so文件优化后，部分函数的位置可能发生变化，如果现网出现问题需要定位，您需要进行堆栈恢复，则可以对release so对应的debug so进行二进制优化后，再继续问题定位。

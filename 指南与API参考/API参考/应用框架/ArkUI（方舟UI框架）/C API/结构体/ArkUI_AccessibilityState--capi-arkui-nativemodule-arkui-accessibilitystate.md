@@ -1,0 +1,23 @@
+---
+title: "ArkUI_AccessibilityState"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-arkui-nativemodule-arkui-accessibilitystate
+fileName: capi-arkui-nativemodule-arkui-accessibilitystate
+lang: cn
+section: "指南与API参考 > API参考 > 应用框架 > ArkUI（方舟UI框架） > C API > 结构体"
+updated: "2026-11-30 07:22:41"
+---
+# ArkUI_AccessibilityState
+
+```
+typedef struct ArkUI_AccessibilityState ArkUI_AccessibilityState
+```
+
+#### 概述
+
+定义组件的无障碍状态，用于描述组件的选中、勾选、禁用等无障碍状态信息，适用于无障碍服务读取和交互的场景，方便无障碍用户获取组件当前状态。
+
+**起始版本：** 12
+
+**相关模块：** [ArkUI_NativeModule](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-arkui-nativemodule)
+
+**所在头文件：** [native_type.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-native-type-h)

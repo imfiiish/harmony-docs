@@ -1,0 +1,57 @@
+---
+title: "List组件如何设置两端的渐变效果"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-137
+fileName: faqs-arkui-137
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 组件使用"
+updated: "2026-10-27 10:01:25"
+---
+# List组件如何设置两端的渐变效果
+
+List组件本身不支持直接设置两端渐变效果，但可通过Stack布局结合LinearGradient对象实现效果。参考代码如下：
+
+```
+@Entry
+@Component
+struct ListExample {
+  @State arr: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  private scroller: Scroller = new Scroller()
+
+  build() {
+    Stack() {
+      List({ space: 10 }) {
+        ForEach(this.arr, (item: string) => {
+          ListItem() {
+            Text("Hello World")
+              .width(100)
+              .height(64)
+              .fontColor(Color.White)
+              .backgroundColor(Color.Black)
+              .textAlign(TextAlign.Center)
+          }
+        }, (item: string) => item)
+      }
+      .listDirection(Axis.Horizontal)
+      .scrollBar(BarState.Off)
+      .padding({ top: 20, bottom: 20 })
+      .width("80%")
+      .height("100%")
+
+      Stack() {
+
+      }
+      .linearGradient({
+        angle: 90,
+        colors: [[0x000000, 0.0], ['rgba(0,0,0,0)', 0.1], ['rgba(0,0,0,0)', 0.9], [0x000000, 1.0]]
+      })
+      .width("80%")
+      .height("100%")
+      .hitTestBehavior(HitTestMode.None)
+    }.height(100).width('100%').backgroundColor(Color.Black)
+  }
+}
+```
+
+**参考链接**
+
+[颜色渐变](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-universal-attributes-gradient-color)

@@ -1,0 +1,160 @@
+---
+title: "三维旋转loading动效"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-648
+fileName: faqs-arkui-648
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > UI界面"
+updated: "2026-10-27 03:21:21"
+---
+# 三维旋转loading动效
+
+#### 问题现象
+
+如何实现具有三维旋转效果的加载动画界面？
+
+#### 背景知识
+
+- animateTo提供接口来指定由于闭包代码导致的状态变化插入过渡动效。
+- rotate是一种通用属性，可用于设置组件的旋转。
+
+#### 解决方案
+
+1. 调用animateTo动画函数，将旋转参数从初始值过渡到目标值并通过设置iterations:-1，实现无限循环。
+  ```
+  this.getUIContext()?.animateTo({
+    duration: 2000,
+    // 动画播放次数，设置为-1时表示无限次播放
+    iterations: -1,
+    curve: Curve.Linear
+  }, () => {
+    this.num = 360;
+    this.numZ = 470;
+    this.twonum = 450;
+    this.twonumZ = 470;
+    this.treenum = 480;
+    this.treenumZ = 450;
+    this.formnum = 610;
+    this.formnumZ = 630;
+  });
+  ```
+2. 通过rotate方法设置x/y/z轴旋转分量和旋转中心点(centerX/Y)，实现空间错位效果。
+  ```
+  .rotate({
+    x: 50,
+    y: 0,
+    z: this.numZ,
+    angle: this.num,
+    centerX: 80,
+    centerY: 80,
+  });
+  ```
+3. 完整示例参考如下：
+  ```
+  @Entry
+  @Component
+  struct RotatingAnimationDemo {
+    @State num: number = 0;
+    @State numZ: number = 100;
+    @State twonum: number = 90;
+    @State twonumZ: number = 90;
+    @State treenum: number = 180;
+    @State treenumZ: number = 90;
+    @State formnum: number = 270;
+    @State formnumZ: number = 270;
+  
+  
+    onDidBuild(): void {
+      this.getUIContext()?.animateTo({
+        duration: 2000,
+        // 动画播放次数，设置为-1时表示无限次播放
+        iterations: -1,
+        curve: Curve.Linear
+      }, () => {
+        this.num = 360;
+        this.numZ = 470;
+        this.twonum = 450;
+        this.twonumZ = 470;
+        this.treenum = 480;
+        this.treenumZ = 450;
+        this.formnum = 610;
+        this.formnumZ = 630;
+      });
+    };
+  
+  
+    build() {
+      Stack() {
+        Row() {
+        }
+        .width(190)
+        .height(190)
+        .border({ width: { bottom: 8 }, color: 'rgb(255, 141, 249)', style: BorderStyle.Solid })
+        .borderRadius(90)
+        .rotate({
+          x: 50,
+          y: 0,
+          z: this.numZ,
+          angle: this.num,
+          centerX: 80,
+          centerY: 80,
+        });
+        Row() {
+        }
+        .width(190)
+        .height(190)
+        .border({ width: { bottom: 8 }, color: 'rgb(255, 65, 106)', style: BorderStyle.Solid })
+        .borderRadius(90)
+        // 设置组件的旋转参数
+        .rotate({
+          x: 20, // 旋转轴向量x坐标
+          y: 50, // 旋转轴向量y坐标
+          z: this.twonumZ,
+          angle: this.twonum, // 旋转角度
+          centerX: 80, // 变换中心点x轴坐标
+          centerY: 80,
+        });
+  
+  
+        Row() {
+        }
+        .width(190)
+        .height(190)
+        .border({ width: { bottom: 8 }, color: 'rgb(0, 255, 255)', style: BorderStyle.Solid })
+        .borderRadius(90)
+        .rotate({
+          x: 40,
+          y: 150,
+          z: this.treenumZ,
+          angle: this.treenum,
+          centerX: 80,
+          centerY: 80,
+        });
+  
+  
+        Row() {
+        }
+        .width(190)
+        .height(190)
+        .border({ width: { bottom: 8 }, color: 'rgb(252, 183, 55)', style: BorderStyle.Solid })
+        .borderRadius(90)
+        .rotate({
+          x: 70,
+          y: 0,
+          z: this.formnumZ,
+          angle: this.formnum,
+          centerX: 80,
+          centerY: 80,
+        });
+        Row() {
+          Text('loading...')
+            .fontColor(Color.White);
+        }
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#212121')
+    }
+  }
+  ```
+  效果图为：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/fa/v3/RU6jm0bKTfK9ANj-g3wgfQ/zh-cn_image_0000002628394516.png?HW-CC-KV=V1&HW-CC-Date=20261205T121429Z&HW-CC-Expire=31536000000&HW-CC-Sign=AB60CC5169B8E7AE2B872B526C4482A7A76E8DFD9EC1484E78C5CA136990A11C)

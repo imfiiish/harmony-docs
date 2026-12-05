@@ -1,0 +1,34 @@
+---
+title: "Game Controller Kit简介"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/game-controller-introduction
+fileName: game-controller-introduction
+lang: cn
+section: "指南与API参考 > 指南 > 应用服务 > Game Controller Kit（游戏控制器服务）"
+updated: "2026-11-30 07:06:26"
+---
+# Game Controller Kit简介
+
+Game Controller Kit（游戏控制器服务）支持游戏适配控制器外设（当前仅支持手柄），解决玩家操控性问题，保障用户体验。游戏开发者可通过接入该服务轻松实现游戏外设的上下线和按键及轴事件监听等功能。
+
+#### 能力范围
+
+Game Controller Kit支持的能力包括：
+
+- 监听设备上下线，查询所有在线设备的具体信息
+- 监听游戏手柄的轴和按键事件
+
+#### 约束与限制
+
+#### 支持的设备
+
+支持Phone、PC/2in1、Tablet、TV
+
+#### 支持的国家/地区
+
+当前仅支持在中国境内（香港特别行政区、澳门特别行政区、中国台湾除外）提供服务。
+
+#### 模拟器支持情况
+
+当前模拟器支持Phone、PC/2in1、Tablet。
+
+由于模拟器无法连接手柄，仅支持接口调用，因此模拟器暂不支持验证手柄事件和设备事件的回调。

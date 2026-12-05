@@ -1,0 +1,21 @@
+---
+title: "ArkUI_EventModule"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-arkui-eventmodule
+fileName: capi-arkui-eventmodule
+lang: cn
+section: "指南与API参考 > API参考 > 应用框架 > ArkUI（方舟UI框架） > C API > 模块"
+updated: "2026-11-30 07:19:56"
+---
+# ArkUI_EventModule
+
+#### 概述
+
+在Native侧提供ArkUI的UI输入事件能力，用于获取并处理触控、鼠标、轴、按键等UI输入事件，适用于需要在C/C++层直接处理UI输入事件的场景。
+
+**起始版本：** 12
+
+#### 文件汇总
+
+| 名称 | 描述 |
+| --- | --- |
+| [ui_input_event.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-ui-input-event-h) | 提供ArkUI在Native侧的UI输入事件定义。 |

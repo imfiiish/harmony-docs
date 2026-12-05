@@ -1,0 +1,27 @@
+---
+title: "IME Kit"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/js-apidiff-imekit-7001
+fileName: js-apidiff-imekit-7001
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 26.0.0 > OS平台能力 > API变更清单 > 26.0.0 Beta1引入的API"
+updated: "2026-11-30 09:44:20"
+---
+# IME Kit
+
+| 操作 | 旧版本 | 新版本 | d.ts文件 |
+| --- | --- | --- | --- |
+| 新增错误码 | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty, callback: AsyncCallback<boolean>): void; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty): Promise<boolean>; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype): Promise<boolean>; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype): Promise<boolean>; 差异内容：201 | api/@ohos.inputMethod.d.ts |
+| 新增错误码 | 类名：InputClient； API声明：getAttachOptions(): AttachOptions; 差异内容：NA | 类名：InputClient； API声明：getAttachOptions(): AttachOptions; 差异内容：801 | api/@ohos.inputMethodEngine.d.ts |
+| 新增错误码 | 类名：InputClient； API声明：on(type: 'attachOptionsDidChange', callback: Callback<AttachOptions>): void; 差异内容：NA | 类名：InputClient； API声明：on(type: 'attachOptionsDidChange', callback: Callback<AttachOptions>): void; 差异内容：801 | api/@ohos.inputMethodEngine.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty, callback: AsyncCallback<boolean>): void; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchInputMethod(target: InputMethodProperty): Promise<boolean>; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodSubtype(target: InputMethodSubtype): Promise<boolean>; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype, callback: AsyncCallback<boolean>): void; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 权限变更 | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype): Promise<boolean>; 差异内容：NA | 类名：inputMethod； API声明：function switchCurrentInputMethodAndSubtype(inputMethodProperty: InputMethodProperty, inputMethodSubtype: InputMethodSubtype): Promise<boolean>; 差异内容：ohos.permission.CONNECT_IME_ABILITY [since 9 - 10] | api/@ohos.inputMethod.d.ts |
+| 新增API | NA | 类名：CursorInfo； API声明：displayId?: number; 差异内容：displayId?: number; | api/@ohos.inputMethod.d.ts |

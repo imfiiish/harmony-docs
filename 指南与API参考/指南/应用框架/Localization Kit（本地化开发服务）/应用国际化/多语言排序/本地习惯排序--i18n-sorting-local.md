@@ -1,0 +1,17 @@
+---
+title: "本地习惯排序"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/i18n-sorting-local
+fileName: i18n-sorting-local
+lang: cn
+section: "指南与API参考 > 指南 > 应用框架 > Localization Kit（本地化开发服务） > 应用国际化 > 多语言排序"
+updated: "2026-11-30 07:10:53"
+---
+# 本地习惯排序
+
+#### 使用场景
+
+在用户使用到排序的场景下，提供符合用户使用习惯的排序方法展示内容。例如，设置中“系统和语言”的语言列表，需要按照当地用户习惯进行排序。
+
+#### 开发步骤
+
+多语言列表按照当地用户习惯进行排序，具体可参考[Intl.Collator](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)。

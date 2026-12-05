@@ -1,0 +1,89 @@
+---
+title: "os_account.h"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-os-account-h
+fileName: capi-os-account-h
+lang: cn
+section: "指南与API参考 > API参考 > 系统 > 基础功能 > Basic Services Kit（基础服务） > C API > 头文件"
+updated: "2026-11-30 07:26:29"
+---
+# os_account.h
+
+#### 概述
+
+声明访问和管理系统账号信息的API。
+
+**库：** libos_account_ndk.so
+
+**引用文件：** <BasicServicesKit/os_account.h>
+
+**系统能力：** SystemCapability.Account.OsAccount
+
+**起始版本：** 12
+
+**相关模块：** [OsAccount](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-osaccount)
+
+#### 汇总
+
+#### 函数
+
+| 名称 | 描述 |
+| --- | --- |
+| [OsAccount_ErrCode OH_OsAccount_GetName(char *buffer, size_t buffer_size)](#oh_osaccount_getname) | 获取调用方进程所属的系统账号的名称。 |
+| [OsAccount_ErrCode OH_OsAccount_GetNameByLocalId(int32_t localId, char *name, size_t name_size)](#oh_osaccount_getnamebylocalid) | 根据本地ID获取目标系统账号的名称。 |
+
+#### 函数说明
+
+#### OH_OsAccount_GetName()
+
+```
+OsAccount_ErrCode OH_OsAccount_GetName(char *buffer, size_t buffer_size)
+```
+
+**描述**
+
+获取调用方进程所属的系统账号的名称。
+
+**系统能力：** SystemCapability.Account.OsAccount
+
+**起始版本：** 12
+
+**参数：**
+
+| 参数项 | 描述 |
+| --- | --- |
+| char *buffer | 名称字符数组，其应具有能够存放名称和结束字符（'\0'）的空间，且最大长度为LOGIN_NAME_MAX。 |
+| size_t buffer_size | 名称字符数组的大小。 |
+
+**返回：**
+
+| 类型 | 说明 |
+| --- | --- |
+| [OsAccount_ErrCode](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-os-account-common-h#osaccount_errcode) | OS_ACCOUNT_ERR_OK：操作成功。 OS_ACCOUNT_ERR_INTERNAL_ERROR：内部错误。 OS_ACCOUNT_ERR_INVALID_PARAMETER：表示buffer为空指针或名称长度（包括结束字符'\0'）大于buffer_size。 |
+
+#### OH_OsAccount_GetNameByLocalId()
+
+```
+OsAccount_ErrCode OH_OsAccount_GetNameByLocalId(int32_t localId, char *name, size_t name_size)
+```
+
+**描述**
+
+根据本地ID获取目标系统账号的名称。
+
+**需要权限：** ohos.permission.GET_LOCAL_ACCOUNT_IDENTIFIERS
+
+**起始版本：** 26.0.0
+
+**参数：**
+
+| 参数项 | 描述 |
+| --- | --- |
+| int32_t localId | 目标系统账号的本地ID。 |
+| char *name | 名称字符数组，其应具有能够存放名称和结束字符（'\0'）的空间，最大长度为LOGIN_NAME_MAX。 |
+| size_t name_size | 名称字符数组的大小。 |
+
+**返回：**
+
+| 类型 | 说明 |
+| --- | --- |
+| [OsAccount_ErrCode](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-os-account-common-h#osaccount_errcode) | OS_ACCOUNT_ERR_OK：操作成功。 OS_ACCOUNT_ERR_PERMISSION_DENIED：权限被拒绝。 OS_ACCOUNT_ERR_INTERNAL_ERROR：内部错误。 OS_ACCOUNT_ERR_INVALID_PARAMETER：name为空指针或名称长度（包括结束字符'\0'）大于name_size。 OS_ACCOUNT_ERR_ACCOUNT_NOT_FOUND：未找到账号。 OS_ACCOUNT_ERR_RESTRICTED_ACCOUNT：账号受限。 |

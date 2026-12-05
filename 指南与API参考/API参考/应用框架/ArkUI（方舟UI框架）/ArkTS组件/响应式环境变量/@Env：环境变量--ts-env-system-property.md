@@ -1,0 +1,201 @@
+---
+title: "@Env：环境变量"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-env-system-property
+fileName: ts-env-system-property
+lang: cn
+section: "指南与API参考 > API参考 > 应用框架 > ArkUI（方舟UI框架） > ArkTS组件 > 响应式环境变量"
+updated: "2026-11-30 07:18:49"
+---
+# @Env：环境变量
+
+@Env装饰器用于获取系统环境变量，帮助开发者感知系统环境变化并动态调整UI显示。
+
+本模块首批接口从API version 22开始支持。后续版本的新增接口，采用上角标单独标记接口的起始版本。
+
+开发者指南见：[@Env开发者指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-env-system-property)。
+
+#### @Env
+
+Env<T>(key: SystemEnvKey<T> | SystemProperties): PropertyDecorator
+
+用于获取系统环境变量。API版本26.0.0之前仅支持传入SystemProperties枚举，API版本26.0.0及以后版本支持传入[SystemEnvKey<T>](#systemenvkeyt)类或[SystemProperties](#systemproperties)枚举作为参数。
+
+**模型约束**：此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API version 22开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| key | SystemEnvKey<T> \| SystemProperties | 是 | 环境变量key。 |
+
+**返回值：**
+
+| 类型 | 说明 |
+| --- | --- |
+| PropertyDecorator | 属性装饰器，开发者无需关注该返回值。 |
+
+**示例：**
+
+```
+import { uiObserver } from '@kit.ArkUI';
+
+@Entry
+@Component
+struct Index {
+  // @Env读取系统环境变量
+  @Env(SystemProperties.BREAK_POINT) breakpoint: uiObserver.WindowSizeLayoutBreakpointInfo;
+
+  build() {
+    Column() {
+        Text(`breakpoint height ${this.breakpoint.heightBreakpoint}`)
+        Text(`breakpoint width ${this.breakpoint.widthBreakpoint}`)
+    }
+  }
+}
+```
+
+#### EnvDecorator
+
+type EnvDecorator = (value: SystemProperties) => PropertyDecorator
+
+定义EnvDecorator属性装饰器类型。
+
+**模型约束**：此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API version 22开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| value | [SystemProperties](#systemproperties) | 是 | 环境变量属性名，用于指定要获取的系统环境变量。 |
+
+**返回值：**
+
+| 类型 | 说明 |
+| --- | --- |
+| PropertyDecorator | 属性装饰器，开发者无需关注该返回值。 |
+
+**错误码：**
+
+详细介绍请参见[环境变量错误码](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/errorcode-env)。
+
+| 错误码ID | 错误信息 |
+| --- | --- |
+| 140000 | Invalid key for @Env |
+
+#### SystemProperties
+
+定义环境变量枚举值，用于通过[@Env](#env)装饰器获取系统环境变量。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+| 名称 | 值 | 说明 |
+| --- | --- | --- |
+| BREAK_POINT | 'system.arkui.breakpoint' | [@Env](#env)变量参数，通过@Env(SystemProperties.BREAK_POINT)可获取[WindowSizeLayoutBreakpointInfo](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-arkui-observer#windowsizelayoutbreakpointinfo22)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的尺寸布局断点信息。 **元服务API：** 从API version 22开始，该接口支持在元服务中使用。 **模型约束**：此接口仅可在Stage模型下使用。 |
+| WINDOW_SIZE23+ | 'system.window.size' | [@Env](#env)变量参数，通过@Env(SystemProperties.WINDOW_SIZE)可获取[SizeInVP](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#sizeinvp23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的大小信息，单位为vp。 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束**：此接口仅可在Stage模型下使用。 |
+| WINDOW_SIZE_PX23+ | 'system.window.size.px' | [@Env](#env)变量参数，通过@Env(SystemProperties.WINDOW_SIZE_PX)可获取[Size](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#size7)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的大小信息，单位为px。 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束**：此接口仅可在Stage模型下使用。 |
+| WINDOW_AVOID_AREA23+ | 'system.window.avoidarea' | [@Env](#env)变量参数，通过@Env(SystemProperties.WINDOW_AVOID_AREA)可获取[UIEnvWindowAvoidAreaInfoVP](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#uienvwindowavoidareainfovp23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的避让区域信息，单位为vp。 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束**：此接口仅可在Stage模型下使用。 |
+| WINDOW_AVOID_AREA_PX23+ | 'system.window.avoidarea.px' | [@Env](#env)变量参数，通过@Env(SystemProperties.WINDOW_AVOID_AREA_PX)可获取[UIEnvWindowAvoidAreaInfoPX](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#uienvwindowavoidareainfopx23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的避让区域信息，单位为px。 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束**：此接口仅可在Stage模型下使用。 |
+
+#### SystemEnvKey<T>
+
+系统环境变量Key对应的类型。
+
+#### 属性
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+| 名称 | 类型 | 只读 | 可选 | 说明 |
+| --- | --- | --- | --- | --- |
+| type | T | 否 | 是 | 系统环境变量Key对应值的数据类型，默认值为undefined。 |
+
+#### constructor
+
+protected constructor()
+
+用于创建该类的实例对象。
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+#### WritableSystemEnvKey<T>
+
+定义可写的系统环境变量Key，继承自[SystemEnvKey<T>](#systemenvkeyt)。
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+#### ReadonlySystemEnvKey<T>
+
+定义只读的系统环境变量Key，继承自[SystemEnvKey<T>](#systemenvkeyt)。
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+#### WritableEnvKey
+
+定义可写的系统环境变量Key集合，用于通过@Env装饰器获取对应的系统环境变量。可通过[WithEnv](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env)中的[env](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env#env)方法设置局部环境变量值以影响后代组件渲染，具体示例请参见[示例2（设置局部布局方向）](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env#示例2设置局部布局方向)。
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+| 名称 | 类型 | 只读 | 可选 | 说明 |
+| --- | --- | --- | --- | --- |
+| DIRECTION | [WritableSystemEnvKey](#writablesystemenvkeyt)<Direction> | 是 | 否 | 布局方向系统环境变量参数，可作为[WithEnv](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env)的[env](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env#env)方法和[@Env](#env)的参数用于指代布局方向的系统环境变量。 |
+| FONT_SCALE | [WritableSystemEnvKey](#writablesystemenvkeyt)<number> | 是 | 否 | 字体缩放倍数系统环境变量参数，可作为[WithEnv](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env)的[env](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-container-with-env#env)方法和[@Env](#env)的参数用于指代字体缩放倍数的系统环境变量。 |
+
+#### ReadonlyEnvKey
+
+定义只读的系统环境变量key集合，用于通过@Env装饰器获取对应的系统环境变量。
+
+**起始版本：** 26.0.0
+
+**模型约束：** 此接口仅可在Stage模型下使用。
+
+**系统能力：** SystemCapability.ArkUI.ArkUI.Full
+
+#### 属性
+
+| 名称 | 类型 | 只读 | 可选 | 说明 |
+| --- | --- | --- | --- | --- |
+| WINDOW_AVOID_AREA | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<window.UIEnvWindowAvoidAreaInfoVP> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_AVOID_AREA)可获取[UIEnvWindowAvoidAreaInfoVP](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#uienvwindowavoidareainfovp23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的避让区域信息，单位为vp。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_AVOID_AREA_PX | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<window.UIEnvWindowAvoidAreaInfoPX> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_AVOID_AREA_PX)可获取[UIEnvWindowAvoidAreaInfoPX](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#uienvwindowavoidareainfopx23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的避让区域信息，单位为px。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_SIZE | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<window.SizeInVP> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_SIZE)可获取[SizeInVP](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#sizeinvp23)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的大小信息，单位为vp。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_SIZE_PX | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<window.Size> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_SIZE_PX)可获取[Size](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-i#size7)实例。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的大小信息，单位为px。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_DISPLAY_ID | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<number> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_DISPLAY_ID)可获取number类型的值。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的屏幕ID。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_SYSTEM_DENSITY | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<number> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_SYSTEM_DENSITY)可获取number类型的值。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口的系统显示大小缩放系数。该参数为浮点数，取值范围为[0.5, 4.0]或-1.0。4.0表示窗口可显示的最大显示大小缩放系数，-1.0表示窗口使用系统显示大小缩放系数。 **起始版本：** 26.0.0 **元服务API：** 从API版本26.0.0开始，该接口支持在元服务中使用。 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_IS_FOCUSED | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<boolean> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_IS_FOCUSED)可获取boolean类型的值。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口是否处于获焦状态，true表示当前处于获焦状态，false表示当前不处于获焦状态。 **起始版本：** 26.0.0 **模型约束：** 此接口仅可在Stage模型下使用。 |
+| WINDOW_IS_HIGHLIGHTED | [ReadonlySystemEnvKey](#readonlysystemenvkeyt)<boolean> | 是 | 否 | [@Env](#env)变量参数，通过@Env(ReadonlyEnvKey.WINDOW_IS_HIGHLIGHTED)可获取boolean类型的值。 当该装饰器声明在[@Component](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#component)或[@ComponentV2](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-create-custom-components#componentv2)中时，用于获取当前自定义组件所在窗口是否处于高亮状态，true表示当前处于高亮状态，false表示当前不处于高亮状态。 **起始版本：** 26.0.0 **模型约束：** 此接口仅可在Stage模型下使用。 |

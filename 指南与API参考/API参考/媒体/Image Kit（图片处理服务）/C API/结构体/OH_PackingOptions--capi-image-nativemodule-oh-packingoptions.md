@@ -1,0 +1,48 @@
+---
+title: "OH_PackingOptions"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-nativemodule-oh-packingoptions
+fileName: capi-image-nativemodule-oh-packingoptions
+lang: cn
+section: "指南与API参考 > API参考 > 媒体 > Image Kit（图片处理服务） > C API > 结构体"
+updated: "2026-11-30 07:16:18"
+---
+# OH_PackingOptions
+
+```
+typedef struct OH_PackingOptions OH_PackingOptions
+```
+
+#### 概述
+
+OH_PackingOptions是native层封装的图像编码选项结构体，不可直接操作，而是采用函数调用方式创建、释放结构体以及操作具体字段。
+
+使用[OH_PackingOptions_Create](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_create)函数创建OH_PackingOptions对象。
+
+使用[OH_PackingOptions_Release](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_release)函数释放OH_PackingOptions对象。
+
+使用约束：OH_PackingOptions用于配置ImageSource、PixelMap或Picture编码参数。
+
+- ImageSource编码需传入OH_ImagePackerNative_PackToDataFromImageSource或OH_ImagePackerNative_PackToFileFromImageSource使用。
+- PixelMap编码需传入OH_ImagePackerNative_PackToDataFromPixelmap或OH_ImagePackerNative_PackToFileFromPixelmap使用。
+- Picture编码需传入OH_ImagePackerNative_PackToDataFromPicture或OH_ImagePackerNative_PackToFileFromPicture使用。
+- PixelMap序列编码请使用OH_PackingOptionsForSequence。
+
+资源管理：释放OH_ImagePackerNative对象不会自动释放OH_PackingOptions对象。OH_PackingOptions使用完成后，应调用[OH_PackingOptions_Release](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_release)释放，释放后不应继续传入图像编码接口或调用其字段获取和设置接口。
+
+OH_PackingOptions结构体内容和操作方式如下：
+
+| 字段类型 | 字段名称 | 字段描述 | 字段获取函数 | 字段设置函数 |
+| --- | --- | --- | --- | --- |
+| [Image_MimeType](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-nativemodule-image-string) | mimeType | 目标编码格式的MIME类型。ImageSource或PixelMap编码支持image/jpeg、image/webp、image/png、image/heic或image/heif、image/sdr_astc_4x4、image/sdr_sut_superfast_4x4、image/hdr_astc_4x4；Picture编码支持image/jpeg、image/heic或image/heif。实际支持范围以[OH_ImagePackerNative_GetSupportedFormats](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_imagepackernative_getsupportedformats)返回结果为准。 | [OH_PackingOptions_GetMimeType](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_getmimetype)、[OH_PackingOptions_GetMimeTypeWithNull](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_getmimetypewithnull) | [OH_PackingOptions_SetMimeType](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_setmimetype) |
+| uint32_t | quality | 编码质量，实际编码效果取决于目标编码格式。 | [OH_PackingOptions_GetQuality](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_getquality) | [OH_PackingOptions_SetQuality](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_setquality) |
+| bool | needsPackProperties | 是否需要编码图像属性，例如Exif。 | [OH_PackingOptions_GetNeedsPackProperties](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_getneedspackproperties) | [OH_PackingOptions_SetNeedsPackProperties](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_setneedspackproperties) |
+| int32_t | desiredDynamicRange | 编码时期望的图片动态范围，取值见[IMAGE_PACKER_DYNAMIC_RANGE](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#image_packer_dynamic_range)。 | [OH_PackingOptions_GetDesiredDynamicRange](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_getdesireddynamicrange) | [OH_PackingOptions_SetDesiredDynamicRange](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h#oh_packingoptions_setdesireddynamicrange) |
+
+- 通过OH_PackingOptions_SetMimeType设置MIME类型时，接口会拷贝传入的format->data，不会持有调用方传入的数据指针。
+- 通过OH_PackingOptions_GetMimeType或OH_PackingOptions_GetMimeTypeWithNull获取MIME类型时，接口成功返回的format.data由接口分配，使用完成后调用方应使用free()释放。
+
+**起始版本：** 12
+
+**相关模块：** [Image_NativeModule](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-nativemodule)
+
+**所在头文件：** [image_packer_native.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-image-packer-native-h)

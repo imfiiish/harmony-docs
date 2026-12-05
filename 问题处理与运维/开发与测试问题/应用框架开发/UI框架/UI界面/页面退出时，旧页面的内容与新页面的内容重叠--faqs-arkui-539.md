@@ -1,0 +1,192 @@
+---
+title: "页面退出时，旧页面的内容与新页面的内容重叠"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-539
+fileName: faqs-arkui-539
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > UI界面"
+updated: "2026-10-27 03:20:23"
+---
+# 页面退出时，旧页面的内容与新页面的内容重叠
+
+#### 问题现象
+
+页面退出时，新页面与正在退出的页面显示重叠。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/6f/v3/CLgzbr8vQnq_mUBuxBJRzg/zh-cn_image_0000002628391616.png?HW-CC-KV=V1&HW-CC-Date=20261205T121425Z&HW-CC-Expire=31536000000&HW-CC-Sign=D45A05E3C3EB39164F2D9AE2E0EB5FC13FD3286FC170451782ECD273117EC5AA)
+
+#### 背景知识
+
+使用[pageTransition](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-custom-component-lifecycle#pagetransition9)实现页面转场动画时，可通过设置[PageTransitionEnter](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-page-transition-animation#pagetransitionenter)和[PageTransitionExit](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-page-transition-animation#pagetransitionexit)的[slide](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-page-transition-animation#slide)属性定义从其他页面进入/退出该页面时的效果。
+
+#### 问题定位
+
+查看该问题页面的相关设置，该页面使用PageTransitionEnter设置了转场动画，返回后的页面未使用转场动画。
+
+```
+// PageOne.ets
+@Entry
+@Component
+export struct PageOne {
+  build() {
+    Stack() {
+      Button('返回')
+        .fontSize(20)
+        .fontColor(Color.White)
+        .type(ButtonType.Capsule)
+        .width(200)
+        .height(50)
+        .margin({ top: 20 })
+        .backgroundColor('#0A59F7')
+        .onClick(() => {
+          this.getUIContext().getRouter().back();
+        })
+    }
+    .height('100%')
+    .width('100%')
+  }
+
+  pageTransition() {
+    // 定义页面进入时的效果，从右侧滑入，时长为1000ms，页面栈发生push操作时该效果才生效
+    PageTransitionEnter({ duration: 1000 })
+      .slide(SlideEffect.Right)
+    // 定义页面退出时的效果，向右侧滑出，时长为1000ms，页面栈发生pop操作时该效果才生效
+    PageTransitionExit({ type: RouteType.Pop, duration: 1000 })
+      .slide(SlideEffect.Right)
+  }
+}
+```
+
+```
+@Entry
+@Component
+struct Index {
+  build() {
+    Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center }) {
+      Button('点击跳转')
+        .fontSize(20)
+        .fontColor(Color.White)
+        .type(ButtonType.Capsule)
+        .width(200)
+        .height(50)
+        .margin({ top: 20 })
+        .backgroundColor('#0A59F7')
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({
+            url: 'pages/PageOne'
+          });
+        });
+    }
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM]);
+  }
+  // 该页面未使用转场动画
+}
+```
+
+#### 分析结论
+
+该页面使用PageTransitionEnter设置了转场动画，而返回后的页面未使用转场动画，页面跳转时目的页面立即显示，原页面仍在执行转场动画，导致页面内容重叠显示。
+
+#### 修改建议
+
+返回后的页面也使用转场动画。
+
+```
+@Entry
+@Component
+struct Index {
+  build() {
+    Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center }) {
+      Button('点击跳转')
+        .fontSize(20)
+        .fontColor(Color.White)
+        .type(ButtonType.Capsule)
+        .width(200)
+        .height(50)
+        .margin({ top: 20 })
+        .backgroundColor('#0A59F7')
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({
+            url: 'pages/PageOne'
+          });
+        });
+    }
+    .width('100%')
+    .height('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM]);
+  }
+
+  // 该页面也使用转场动画
+  pageTransition() {
+    // 定义页面进入时的效果，从左侧滑入，时长为1000ms，页面栈发生push操作时该效果才生效
+    PageTransitionEnter({ type: RouteType.Pop, duration: 1000 })
+      .slide(SlideEffect.Left);
+    // 定义页面退出时的效果，向左侧滑出，时长为1000ms，页面栈发生pop操作时该效果才生效
+    PageTransitionExit({ type: RouteType.Pop, duration: 1000 })
+      .slide(SlideEffect.Left);
+  }
+}
+```
+
+PageOne.ets：
+
+```
+@Builder
+export function PageOneBuilder() {
+  PageOne();
+}
+
+@Entry
+@Component
+export struct PageOne {
+  build() {
+    Stack() {
+      Button('返回')
+        .fontSize(20)
+        .fontColor(Color.White)
+        .type(ButtonType.Capsule)
+        .width(200)
+        .height(50)
+        .margin({ top: 20 })
+        .backgroundColor('#0A59F7')
+        .onClick(() => {
+          this.getUIContext().getRouter().back();
+        });
+    }
+    .height('100%')
+    .width('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM]);
+  }
+
+  pageTransition() {
+    // 定义页面进入时的效果，从右侧滑入，时长为1000ms，页面栈发生push操作时该效果才生效
+    PageTransitionEnter({ duration: 1000 })
+      .slide(SlideEffect.Right);
+    // 定义页面退出时的效果，向右侧滑出，时长为1000ms，页面栈发生pop操作时该效果才生效
+    PageTransitionExit({ type: RouteType.Pop, duration: 1000 })
+      .slide(SlideEffect.Right);
+  }
+
+}
+```
+
+src/main/resources/base/profile/router_map.json：
+
+```
+{
+  "routerMap": [
+    {
+      "name": "pageOne",
+      "pageSourceFile": "src/main/ets/pages/PageOne.ets",
+      "buildFunction": "PageOneBuilder"
+    }
+  ]
+}
+```
+
+src/main/module.json5文件中需添加"routerMap": "$profile:router_map"。
+
+效果图如下：
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/73/v3/NGY7Qq9jRhi0dhTYHGzrCQ/zh-cn_image_0000002658910833.png?HW-CC-KV=V1&HW-CC-Date=20261205T121425Z&HW-CC-Expire=31536000000&HW-CC-Sign=F0524493FED206D2DFC3F3C572D17E6CEEF106B9C24EF9BD8A27E93FE7E01FE7)

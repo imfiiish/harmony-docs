@@ -1,0 +1,66 @@
+---
+title: "@performance/hp-arkui-use-id-in-get-resource-sync-api"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide_hp-arkui-use-id-in-get-resource-sync-api
+fileName: ide_hp-arkui-use-id-in-get-resource-sync-api
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 编写与调试应用 > 代码编辑 > 代码检查 > Code Linter代码检查规则 > 性能规则@performance"
+updated: "2026-11-28 01:34:49"
+---
+# @performance/hp-arkui-use-id-in-get-resource-sync-api
+
+在使用API getColorSync和getStringSync时建议带id版本。
+
+高耗时函数处理场景下，建议优先修改。
+
+#### 规则配置
+
+```
+// code-linter.json5
+{
+  "rules": {
+    "@performance/hp-arkui-use-id-in-get-resource-sync-api": "suggestion",
+  }
+}
+```
+
+#### 选项
+
+该规则无需配置选项。
+
+#### 正例
+
+```
+import { BusinessError } from '@ohos.base';
+
+try {
+  // 本地resources中配置的color资源
+  this.context.resourceManager.getColorSync($r('app.color.test').id);
+} catch (error) {
+  let code = (error as BusinessError).code;
+  let message = (error as BusinessError).message;
+  console.error(`getColorSync failed, error code: ${code}, message: ${message}.`);
+}
+```
+
+#### 反例
+
+```
+import { BusinessError } from '@ohos.base';
+
+try {
+  // 本地resources中配置的color资源
+  this.context.resourceManager.getColorSync($r('app.color.test'));
+} catch (error) {
+  let code = (error as BusinessError).code;
+  let message = (error as BusinessError).message;
+  console.error(`getColorSync failed, error code: ${code}, message: ${message}.`);
+}
+```
+
+#### 规则集
+
+```
+plugin:@performance/all
+```
+
+Code Linter代码检查规则的配置指导请参考[Code Linter代码检查（ArkTS/TS）](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-code-linter)。

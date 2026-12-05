@@ -1,0 +1,161 @@
+---
+title: "@ohos.sendableResourceManager (资源管理)"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-sendable-resource-manager
+fileName: js-apis-sendable-resource-manager
+lang: cn
+section: "指南与API参考 > API参考 > 应用框架 > Localization Kit（本地化开发服务） > ArkTS API"
+updated: "2026-11-30 07:17:52"
+---
+# @ohos.sendableResourceManager (资源管理)
+
+本模块提供[Resource](#resource)对象与[SendableResource](#sendableresource)对象之间的相互转换功能。SendableResource实现了[ISendable](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-sendable#isendable)接口，支持跨线程传输。跨线程传输后，SendableResource对象可以再转换为Resource对象，作为参数传递给[资源管理](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-resource-manager)接口以获取资源。
+
+本模块首批接口从API version 12开始支持。后续版本的新增接口，采用上角标单独标记接口的起始版本。
+
+#### 导入模块
+
+```
+import { sendableResourceManager } from '@kit.LocalizationKit';
+```
+
+#### sendableResourceManager.resourceToSendableResource
+
+resourceToSendableResource(resource: Resource): SendableResource
+
+将Resource对象转换为可用于跨线程传输的SendableResource对象。
+
+**元服务API：** 从API version 12开始，该接口支持在元服务中使用。
+
+**系统能力**：SystemCapability.Global.ResourceManager
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| resource | [Resource](#resource) | 是 | Resource对象。 |
+
+**返回值：**
+
+| 类型 | 说明 |
+| --- | --- |
+| [SendableResource](#sendableresource) | 转换后的SendableResource对象。 |
+
+**错误码：**
+
+以下错误码的详细介绍请参见[通用错误码](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/errorcode-universal)。
+
+| 错误码ID | 错误信息 |
+| --- | --- |
+| 401 | Parameter error. Possible causes: 1.Incorrect parameter types; 2.Parameter verification failed. |
+
+**示例：**
+
+```
+// 资源文件路径: src/main/resources/base/element/string.json
+{
+  "string": [
+    {
+      "name": "test",
+      "value": "I'm a test string resource."
+    }
+  ]
+}
+```
+
+```
+import { sendableResourceManager } from '@kit.LocalizationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+
+try {
+    let sendableResource: sendableResourceManager.SendableResource = sendableResourceManager.resourceToSendableResource($r('app.string.test'));
+} catch (error) {
+    let code = (error as BusinessError).code;
+    let message = (error as BusinessError).message;
+    console.error(`resourceToSendableResource failed, error code: ${code}, message: ${message}.`);
+}
+```
+
+#### sendableResourceManager.sendableResourceToResource
+
+sendableResourceToResource(resource: SendableResource): Resource
+
+将跨线程传输的SendableResource对象转换为Resource对象。
+
+**元服务API：** 从API version 12开始，该接口支持在元服务中使用。
+
+**系统能力**：SystemCapability.Global.ResourceManager
+
+**参数：**
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| resource | [SendableResource](#sendableresource) | 是 | SendableResource对象。 |
+
+**返回值：**
+
+| 类型 | 说明 |
+| --- | --- |
+| [Resource](#resource) | 转换后的Resource对象。 |
+
+**错误码：**
+
+以下错误码的详细介绍请参见[通用错误码](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/errorcode-universal)。
+
+| 错误码ID | 错误信息 |
+| --- | --- |
+| 401 | Parameter error. Possible causes: 1.Incorrect parameter types; 2.Parameter verification failed. |
+
+**示例：**
+
+```
+// 资源文件路径: src/main/resources/base/element/string.json
+{
+  "string": [
+    {
+      "name": "test",
+      "value": "I'm a test string resource."
+    }
+  ]
+}
+```
+
+```
+import { sendableResourceManager } from '@kit.LocalizationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+
+try {
+    let resource: sendableResourceManager.Resource = sendableResourceManager.sendableResourceToResource(sendableResourceManager.resourceToSendableResource($r('app.string.test')));
+} catch (error) {
+    let code = (error as BusinessError).code;
+    let message = (error as BusinessError).message;
+    console.error(`sendableResourceToResource failed, error code: ${code}, message: ${message}.`);
+}
+```
+
+#### Resource
+
+type Resource = _Resource
+
+表示资源相关信息，包括应用包名、应用模块名、资源ID、资源类型和其他资源参数。
+
+**元服务API：** 从API version 12开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.Global.ResourceManager
+
+| 类型 | 说明 |
+| --- | --- |
+| [_Resource](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-resource#resource-1) | 表示Resource资源信息。 |
+
+#### SendableResource
+
+type SendableResource = _SendableResource
+
+表示跨线程传输的Sendable资源相关信息，包括应用包名、应用模块名、资源ID、资源类型和其他资源参数。
+
+**元服务API：** 从API version 12开始，该接口支持在元服务中使用。
+
+**系统能力：** SystemCapability.Global.ResourceManager
+
+| 类型 | 说明 |
+| --- | --- |
+| [_SendableResource](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-sendableresource#sendableresource-1) | 表示SendableResource资源信息。 |

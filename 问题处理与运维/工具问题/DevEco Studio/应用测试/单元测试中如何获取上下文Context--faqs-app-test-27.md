@@ -1,0 +1,82 @@
+---
+title: "单元测试中如何获取上下文Context"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-tools-faq/faqs-app-test-27
+fileName: faqs-app-test-27
+lang: cn
+section: "问题处理与运维 > 工具问题 > DevEco Studio > 应用测试"
+updated: "2026-11-11 06:52:21"
+---
+# 单元测试中如何获取上下文Context
+
+#### 问题现象
+
+部分逻辑需要获取到应用的上下文才能进行单元测试，如何在Instrument Test测试用例中获取Context？
+
+#### 背景知识
+
+- Context：Stage模型的上下文基类，主要用于访问特定应用程序的资源，以及执行应用级操作的回调。
+- getCurrentTopAbility：用于获取当前应用顶部Ability。
+
+#### 解决方案
+
+可以通过getCurrentTopAbility获取当前应用顶部Ability，再获取其Context。示例代码如下：
+
+```
+import { describe, it } from '@ohos/hypium';
+import { relationalStore } from '@kit.ArkData';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
+
+const delegator = abilityDelegatorRegistry.getAbilityDelegator()
+
+export default function OhosGetContext() {
+  describe('OhosGetContextTest', () => {
+    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
+    it('GetContextTest', 0, async () => {
+      const STORE_CONFIG: relationalStore.StoreConfig = {
+        // 数据库文件名
+        name: 'RdbTest.db',
+        // 数据库安全级别
+        securityLevel: relationalStore.SecurityLevel.S3,
+      };
+      const SQL_CREATE_TABLE =
+        'CREATE TABLE IF NOT EXISTS EMPLOYEE (ID INTEGER PRIMARY KEY AUTOINCREMENT, NAME TEXT NOT NULL, AGE INTEGER, SALARY REAL, CODES BLOB, IDENTITY UNLIMITED INT)';
+
+      let cont = await delegator.getCurrentTopAbility()
+
+      await new Promise<void>((resolve, reject) => {
+        relationalStore.getRdbStore(cont.context, STORE_CONFIG, async (err, store) => {
+          if (err) {
+            console.error(`Failed to get RdbStore. Code:${err.code}, message:${err.message}`);
+            reject(err);
+            return;
+          }
+          console.info('Succeeded in getting RdbStore.');
+          try {
+            await store.execute(SQL_CREATE_TABLE);
+            resolve();
+          } catch (e) {
+            console.error(`Failed to execute sql.`);
+            reject(e);
+          }
+        });
+      });
+    });
+  });
+}
+```
+
+Context本身是一个对象，无法直接打印，但可以按需打印字段，如console.info('deviceTypes：', cont.context.abilityInfo.deviceTypes)可打印测试设备的设备类型。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/30/v3/2jsatyotQPqRkkdrCp0zvQ/zh-cn_image_0000002628409560.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=08D408C1D7B6AAD258E59BD19ACB6443E1FC8D5B063D5787DDDE106956D0ED44)
+
+#### 常见FAQ
+
+Q：对每个测试文件（如Ability.test.ets）执行Instrument Test可以成功，但是运行整个工程目录（test）只会成功第一个测试文件，这种情况如何解决？
+
+A：每个测试文件需要加后置处理步骤，查阅[基础流程能力](https://developer.huawei.com/consumer/cn/doc/doccenter-testing/unittest-guidelines#基础流程能力)，可以在每个测试文件里加入afterAll()，清除当前的Ability： await ability.context.terminateSelf();
+
+Q：Instrument Test测试文件的超时时间如何设置？
+
+A：在工具栏主菜单单击Run > Edit Configurations进入Run/Debug Configurations界面，选择左边下拉菜单Instrument Test里的测试文件（如Ability.test.ets），在Parameters中设置Time Out参数，并点击OK即可。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e4/v3/uDCHoQUDS42kKtIFi8ZZ1A/zh-cn_image_0000002628569458.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=EBC2ADDE7A7F73AE090C1708C91F24EFEA9DA1D6770FA74E75AAA7A41A582613)

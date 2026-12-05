@@ -1,0 +1,57 @@
+---
+title: "如何使容器内两个子组件高度统一"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-1166
+fileName: faqs-arkui-1166
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 组件使用"
+updated: "2026-10-27 10:02:50"
+---
+# 如何使容器内两个子组件高度统一
+
+#### 问题现象
+
+1. Row水平布局中有两个子组件，A组件在左侧，B组件在右侧，B组件的高度根据内容动态拉伸变化，A组件的高度需要与B组件高度一致，代码如何实现？
+2. Flex弹性布局中有两个子组件，如何设置容器内水平方向两个子组件高度保持一致？
+
+#### 效果预览
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/f5/v3/_LJLkUxwSH6Uo1GuYWI2_Q/zh-cn_image_0000002658929087.png?HW-CC-KV=V1&HW-CC-Date=20261205T121421Z&HW-CC-Expire=31536000000&HW-CC-Sign=74B587CE1FD462D452E328FF2C0015C156AEFF834F89995516744CE3E8D77AEC)
+
+#### 背景知识
+
+- 控件的高度根据内容拉伸动态变化，可以使用onAreaChange方法，在组件区域变化时可以在此方法的回调中获取相关高度，然后赋予另外一个控件即可实现：两个控件高度始终一致。
+- Flex弹性布局对交叉轴设置对齐方式为Stretch，元素在Flex容器中，交叉轴方向拉伸填充。容器为Flex且设置Wrap为FlexWrap.Wrap或FlexWrap.WrapReverse时，元素拉伸到与当前行/列交叉轴长度最长的元素尺寸。其余情况下，无论元素尺寸是否设置，均拉伸到容器尺寸。
+
+#### 解决方案
+
+- 场景一：使用onAreaChange监听组件的尺寸变化，把右边控件的高度赋值给左边控件的高度。
+  ```
+  @Entry
+  @Component
+  struct MyComponent {
+    @State bHeight: string = 'auto';
+  
+    build() {
+      Column() {
+        Row() {
+          Text('A')
+            .height(this.bHeight)
+            .backgroundColor('#5291FF');
+          Text('B 组件区域变化事件：组件区域变化事件指组件显示的尺寸、位置等发生变化时触发的事件。')
+            .height('auto')
+            .onAreaChange((oldValue: Area, newValue: Area) => {
+              console.info(`${oldValue}`);
+              this.bHeight = `${newValue.height}`;
+            })
+            .backgroundColor('#61CFBE');
+        }
+        .width('90%')
+        .height('auto');
+      }
+      .height('100%')
+      .width('100%')
+      .justifyContent(FlexAlign.Center);
+    }
+  }
+  ```
+- 场景二：设置Flex水平布局，交叉轴对齐方式为Stretch。可参考示例容器组件设置交叉轴对齐。

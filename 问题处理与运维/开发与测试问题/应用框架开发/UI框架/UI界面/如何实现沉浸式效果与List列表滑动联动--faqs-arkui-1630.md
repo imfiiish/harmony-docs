@@ -1,0 +1,137 @@
+---
+title: "如何实现沉浸式效果与List列表滑动联动"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-1630
+fileName: faqs-arkui-1630
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > UI界面"
+updated: "2026-10-27 03:21:02"
+---
+# 如何实现沉浸式效果与List列表滑动联动
+
+#### 问题现象
+
+如何实现List列表的滑动联动页面沉浸式效果？在进入页面时，页面的状态栏处于沉浸式状态，向上滑动时逐渐修改透明度将状态栏的沉浸式效果关闭。
+
+#### 效果预览
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/33/v3/21ZKkXIqQfOM2d7xsB6Yaw/zh-cn_image_0000002628617582.gif?HW-CC-KV=V1&HW-CC-Date=20261205T121427Z&HW-CC-Expire=31536000000&HW-CC-Sign=4C1AE3A73422EF24B67A85A5E2C34C6DE8E2572B4E281F44BDCAED70DC1A1E38)
+
+#### 背景知识
+
+- 沉浸式模式通常指让应用的界面更加专注于内容，不希望用户被无关元素干扰。在移动端应用中，全屏窗口元素包括状态栏、应用界面和导航栏，沉浸式页面开发常通过将应用页面延伸到状态栏和导航栏的方式，来达到以下目的：使页面和避让区域的色调统一，为用户提供更好的视觉体验。最大程度利用屏幕可视区域，使页面获得更大的布局空间。提供完全沉浸的体验，让用户沉浸其中，不被其他事物所干扰。
+- onReachStart方法在列表到达起始位置时触发。List初始化时如果initialIndex为0会触发一次，List滚动到起始位置时触发一次。
+- onWillScroll方法为滚动事件回调，滚动组件滚动前触发。可以通过该回调返回值指定滚动组件将要滚动的偏移。
+
+#### 解决方案
+
+1. 设置组件的expandSafeArea属性，扩展组件的安全区域到状态栏和导航栏，从而实现沉浸式。
+2. 渐变效果的实现：onReachStart事件在滚动开始时，将opacityNum设为0，使背景透明。onWillScroll事件在滚动过程中，更新scrollSum并计算opacityNum。opacityNum的值为scrollSum/200，确保其在0到1之间。当scrollSum超过200时，opacityNum保持在1，背景颜色不再变化。
+
+示例代码如下：
+
+```
+import display from '@ohos.display';
+import { window } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
+
+@Entry
+@Component
+struct TabTopScroll {
+  arr: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  @State opacityNum: number = 0;
+  scrollSum: number = 0;
+  @State safeTopHeight: number = 0;
+  uiContext = this.getUIContext();
+
+  aboutToAppear(): void {
+    let type = window.AvoidAreaType.TYPE_SYSTEM;
+    try {
+      window.getLastWindow(this.uiContext?.getHostContext(), (err: BusinessError, windowClass) => {
+        const errCode: number = err.code;
+        if (errCode) {
+          console.error(`Failed to obtain the top window. Cause code: ${err.code}, message: ${err.message}`);
+          return;
+        }
+        let avoidArea = windowClass.getWindowAvoidArea(type);
+        let screenInfo = display.getDefaultDisplaySync();
+        this.safeTopHeight = avoidArea.topRect.height / screenInfo.densityPixels;
+      });
+    } catch (exception) {
+      console.error(`Failed to obtain the top window. Cause code: ${exception.code}, message: ${exception.message}`);
+    }
+  }
+
+  build() {
+    Column() {
+      Flex() {
+      }
+      .padding({
+        left: 10,
+        right: 10,
+        bottom: this.safeTopHeight,
+        top: 10
+      })
+      .width('100%')
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      .backgroundColor(`rgba(70,130,180,${this.opacityNum >= 1 ? 1 : this.opacityNum})`)
+      .position({ x: 0, y: 0 })
+      .height(66 + this.safeTopHeight)
+      .zIndex(99);
+
+      Column() {
+        this.listControllerBuilder();
+      }
+      .translate({
+        y: -(this.safeTopHeight + 5)
+      })
+      .width('100%')
+      .backgroundColor('#F1F3F5')
+      .height(`calc(100% + ${this.safeTopHeight + 5}vp)`);
+    }
+    .width('100%')
+    .height('100%');
+  }
+
+  @Builder
+  listControllerBuilder() {
+    List({ space: 20, initialIndex: 0 }) {
+      ListItem() {
+        Image($r('app.media.mountain')) // 此处'mountain'仅作示例，请开发者自行替换。
+          .height(300)
+          .width('100%');
+      };
+
+      ForEach(this.arr, (item: number) => {
+        ListItem() {
+          Text('' + item)
+            .margin({ left: '5%' })
+            .width('90%')
+            .height(100)
+            .fontSize(16)
+            .textAlign(TextAlign.Center)
+            .borderRadius(10)
+            .backgroundColor(0xFFFFFF);
+        }
+        .align(Alignment.Center);
+      }, (item: string) => item);
+    }
+    .onReachStart(() => {
+      this.opacityNum = 0;
+    })
+    .onWillScroll((scrollOffset: number) => {
+      this.scrollSum += scrollOffset;
+      this.opacityNum = this.scrollSum / 200;
+    })
+    .listDirection(Axis.Vertical) // 排列方向
+    .scrollBar(BarState.Off)
+    .friction(0.6)
+    .chainAnimation(false)
+    .edgeEffect(EdgeEffect.Spring) // 配合EdgeEffect.Spring可以触发list回弹效果
+    .nestedScroll({
+      scrollForward: NestedScrollMode.PARENT_FIRST,
+      scrollBackward: NestedScrollMode.SELF_FIRST
+    })
+    .width('100%');
+  }
+}
+```

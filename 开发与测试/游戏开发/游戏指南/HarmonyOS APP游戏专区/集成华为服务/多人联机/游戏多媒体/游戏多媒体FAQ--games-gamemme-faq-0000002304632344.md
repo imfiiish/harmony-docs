@@ -1,0 +1,39 @@
+---
+title: "游戏多媒体FAQ"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-games/games-gamemme-faq-0000002304632344
+fileName: games-gamemme-faq-0000002304632344
+lang: cn
+section: "开发与测试 > 游戏开发 > 游戏指南 > HarmonyOS APP游戏专区 > 集成华为服务 > 多人联机 > 游戏多媒体"
+updated: "2026-10-26 08:59:02"
+---
+# 游戏多媒体FAQ
+
+#### 游戏多媒体服务支持个人开发者吗？
+
+支持。
+
+#### 房间数是否有限制？
+
+目前，一个玩家最多支持同时创建和加入5个语音房间。
+
+#### 游戏多媒体SDK需要访问的域名有哪些？
+
+- https域名：
+  - nsp-contentcenter-content-p02-drcn.obs.cn-north-2.myhuaweicloud.cn
+  - contentcenter-vali-drcn.dbankcdn.cn
+  - gmme-drcn.game.dbankcloud.cn
+  - connect-drcn.hispace.dbankcloud.cn
+  - grs.dbankcloud.com
+  - grs.dbankcloud.cn
+  - metrics1-drcn.dt.dbankcloud.cn
+  - h5hosting.dbankcdn.com
+  - dnkeeper.platform.dbankcloud.cn
+  - ml-api-drcn.ai.dbankcloud.cn/v1/asr/short
+- wss域名：
+  - ep-grtm-east-3-drcn.game.dbankcloud.cn
+  - ep-grtm-east-3-drcn.game.dbankcloud.com（备用域名，选配）
+  - grayep-grtm-drcn.game.dbankcloud.cn
+  - grayep-grtm-drcn.game.dbankcloud.com（备用域名，选配）
+  - ep-grtm-drcn.game.dbankcloud.cn
+  - ep-grtm-drcn.game.dbankcloud.com（备用域名，选配）
+  - ml-api-drcn.ai.dbankcloud.cn/v1/rasr/short

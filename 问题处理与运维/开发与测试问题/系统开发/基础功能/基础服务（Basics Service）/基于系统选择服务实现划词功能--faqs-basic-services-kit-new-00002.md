@@ -1,0 +1,23 @@
+---
+title: "基于系统选择服务实现划词功能"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-basic-services-kit-new-00002
+fileName: faqs-basic-services-kit-new-00002
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 系统开发 > 基础功能 > 基础服务（Basics Service）"
+updated: "2026-10-27 03:22:29"
+---
+# 基于系统选择服务实现划词功能
+
+#### 问题现象
+
+应用需要实现划词功能（用鼠标选择文字的界面），当前未实现该功能影响使用翻译的效率。
+
+#### 背景知识
+
+划词功能可以通过系统提供的Selection Services（选择服务）来实现，开发者可以通过该服务在文本被选中时展示自定义菜单并处理选中的文本。
+
+#### 解决方案
+
+接入Selection Services实现划词功能：
+
+参考[Selection Services应用开发指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/selection-services-application-guide)进行接入，配置自定义的选择菜单，并在回调中获取用户选中的文本内容，从而实现划词翻译功能。

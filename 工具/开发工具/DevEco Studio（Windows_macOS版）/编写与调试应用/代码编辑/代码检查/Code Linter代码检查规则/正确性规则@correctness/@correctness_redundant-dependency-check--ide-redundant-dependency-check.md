@@ -1,0 +1,46 @@
+---
+title: "@correctness/redundant-dependency-check"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-redundant-dependency-check
+fileName: ide-redundant-dependency-check
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 编写与调试应用 > 代码编辑 > 代码检查 > Code Linter代码检查规则 > 正确性规则@correctness"
+updated: "2026-11-28 01:34:48"
+---
+# @correctness/redundant-dependency-check
+
+建议删除冗余的依赖配置。冗余依赖会增加加载和解析时间，影响代码质量。
+
+#### 规则配置
+
+```
+// code-linter.json5
+{
+  "rules": {
+    "@correctness/redundant-dependency-check": "suggestion"
+  }
+}
+```
+
+#### 选项
+
+该规则无需配置选项。
+
+#### 正例
+
+1. 在entry下的oh-package.json5文件中配置了a、b、c三个依赖，entry/src/main/ets中的文件中全部导入。
+
+2. 在工程级的oh-package.json5文件中配置了a、b、c三个依赖，整个工程全部导入。
+
+#### 反例
+
+1. 在entry下的oh-package.json5文件中配置了a、b、c三个依赖，但entry/src/main/ets中的文件中只导入了a和b两个依赖。
+
+2. 在工程级的oh-package.json5文件中配置了a、b、c三个依赖，但整个工程只导入了a,b两个依赖。
+
+#### 规则集
+
+```
+plugin:@correctness/all
+```
+
+Code Linter代码检查规则的配置指导请参考[Code Linter代码检查（ArkTS/TS）](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-code-linter)。

@@ -1,0 +1,229 @@
+---
+title: "运维分析"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-operation-and-services
+fileName: ide-operation-and-services
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 发布应用"
+updated: "2026-11-28 01:32:27"
+---
+# 运维分析
+
+DevEco Studio支持对已发布上架的应用在使用过程中出现的崩溃、应用冻屏、OOM、资源泄漏等问题进行定位分析，以及查看崩溃、卡顿、丢帧、能耗等异常问题的趋势和分布情况。
+
+#### 使用约束
+
+该功能仅支持中国境内（香港特别行政区、澳门特别行政区、中国台湾除外）。
+
+#### 页面布局
+
+在DevEco Studio菜单栏点击**View > Tool Windows > Operation Analyzer**，进入运维服务页面。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/bb/v3/WWVb2U5WTH-Q1TLBvvaolw/zh-cn_image_0000002821743765.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=AAC8A00FFAEE60758CF5DC881C0893A1BC3544FEFE5AF98A9C5024C4AA0CCD2B)
+
+点击**Add account**按钮，登录华为账号并授权后，可以查看当前账号下应用异常情况。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b5/v3/inDG1YGxTAOS-fz_pDik8g/zh-cn_image_0000002821743737.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=916DFB670B9D61F6530645DB26936256837712ABB68F6E29E80652E4468F027B)
+
+当前页面共分为两个部分。页面左侧为菜单栏，右侧为数据内容展示区：
+
+1. 菜单栏：
+  1. 1号区域：可选择当前账号下存在的应用。
+  2. 2号区域：Reports区域展示Crash，OOM，APP Freeze，Resource Leak数据详情，用于定位具体问题。
+  3. 3号区域：Metrics区域展示Crash，Frame Loss，Launch，Battery Usage异常数据的变化趋势。
+2. 内容展示区顶部可选择配置项包含：
+  1. 时间：通过时间维度过滤当天到最近一个月的异常情况和数据。
+  2. 应用版本：当前存在异常数据的应用版本。
+  3. 系统版本：当前存在异常数据的系统版本。
+  4. 设备类型：展示当前应用支持的设备类型。
+  5. 手机型号：当前存在异常数据的手机型号。
+  6. 发布类型：当前系统的发布类型。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c2/v3/E4x2B-m0Sqe4R5QwBsdsbw/zh-cn_image_0000002821823743.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=338F55B255AE24FD4606B348E790254018AFD71DE358A4FBE1927D4A623D2A8D)
+
+#### Reports
+
+#### Crash分析
+
+**26.0.0及以上版本**
+
+展示崩溃详情。Stack Info页签展示崩溃的堆栈日志信息，支持堆栈还原，并可跳转到具体的代码行查找问题。Context Data页签展示崩溃的现场数据。Symbol Table页签支持上传符号表到云端和关联本地符号表。
+
+- 1号区域：展示崩溃问题列表。
+- 2号区域：从上到下，从左到右依次显示问题特征id、故障指纹、设备型号、系统版本、事件发生时间、应用版本号、构建号。
+- 3号区域：可以通过故障指纹搜索具体的某个崩溃事件。
+- 4号区域：点击可以关闭该问题，关闭后按钮置灰，但是该问题不会删除。
+- 5号区域：当前选中的问题有多个不同的异常点，通过分页切换具体定位。
+- 6号区域：上半部分可以通过切换应用版本/设备型号/系统版本来查看崩溃发生的分布情况，下半部分显示该崩溃事件的可能原因和最佳实践链接。
+- 7号区域：展示崩溃事件详情页，请查看下文说明。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/fb/v3/hBtkAEN1Q42FKCCyAKVo6Q/zh-cn_image_0000002821743769.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=E2A81051CE0BE94866C82B469FDC45DA63DE438801689B76321CB7BDFEEBEC53)
+
+- Stack Info：展示崩溃的堆栈日志信息，支持堆栈还原，并可跳转到具体的代码行查找问题。
+  - Raw Stack：展示崩溃的原始堆栈信息，其中蓝色圆点代表系统栈，绿色圆点代表应用栈。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/bc/v3/gFdFCPE5TxCvOdLpZAqlKw/zh-cn_image_0000002792863826.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=C6739A3D35676273BCC5D537EDB5404BDC333D61A129A8A550E66ECC4BDFFC1C)
+  - Symbolicated Stack：展示还原后的堆栈信息，堆栈还原需要先关联本地符号表或将符号表上传到云端进行解析，上传后符号表信息会在Symbol Table页签中显示。关联本地符号表或上传到云端成功解析还原后，如下图所示：
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e9/v3/flk62kSzRSOb_2qdltV5zQ/zh-cn_image_0000002793023796.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=A4083908F827704BE9C6A0F01D4E435DF84048BC3E7B4B3612D19F1743226A67)
+    堆栈还原后，点击右上角的**Select related project**，关联堆栈对应的工程，即可通过堆栈中的超链接跳转到对应的源码。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/cc/v3/Ihs96Q0nRfm2P5EJn-UIOg/zh-cn_image_0000002792863836.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=F73F00EF744B7A2929B2D198A8664CC349AEA6711BBC447208DCA3C22D78C2E7)
+- Context Data：崩溃的现场数据，展示栈地址空间、寄存器信息、FD信息、页面跟踪信息。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3b/v3/mUF4-2jhRF-dPUmw17VV_A/zh-cn_image_0000002821823753.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=4A5FF52448CC987241CB8099BB1814B6AFAF3AA73F08D8B0744D5595F00F39C5)
+- Symbol Table：展示云端的符号表和本地关联的符号表信息，此处也支持上传符号表到云端和关联本地符号表。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/90/v3/1jI1xG9tSpa1vg9WeN6bcw/zh-cn_image_0000002821743767.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=E489C9951150A342F824080F7CDF596BEC1DE80FF61DFB06CC69FC59EFDFC54B)
+
+**26.0.0以下版本**
+
+展示崩溃详情。Stack页签支持混淆的代码还原，并可跳转到具体的代码行查找问题。System load页签展示崩溃的CPU和内存信息。FaultLog页签展示崩溃的故障日志信息，添加符号表后支持还原日志的堆栈。
+
+- 1号区域：展示崩溃问题列表。
+- 2号区域：通过tab切换展示堆栈、系统内存的具体信息、故障日志信息。
+- 3号区域：当前选中的问题有多个不同的异常点，通过分页切换具体定位。
+- 4号区域：符号表配置按钮。点击按钮将当前选中的堆栈还原为原始代码，选中带有路径的代码行，然后可以点击最右侧的Open in project按钮跳转到应用中问题所在位置。
+- 5号区域：展示当前设备信息。
+- 6号区域：可以切换不同设备型号及时间段查看崩溃发生的分布情况。
+- 7号区域：展示崩溃日志的CPU以及内存信息。该功能从DevEco Studio 5.1.0 Release版本开始支持。
+- 8号区域：展示故障日志的所有信息。支持上传符号表后将现有堆栈信息还原为源码的堆栈。该功能从DevEco Studio 5.1.0 Release版本开始支持。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c2/v3/IGiGuNjWT9WVrbUBbttSSA/zh-cn_image_0000002792863846.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=79A80BA6B05FC0EBA255B5ECCADF309454CF5DDF3B76AB21509BAB18F90B3C68)
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/61/v3/3YY1dzWKRkmCJGmvrFUnpg/zh-cn_image_0000002793023798.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=469A8F7AD3638EC71ABF2C348E59C0674249A1DD705036500B153A42FDB7FE91)
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d2/v3/3cqun4wxTp-EdOKQET7yPQ/zh-cn_image_0000002821743755.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=950678638C9D994C2A595C8F15CBC9D6B4E8705959DD71B356A87F9A45E18E8F)
+
+#### OOM分析
+
+从26.0.0版本开始新增OOM，展示内存溢出详情。Stack Info页签展示内存溢出的堆栈日志信息，支持堆栈还原，并可跳转到具体的代码行查找问题。Context Data页签展示内存溢出的现场数据。Symbol Table页签支持上传符号表到云端和关联本地符号表。
+
+- 1号区域：展示内存泄漏问题列表。
+- 2号区域：从上到下，从左到右依次显示问题特征id、故障指纹、设备型号、系统版本、事件发生时间、应用版本号、构建号。
+- 3号区域：可以通过故障指纹搜索具体的某个内存泄漏事件。
+- 4号区域：点击可以关闭该问题，关闭后按钮置灰，但是该问题不会删除。
+- 5号区域：当前选中的问题有多个不同的异常点，通过分页切换具体定位。
+- 6号区域：上半部分可以通过切换应用版本/设备型号/系统版本来查看内存溢出发生的分布情况，下半部分显示该内存溢出事件的可能原因。
+- 7号区域：展示内存泄漏事件详情页，请查看下文说明。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3e/v3/b-Xz_bW0QOqnvPuM-0vMYg/zh-cn_image_0000002792863842.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=E6F790FF83F6FF191A788FA691A81A5824935F3FB4565974336CD8824FF4F062)
+
+- Stack Info：展示内存泄漏事件的堆栈信息，其中蓝色圆点代表系统栈，绿色圆点代表应用栈。支持堆栈还原，并可跳转到具体的代码行查找问题，具体操作方式请参考Crash堆栈还原。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/62/v3/M_2zoV_NQmarFBpkWv6yuA/zh-cn_image_0000002821743761.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=9807DD1AAF0FEC177F13B12FE8EE63150F9533AAE8886D2CAFBEA2C536FE7BFA)
+
+- Context Data：内存溢出的现场数据，展示页面跟踪信息。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d/v3/8atI2occQyqy0cF6a95CXQ/zh-cn_image_0000002793023816.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=8F6B141C2AB8D9F6FE178F66BEB8E9E883DF33C74D6ACEDFB8E06891AA0E876D)
+- Symbol Table：展示云端的符号表和本地关联的符号表信息，此处也支持上传符号表到云端和关联本地符号表。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/94/v3/VkhCfIqcR42xNtsK_0ry6g/zh-cn_image_0000002792863866.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=114F073F3192EDC64953311CA358F0383FA512E05EEA04B5786E35C3D88458F9)
+
+#### APP Freeze分析
+
+从26.0.0版本开始新增APP Freeze，展示应用冻屏详情。Evidence Chain页签展示应用冻屏的证据链信息，包括3s和6s的主线程堆栈信息。Context Data页签展示应用冻屏的现场数据。Sampled Stack Logs页签展示采样栈的原始和还原堆栈。Symbol Table页签支持上传符号表到云端和关联本地符号表。
+
+- 1号区域：展示应用冻屏问题列表，支持按功能列表和耗时函数筛选排序。
+- 2号区域：从上到下，从左到右依次显示问题特征id、故障指纹、设备型号、系统版本、事件发生时间、应用版本号、构建号。
+- 3号区域：可以通过故障指纹搜索具体的某个应用冻屏事件。
+- 4号区域：点击可以关闭该问题，关闭后按钮置灰，但是该问题不会删除。
+- 5号区域：当前选中的问题有多个不同的异常点，通过分页切换具体定位。
+- 6号区域：上半部分可以通过切换应用版本/设备型号/系统版本来查看应用冻屏发生的分布情况，下半部分显示该应用冻屏事件的可能原因。
+- 7号区域：展示应用冻屏事件详情页，请查看下文说明。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/ff/v3/JQi8PT-0QlKGlFahi6_lAQ/zh-cn_image_0000002821743731.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=DB92C88CC98AFAC182B7999045377CA57DE08AD5FA44CC1ADFF0CEAB9ADCD49F)
+
+不同的冻屏类型对应的详情页存在差异，此处以THREAD_BLOCK_6S为例。
+
+- Evidence Chain：展示该应用冻屏事件的证据链信息，包括3s和6s的主线程堆栈信息，其中蓝色圆点代表系统栈，绿色圆点代表应用栈。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/57/v3/EeJtxUWtRRaG8lbYr0ezbQ/zh-cn_image_0000002821823763.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=71212A39E41BB6048E9D6431FE2FBDB7207050CFE21A51439DC2C07CF78A080B)
+- Context Data：展示该应用冻屏事件的现场数据信息，包括堆栈信息（原始堆栈和还原堆栈，堆栈还原方法请参考Crash堆栈还原）、CPU信息、内存信息、热档位信息、页面跟踪信息。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/08/v3/TjBCcHLxQSWv4f9meI4iQQ/zh-cn_image_0000002792863852.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=341188A7CD07D109033E967A001B8F61BEB39D0293B1C33BAC51BD26926FBA22)
+- Sampled Stack Logs：展示该应用冻屏事件的采样栈日志信息，包括原始堆栈和还原堆栈。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/90/v3/AKAi186kQ--fnHYwcBFEjA/zh-cn_image_0000002821823739.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=9323B399F127D77BD62AE2E1050DD9DDA973E610CBCFE1A78600D41408887C4A)
+- Symbol Table：展示云端的符号表和本地关联的符号表信息，此处也支持上传符号表到云端和关联本地符号表。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/2a/v3/kM0NsVTrRgud4jv3N5IB5g/zh-cn_image_0000002792863864.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=FE0F9335A8B388B561492A55A5C509AF0C54EE18F533CF7FBE3716B120248871)
+
+#### Resource Leak分析
+
+从26.0.0版本开始新增Resource Leak，展示资源泄漏详情。Evidence Chain页签展示资源泄漏的证据链信息，包括主泄漏堆块和次泄漏堆块，每个泄漏堆块下又包含主泄漏方法和次泄漏方法。Context Data页签展示资源泄漏的现场数据。Symbol Table页签支持上传符号表到云端和关联本地符号表。
+
+- 1号区域：展示资源泄漏问题列表，支持按Top问题和ArkTS泄漏对象聚合筛选排序。
+- 2号区域：从上到下，从左到右依次显示问题特征id、灰度任务id、设备型号、系统版本、事件发生时间、应用版本号、构建号。
+- 3号区域：可以通过灰度任务id搜索具体的某个资源泄漏事件。
+- 4号区域：点击可以关闭该问题，关闭后按钮置灰，但是该问题不会删除。
+- 5号区域：当前选中的问题有多个不同的异常点，通过分页切换具体定位。
+- 6号区域：上半部分可以通过切换应用版本/设备型号/系统版本来查看资源泄漏发生的分布情况，下半部分显示该资源泄漏事件的可能原因。
+- 7号区域：展示资源泄漏事件详情页，请查看下文说明。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/ae/v3/27xHboywSrq5PLIirOQDbA/zh-cn_image_0000002792863854.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=C17E63EF2CFC34F5614896C71BB2FE1905EE11973F2C6D30EA3FF496D3E89560)
+
+不同的泄漏类型对应的详情页存在差异，此处以RSS_LEAK为例。
+
+- Evidence Chain：展示该资源泄漏事件的证据链信息，包括主泄漏堆块和次泄漏堆块，每个泄漏堆块下又包含主泄漏方法和次泄漏方法。每个泄漏方法下会显示堆栈分配详情、堆栈树分配、火焰树、原始/还原堆栈。
+  堆栈分配详情：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b0/v3/dIwNzXvUTsC4-jI8ZDNPrA/zh-cn_image_0000002793023790.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=17A5254934E19B48122D8DB0FDE395208BB5F25D6A0D0B7117BDF818A83A27D5)
+  堆栈树分配：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b3/v3/lmyhyxRaStKg1Idc_x-3eg/zh-cn_image_0000002793023802.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=F5AAC1CA67BD948FD19657F3BF5CE14520CE70459DC1B091C371FFF709B36B2C)
+  火焰树：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/bd/v3/nsI_XT6tTw2R53BByEtvXQ/zh-cn_image_0000002793023814.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=F91B57708414A85D472BB83270069C7B8AA2F1BE4061548DAF6445B27D3F77E5)
+  原始/还原堆栈（堆栈还原方法请参考[Crash堆栈还原](#li37692225178)）：
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e0/v3/21hgaiEASQCPdGjo-meiPw/zh-cn_image_0000002792863832.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=1768F04A0810A068937DD16B16596E8CB1938281446194CB36064AD885EFE92D)
+- Context Data：展示该资源泄漏事件的现场数据信息。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/11/v3/V4QG-EkjR7ikmYL_eJyyVQ/zh-cn_image_0000002792863862.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=50B3D2C1BBF9EF44D71051F9CC93C3A8B3288C23B1DA26348DBED8D8F7433000)
+- Symbol Table：展示云端的符号表和本地关联的符号表信息，此处也支持上传符号表到云端和关联本地符号表。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/f6/v3/xOMuwakAR2qT4HY5_8yf9w/zh-cn_image_0000002821823749.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=A5098ED0F1C9E4B42E543BC971F30A9CCDBE51ECECC9C83A29C1A57551CE9959)
+
+#### Metrics
+
+#### Crash分析
+
+展示应用崩溃次数和崩溃率情况。
+
+1号区域：通过tab页签可切换All，JsError（JavaScript崩溃错误），CppCrash（C++崩溃错误），OOM（内存导致的崩溃），ProcessKill（系统被强制终止），查看不同维度的崩溃次数、崩溃率进行分析。
+
+2号区域：通过柱状图展示不同维度在所有的崩溃异常中的占比。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/90/v3/HEwf7xiNSEya1hiaB5Xf3g/zh-cn_image_0000002821823737.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=BBFCCB5B889594B31D0AFAC5264F3E2A1643EA79D592EA0CEA84ADABC2A24EAA)
+
+ProcessKill将通过柱状图和饼图联动，点击柱状图，通过饼图展示具体某个时间段的ProcessKill的类型分布。
+
+#### Frame Loss分析
+
+对连续丢帧情况进行多维度统计，便于快速定位问题所在位置。
+
+1号区域：丢帧总览是统计最大维度的连续丢帧率。
+
+- <6：连续低于6帧的丢帧率。
+- 6-15：连续大于6帧，小于15帧的丢帧率。
+- >15：连续大于15帧的连续丢帧率。
+
+2号区域：按照Page，Scenes两个维度展示丢帧异常率TOP N的页面或者场景。点击饼图上的某个区域，将展示具体页面或者场景的连续丢帧率情况。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3f/v3/Vn53_79aT0uXnuRtwkKe4g/zh-cn_image_0000002793023808.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=ECEE02AF4075FE9804ACDFE356124727A51F56EB824C89E8127275C629564A84)
+
+#### Launch分析
+
+统计设备启动在不同维度的情况，帮助分析异常问题的分布情况。
+
+1号区域：通过页签可切换查看启动整体耗时（All）、冷启动（Cold Launch）耗时、热启动（Hot Launch）耗时。
+
+2号区域：通过折线图形式展示整体耗时趋势。以下图为例：
+
+- AVG表示当前时间节点下各启动阶段的平均耗时。
+- P50表示当前时间节点下，50%的启动阶段耗时低于纵坐标显示的579ms。
+- P75表示当前时间节点下，75%的启动阶段耗时低于纵坐标显示的582ms。
+- P90表示当前时间节点下，90%的启动阶段耗时低于纵坐标显示的585ms。
+- P99表示当前时间节点下，99%的启动阶段耗时低于纵坐标显示的585ms。
+
+柱状图展示耗时异常的上报量（Reported Quantity）。
+
+3号区域：展示各启动阶段的耗时，通过点击阶段名可查看各时间段具体耗时情况。
+
+4号区域：展示启动当前阶段在不同时间段的耗时趋势。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/25/v3/jnF4XYO1RFqNLng2Q_XB-g/zh-cn_image_0000002793023810.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=C51AC8B0D4D959A4859E40D81DE47BC70958800D7BB291D6C023965663973E7D)![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/63/v3/tiUvQBAxTcu53DpT6xKGnQ/zh-cn_image_0000002821823767.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=E0D0358F93B075A073C5D35835FCA34AA33D92253E945CEFCCBD7AB0B8E1980F)
+
+#### Battery Usage分析
+
+用于统计设备的总能耗以及前后台的能耗和耗电时长。
+
+1号区域：能耗概览。通过折线图展示总能耗，前台能耗，后台能耗。
+
+2号区域：展示前台能耗和耗电时长随Top 5设备器件分布情况。
+
+3号区域：展示后台能耗和耗电时长随Top 5设备器件分布情况。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/af/v3/Uqn1ZnWlTpOLukUd1ZzxOQ/zh-cn_image_0000002793023806.png?HW-CC-KV=V1&HW-CC-Date=20261205T121129Z&HW-CC-Expire=31536000000&HW-CC-Sign=5EAD142920C6FC5436DD3E8DBDBF9FC7B28BF9E3F3938E4ACB7A090D18C661AA)

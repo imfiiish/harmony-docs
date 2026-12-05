@@ -1,0 +1,68 @@
+---
+title: "页面和导航条区域的色调不一致"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-arkui-1120
+fileName: faqs-arkui-1120
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > 窗口管理"
+updated: "2026-10-27 10:01:19"
+---
+# 页面和导航条区域的色调不一致
+
+#### 问题现象
+
+应用未适配沉浸式显示，底部导航栏突兀。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/23/v3/oUXsM9tDTHi8Ix1rltrymQ/zh-cn_image_0000002675464354.png?HW-CC-KV=V1&HW-CC-Date=20261205T121424Z&HW-CC-Expire=31536000000&HW-CC-Sign=EE4937DE633DBFE71176AA4F5EDEF73E6FD9D8F0129CD890935615BCCAD5FAB9)
+
+#### 背景知识
+
+- 窗口全屏布局方案：通过setWindowLayoutFullScreen调整布局系统为全屏布局，界面元素延伸到状态栏和导航区域实现沉浸式效果。当不隐藏避让区时，通过接口查询状态栏和导航区域进行可交互元素避让处理，并设置状态栏或导航栏的颜色等属性与界面元素匹配；当隐藏避让区时，通过对应接口设置全屏布局。
+- setSpecificSystemBarEnabled：设置主窗口状态栏、底部导航区域的显示或隐藏，使用Promise异步回调。
+- setWindowSystemBarProperties：在全屏主窗口下用于设置窗口内导航栏和状态栏的属性。
+- SystemBarProperties：包括背景颜色、文字颜色、图标是否高亮和图标动画等属性，适配可以参考如何实现状态栏背景颜色沉浸。
+- expandSafeArea：允许开发者设置组件绘制内容突破安全区域的限制。
+
+#### 问题定位
+
+1. 全局搜索关键字setWindowLayoutFullScreen或expandSafeArea，查看应用页面是否设置为全屏模式。该页面使用setWindowLayoutFullScreen设置为全屏模式。
+  ```
+  aboutToAppear(): void {
+    window.getLastWindow(this.getUIContext().getHostContext())
+      .then(win => {
+        win.setWindowLayoutFullScreen(true); // 设置全屏
+      })
+  }
+  ```
+2. 全局搜索关键字setSpecificSystemBarEnabled，查看页面是否通过接口设置状态栏/导航栏的具体显示/隐藏状态。页面未使用setSpecificSystemBarEnabled方法对系统导航栏进行设置。
+3. 全局搜索关键字setWindowSystemBarProperties，查看页面是否设置状态栏导航栏样式。页面设置为导航栏背景色为白色。页面未使用setWindowSystemBarProperties对导航栏颜色等属性进行设置。
+
+#### 分析结论
+
+当应用调用setWindowLayoutFullScreen接口设置窗口全屏布局时，未使用setSpecificSystemBarEnabled方法对系统导航栏进行隐藏，也未使用setWindowSystemBarProperties将导航栏颜色等属性与界面元素进行匹配。
+
+#### 修改建议
+
+参考[沉浸式页面实现](https://developer.huawei.com/consumer/cn/doc/doccenter-multi-device/bpta-multi-device-window-immersive)实现页面沉浸式适配。
+
+若需单独控制状态栏或导航栏的显示与隐藏，可在EntryAbility的onWindowStageCreate生命周期回调中调用[setSpecificSystemBarEnabled](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-window-window#setspecificsystembarenabled11)接口进行设置：
+
+```
+import { window } from '@kit.ArkUI';
+
+onWindowStageCreate(windowStage: window.WindowStage): void {
+  let windowClass: window.Window = windowStage.getMainWindowSync();
+  if (!windowClass) {
+    console.info('windowClass is null');
+    return;
+  }
+  try {
+    windowClass.setSpecificSystemBarEnabled('status', false); // 隐藏状态栏
+    windowClass.setSpecificSystemBarEnabled('navigationIndicator', false); // 隐藏导航条
+  } catch (exception) {
+    console.error(`Failed to set specific system bar enabled. Cause: ${JSON.stringify(exception)}`);
+  }
+  windowStage.loadContent('pages/Index', (err) => {
+    // ...
+  });
+}
+```

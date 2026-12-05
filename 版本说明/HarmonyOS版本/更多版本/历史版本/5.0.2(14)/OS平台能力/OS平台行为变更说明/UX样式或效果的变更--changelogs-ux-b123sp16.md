@@ -1,0 +1,127 @@
+---
+title: "UX样式或效果的变更"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/changelogs-ux-b123sp16
+fileName: changelogs-ux-b123sp16
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 历史版本 > 5.0.2(14) > OS平台能力 > OS平台行为变更说明"
+updated: "2026-11-30 09:44:16"
+---
+# UX样式或效果的变更
+
+#### borderImage的outset属性按照实际的延伸距离来绘制边框向外扩展的效果
+
+**变更原因**
+
+borderImage中的边框外延距离（outset属性）在无需绘制的区域不会被绘制，这与预期行为不符。
+
+**变更影响**
+
+此变更已做版本隔离，变更仅在应用的targetSdkVersion设置为大于等于5.0.2(14)时生效。
+
+变更前：borderImage中的边框外延距离（outset属性）在无需绘制的区域不会被绘制。
+
+变更后：borderImage中的边框外延距离（outset属性）按照实际延伸距离进行绘制。
+
+**起始API Level**
+
+9
+
+**变更的接口/组件**
+
+[borderImage](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-universal-attributes-border-image#borderimage)中的outset属性。
+
+**适配指导**
+
+默认效果变更，应注意变更后的默认效果是否符合开发者预期，如不符合则应自定义修改效果控制变量以达到预期。
+
+#### Canvas使用toDataURL接口生成图片，对于带有透明度的图片，创建为“image/png”或“image/webp”格式时，其效果可能会发生变更
+
+**变更原因**
+
+变更前效果未达到预期。
+
+**变更影响**
+
+此变更已做版本隔离，变更仅在应用的targetSdkVersion设置为大于等于5.0.2(14)时生效。
+
+变更前：Canvas使用toDataURL接口生成图片，对于带有透明度的图片，创建为“image/png”或“image/webp”格式时，带透明度部分会与黑色背景混合，效果与原图有色差。
+
+变更后：Canvas使用toDataURL接口生成图片，对于带有透明度的图片，创建为“image/png”或“image/webp”格式时，变更为与原图一致。
+
+| 变更前 | 变更后 |
+| --- | --- |
+| ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/dd/v3/sfqddcweRoa8W8lpIkPpbQ/zh-cn_image_0000002300332856.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=C8C3EF946B5D54C5FAEBACF9E6114A82603C6770540766C28F667755A07ECBFE) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/87/v3/lLSHHZCvQG-tI0JDFSEEUw/zh-cn_image_0000002334332005.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=21E7B0737ADB9A1944B7EB7DD3F14621A177BBD5D4EED386F7AFA12C22DCE846) |
+
+**起始API Level**
+
+8
+
+**变更的接口/组件**
+
+Canvas组件的toDataURL接口。
+
+**适配指导**
+
+默认效果变更，但开发者需审视此变更是否对自身相关业务代码逻辑产生影响，若有影响需根据自身业务代码进行对应适配。示例代码详情请看[toDataURL接口示例](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-canvasrenderingcontext2d#todataurl)。
+
+#### bindSheet半模态面板视觉样式增加
+
+**变更原因**
+
+增强视觉效果。
+
+**变更影响**
+
+此变更已做版本隔离，变更仅在应用的targetSdkVersion设置为大于等于5.0.2(14)时生效。
+
+设备宽度在600-840vp间时，SheetOptions中的preferType设置为SheetType.POPUP，原先显示居中弹窗样式，现在显示跟手弹窗样式。
+
+API version 14及以后，设备宽度在600-840vp间时，默认显示居中弹窗样式，增加跟手弹窗样式。
+
+变更前：设备宽度在600-840vp间时，SheetOptions中的preferType设置为SheetType.POPUP，实际显示居中弹窗样式。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/87/v3/-gZSqyp1QxWzolmfNT172Q/zh-cn_image_0000002334372189.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=B475E9E6CF1D52EAE32E7A17DAC0A153CA170827FAA4C94A5E44379797CFB23E)
+
+变更后：设备宽度在600-840vp间时，SheetOptions中的preferType设置为SheetType.POPUP，实际显示跟手弹窗样式。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/6c/v3/pc40k5OvQXSRFGogfUrqhg/zh-cn_image_0000002334332009.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=7D79AE7566651E0AAC081963E6E65825B9E31E2D72F6B3933966D4252365B608)
+
+**起始API Level**
+
+11
+
+**变更的接口/组件**
+
+bindSheet半模态面板。
+
+**适配指导**
+
+设备宽度在600-840vp间时，如需显示跟手弹窗样式，则SheetOptions中的preferType设置为SheetType.POPUP；如需显示底部弹窗样式，则preferType设置为SheetType.BOTTOM；如需显示居中弹窗样式，则preferType设置为SheetType.CENTER或者不设置。
+
+#### bindSheet半模态面板标题与关闭按钮布局变更
+
+**变更原因**
+
+增强视觉效果。
+
+**变更影响**
+
+此变更已做版本隔离，变更仅在应用的targetSdkVersion设置为大于等于5.0.2(14)时生效。
+
+API version 14及以后，关闭按钮不显示时，关闭按钮区域放开限制给标题栏区域布局。
+
+变更前：关闭按钮不显示时，关闭按钮区域未放开限制给标题栏区域布局。
+
+变更后：关闭按钮不显示时，关闭按钮区域放开限制给标题栏区域布局。
+
+| 变更前 | 变更后 |
+| --- | --- |
+| ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a9/v3/eaXi5CWjR92ydnCUwwbaug/zh-cn_image_0000002300332860.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=BCE3671BA7187FCA1195E36F1BB8A0E990F406A88142B6364F119261D9A97FD9) | ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c1/v3/908YfmInQM6v-aZB5aipUg/zh-cn_image_0000002300492540.png?HW-CC-KV=V1&HW-CC-Date=20261205T121116Z&HW-CC-Expire=31536000000&HW-CC-Sign=8A1B5F8DCD27C248168DB172E485457BD9F97BBF6FA123524701D6D40464EABE) |
+
+**起始API Level**
+
+11
+
+**变更的接口/组件**
+
+showClose

@@ -1,0 +1,125 @@
+---
+title: "Hypium怎么在多台设备上并行执行测试用例"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-tools-faq/faqs-app-test-34
+fileName: faqs-app-test-34
+lang: cn
+section: "问题处理与运维 > 工具问题 > DevEco Studio > 应用测试"
+updated: "2026-10-27 03:15:02"
+---
+# Hypium怎么在多台设备上并行执行测试用例
+
+#### 问题现象
+
+以下两种自动化测试场景，如何实现：
+
+- 多份test.py在多台设备上测试不同的应用。
+- 一份test.py脚本，同时测试多台设备。
+
+#### 背景知识
+
+[DevEco Testing Hypium(以下简称Hypium)](https://developer.huawei.com/consumer/cn/doc/doccenter-testing/hypium-python-guidelines#section16890204264419)是HarmonyOS平台的UI自动化测试框架，支持开发者使用python语言为应用编写UI自动化测试脚本，提供**控件定位能力、模拟输入功能、多设备并行操作、生成用例执行报告**等功能。
+
+Hypium支持多设备并行执行测试用例，使用前先参考[安装向导](https://developer.huawei.com/consumer/cn/doc/doccenter-testing/hypium-python-guidelines#section191615399595)完成步骤1到步骤5的安装。
+
+#### 解决方案
+
+1. 场景一：多份test.py在多台设备上执行，新建多个main.py，通过main.py分别运行不同的test.py。
+  - user_config.xml配置并行设备的sn。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/93/v3/yKso0IafQdOyPoeBdJr1HQ/zh-cn_image_0000002658928845.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=369555381237914F1CF120F0DBDA12A1AE4B3A713202833073B12E0B31641FD4)
+  - 配置用例的json文件。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/89/v3/xvwP4kpwREyX4v_QOyU0nw/zh-cn_image_0000002628409636.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=B6BB5E3D6B1B1ED399E723811EDB2BD6684B2C7A182AF08972B451A294CC221E)
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/4a/v3/wGqtXCdIQSqWYhlnXtuR2g/zh-cn_image_0000002658808895.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=07D5CFEC5CB9161B623BD71D2937768E9A9CBD7F941B226837E6CF3EA82F6CFB)
+  - 新建main2.py，配置main和main2，对应不同用例和设备。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a5/v3/D9IvgoA8R2KCcep-wLwO7w/zh-cn_image_0000002628569530.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=1EFC96A989568C840DF5456D8D59365FBF81848A40C678B62A3CABFE93D9DB46)
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e2/v3/foufYBWXTy2QWVZzAhvULA/zh-cn_image_0000002658928855.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=367FEF0CC04E7247C8862D898E8DDCFB3A4843976EBFB6E83D2F0548B1F95866)
+  - 运行main.py和main2.py。
+2. 场景二：单用例在多设备上执行。
+  - 新建项目时，点击左侧的DevEco Testing Hypium，选择双设备。或者用例里使用device1、device2区分设备。（如果大于2台设备，可以继续新增，如device3）
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b7/v3/FaTgiRSGTmSFi2McZMLw4w/zh-cn_image_0000002628409640.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=AC4B24445B0A08863DBCCEBEC108AA66D5D1BE3C86F59CF784B5D0F73AB21195)
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/a1/v3/cF3SC582SBSWkoc11ZXr-w/zh-cn_image_0000002658808899.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=DEA4975C0457CCF28C036907492FBFBFDF7978E16C93488BDB60B5714EECDF3B)
+  - 用例里面步骤分别对应不同设备（device1、device2）。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c5/v3/sBddAfvvSlOqIug6wvbr5A/zh-cn_image_0000002628569532.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=E38CD76CF389899FCAF3C3503AFC957F85CC3C7320CF09C6307FC9A176618205)
+  - user_config.xml配置并行设备的sn。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/3/v3/xS5AF468TtGhNRdVBWBdcA/zh-cn_image_0000002658928857.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=1925D086132986BC26F55C34B34841BD54D8BD3AC388EB13CECA7A3EFB97A222)
+  - 修改用例的json文件，增加设备（如果是新建项目选择双设备，默认已经配置2台设备）。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/c8/v3/i8ctzw53SpKN8SXeCGW0_g/zh-cn_image_0000002628409642.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=364999D5134FC1F504279EEF915D6CE646044E7A93083D6270C760E1D053EF6C)
+  - 配置main.py文件，指定运行设备sn号。
+    ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/8e/v3/cOAbRD7tSaqz0MGsPuBtvQ/zh-cn_image_0000002658808903.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=FDEAB3B7B3C64975E842C0A0C6174C16C524CD26CA20195DA13E3997735F10C2)
+  - 运行main文件。
+
+#### 常见FAQ
+
+Q：UiViewer如何实现多设备的连接和切换？
+
+A：UiViewer最多支持同时对两个设备进行投屏，选中想连接的设备，设备编号一个设置为dev1，另外一个设置为dev2，点击确定，即可进行两个设备的投屏。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e5/v3/kA_HLXqUTgOj4mjIE89b3g/zh-cn_image_0000002628569536.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=35523A57AF4C660C360092CB6E25FA524CF546CD47350E27F7146259373913F2)
+
+如果要进行设备切换，点击右上角的设备切换，回到设备选择页面，重新进行选择即可。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/6c/v3/-9iATzpIQiCR6rO4WUji-Q/zh-cn_image_0000002658928861.png?HW-CC-KV=V1&HW-CC-Date=20261205T121405Z&HW-CC-Expire=31536000000&HW-CC-Sign=14C3F5EB75F20FDD454EB8B662F6BAB63A70DF129605E1200F09E2898FB432ED)
+
+Q：如何测试不同的应用。
+
+A：Hypium测试的对象是设备，而不是指定应用。针对特定应用的测试，可以编写测试用例，通过start_app打开指定应用，再执行对应的用例。
+
+Q：Hypium是否支持选定模拟器进行测试？
+
+A：支持，不管是模拟器还是真机，在user_config.xml指定设备的sn即可。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<user_config>
+    <environment>
+        <!-- type: 设备连接方式,usb-hdc表示使用hdc命令控制设备(默认) -->
+        <device type="usb-hdc">
+            <!-- ip: 远端设备地址,ip和port为空时使用本地设备,非空时使用远端设备 -->
+            <ip></ip> 
+            <!-- port: 远端设备端口号 -->
+            <port></port> 
+            <!-- sn: 设备SN号列表,SN之间用分号";"分隔,sn字段为空时使用所有本地设备,非空时使用指定的sn设备 -->
+            <sn></sn> 
+        </device>
+    </environment>
+    <testcases>
+        <!-- 指定测试用例目录，为空则默认设置为当前项目下的testcase文件夹 -->
+        <dir></dir>
+    </testcases>
+    <resource>
+        <!-- 指定资源目录，为空则默认设置为当前项目下的resource文件夹 -->
+        <dir></dir>
+    </resource>
+    <!-- 默认为INFO，如需更详细信息可设置为DEBUG -->
+    <loglevel>DEBUG</loglevel>
+    <devicelog>
+        <!--在测试用例结束后额外后拉取以下路径的日志到报告下-->
+        <dir>/data/log/tee;/data/log/test</dir>
+        <!--控制hilog日志等级，默认值为INFO-->
+        <loglevel>DEBUG</loglevel>    
+        <!--控制是否在拉取日志后设备端的日志，默认值为true-->
+        <clear></clear>                
+        <!--控制是否抓取设备日志，默认值为ON，OFF时候上述两个标签不生效-->
+        <enable>ON</enable>            
+    </devicelog>
+</user_config>
+```
+
+Q：Hypium是否支持不输出日志？
+
+A：框架会进行正常的日志打印，并会在测试工程的reports目录或者指定目录生成日志。但可以通过user_config.xml把日志等级调到最高（ERROR），并把设备日志关掉，从而减少报告内容。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<user_config>
+    <environment>
+        <device type="usb-hdc">
+            <sn></sn>
+        </device>
+    </environment>
+    <testcases>
+        <dir></dir>
+    </testcases>
+    <loglevel>ERROR</loglevel>
+    <devicelog>OFF</devicelog>
+</user_config>
+```

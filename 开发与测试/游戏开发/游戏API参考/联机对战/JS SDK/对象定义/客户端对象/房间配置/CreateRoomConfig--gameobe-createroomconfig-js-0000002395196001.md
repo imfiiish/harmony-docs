@@ -1,0 +1,25 @@
+---
+title: "CreateRoomConfig"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-games/gameobe-createroomconfig-js-0000002395196001
+fileName: gameobe-createroomconfig-js-0000002395196001
+lang: cn
+section: "开发与测试 > 游戏开发 > 游戏API参考 > 联机对战 > JS SDK > 对象定义 > 客户端对象 > 房间配置"
+updated: "2026-10-26 08:59:41"
+---
+# CreateRoomConfig
+
+| Interface Info |
+| --- |
+| export interface CreateRoomConfig 创建房间参数配置。 |
+
+#### Property Summary
+
+| Name | Type | Mandatory/Optional | Description |
+| --- | --- | --- | --- |
+| maxPlayers | number | Mandatory | 房间最大支持人数，取值范围为[1, 100]。 |
+| isPrivate | number | Optional | 房间是否私有。 0：公开1：私有 默认值为0。 |
+| isLock | number | Optional | 房间是否锁定，锁定状态的房间允许查询获取，但不允许加入。 0：非锁定1：锁定 默认值为0。 |
+| roomType | string | Optional | 房间类型。 |
+| roomName | string | Optional | 房间名称，长度不超过64个字符。 |
+| matchParams | Record<string, string> | Optional | 自定义匹配参数，JSON对象格式，最多支持5条匹配规则。 |
+| customRoomProperties | string | Optional | 自定义房间属性，最大支持2048个字符。 |

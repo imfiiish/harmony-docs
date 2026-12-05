@@ -1,0 +1,73 @@
+---
+title: "隐私保护能力"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-architecture/standard-privacy-deregister
+fileName: standard-privacy-deregister
+lang: cn
+section: "开发与测试 > 方案设计 > 应用体验建议 > 应用安全隐私体验建议 > 隐私"
+updated: "2026-11-27 03:12:01"
+---
+# 隐私保护能力
+
+|  |  |
+| --- | --- |
+| 描述 | 访问图库时应合理使用Picker替代权限使用。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，儿童表 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用Picker选择媒体库资源](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/photoaccesshelper-photoviewpicker) |
+
+|  |  |
+| --- | --- |
+| 描述 | 访问相机时合理使用Picker替代权限使用。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，儿童表 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用Picker拍照和录像](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/camera-picker) |
+
+|  |  |
+| --- | --- |
+| 描述 | 访问文件时合理使用Picker替代权限使用。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用Picker选择文档](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/select-user-file#选择文档类文件) |
+
+|  |  |
+| --- | --- |
+| 描述 | 访问联系人时合理使用Picker替代权限使用。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用Picker选择联系人](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/contacts-intro#使用picker选择联系人) |
+
+|  |  |
+| --- | --- |
+| 描述 | 合理使用系统保存控件替代权限保存图片。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴，轻量级智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用保存控件保存媒体库资源](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/savebutton) |
+
+|  |  |
+| --- | --- |
+| 描述 | 访问音频文件合理使用picker替代权限使用。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [使用Picker选择音频](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/select-user-file#选择音频类文件) |
+
+|  |  |
+| --- | --- |
+| 描述 | 身份认证场景使用统一身份认证控件。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [用户身份认证开发指导](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/start-authentication#统一用户认证控件介绍) |
+
+|  |  |
+| --- | --- |
+| 描述 | 应用登录场景使用密码保险箱。 |
+| 类型 | 建议 |
+| 适用设备 | 手机，平板，PC/2in1，智慧屏，车机，智能穿戴 |
+| 应用形态适用性 | 鸿蒙应用，鸿蒙元服务 |
+| 说明 | [应用接入密码保险箱指导](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/passwordvault-apps) |

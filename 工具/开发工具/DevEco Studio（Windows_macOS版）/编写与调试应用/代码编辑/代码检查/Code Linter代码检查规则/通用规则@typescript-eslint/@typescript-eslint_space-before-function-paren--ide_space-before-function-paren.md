@@ -1,0 +1,55 @@
+---
+title: "@typescript-eslint/space-before-function-paren"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide_space-before-function-paren
+fileName: ide_space-before-function-paren
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 编写与调试应用 > 代码编辑 > 代码检查 > Code Linter代码检查规则 > 通用规则@typescript-eslint"
+updated: "2026-11-28 01:34:50"
+---
+# @typescript-eslint/space-before-function-paren
+
+强制在函数名和括号之间保持一致的空格风格。
+
+- 该规则默认要求函数名和括号间有空格。如需修改请参考选项。
+- 该规则建议在对.ts文件进行检查时使用。如需检查.ets文件，建议使用@hw-stylistic/space-before-function-paren。
+
+#### 规则配置
+
+```
+// code-linter.json5
+{
+  "rules": {
+    "@typescript-eslint/space-before-function-paren": "error"
+  }
+}
+```
+
+#### 选项
+
+详情请参考[@typescript-eslint/space-before-function-paren选项](https://eslint.nodejs.cn/docs/rules/space-before-function-paren#选项)。
+
+#### 正例
+
+```
+// 默认foo和(之间需要一个空格
+export function foo () {
+  // ...
+}
+```
+
+#### 反例
+
+```
+// 默认foo和(之间需要一个空格
+export function foo() {
+  // ...
+}
+```
+
+#### 规则集
+
+```
+plugin:@typescript-eslint/all
+```
+
+Code Linter代码检查规则的配置指导请参考[Code Linter代码检查（ArkTS/TS）](https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-code-linter)。

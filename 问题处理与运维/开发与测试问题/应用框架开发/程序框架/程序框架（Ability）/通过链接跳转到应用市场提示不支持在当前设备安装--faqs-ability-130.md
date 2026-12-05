@@ -1,0 +1,85 @@
+---
+title: "通过链接跳转到应用市场提示不支持在当前设备安装"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-ability-130
+fileName: faqs-ability-130
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > 程序框架 > 程序框架（Ability）"
+updated: "2026-10-27 03:20:38"
+---
+# 通过链接跳转到应用市场提示不支持在当前设备安装
+
+#### 问题现象
+
+点击链接跳转至应用市场后，提示“不支持在当前设备安装”，无法完成应用的下载和安装操作。
+
+#### 背景知识
+
+- 隐式Want：在启动目标应用组件时，调用方传入的Want参数中未指定abilityName，称为隐式Want。
+- 拉起系统应用AppGallery Kit提供了loadProduct()接口，支持直接跳转应用详情页；也可以通过startAbility()隐式拉起应用市场详情页。详见应用详情页展示。
+- DeepLinking：采用Deep Linking进行跳转时，系统会根据接口中传入的uri信息，在本地已安装的应用中寻找到符合条件的应用并进行拉起。当匹配到多个应用时，会拉起应用选择框。
+  ```
+  store: // appgallery.huawei.com/app/detail?id=+bundleName
+  ```
+
+- 为兼容旧链接，可以在appId前拼接大写的C。如下所示：
+  ```
+  // 比如123456是实际的appid。前面拼接上大写的C
+  store: // appgallery.huawei.com/app/detail?id=C123456
+  ```
+
+#### 问题定位
+
+参考以下代码结构，排查传入uri等参数是否正确，跳转应用市场uri常见错误id前未加大写C。
+
+```
+import { Want } from '@kit.AbilityKit';
+
+let wantInfo: Want = {
+  action: 'ohos.want.action.search',
+  entities: [ 'entity.system.browsable' ],
+  uri: 'store: // appgallery.huawei.com/app/detail?id=Cxxxxxxx',
+  type: 'text/plain',
+};
+```
+
+#### 分析结论
+
+uri参数错误，bundleName传参错误或者在使用旧链接方式的时候id前未加大写C。
+
+#### 修改建议
+
+参考以下Demo正确实现链接跳转下载应用功能：
+
+```
+import Want from '@ohos.app.ability.Want';
+import common from '@ohos.app.ability.common';
+
+@Entry
+@Component
+struct Index {
+  build() {
+    Row() {
+      Column() {
+        Button('点击跳转到应用市场详情页面')
+          .margin({top: 50})
+          .onClick(()=>{
+            const want: Want = {
+              // 隐式指定action为ohos.want.action.appdetail
+              action: 'ohos.want.action.appdetail',
+              // bundleName为需要拉起写评论页的应用包名
+              uri: 'store://appgallery.huawei.com/app/detail?id=com.huawei.hmos.vmall'
+            };
+            const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+            context.startAbility(want).then(()=>{
+              // 拉起成功
+            }).catch(()=>{
+              // 拉起失败
+            });
+          })
+      }
+      .width('100%')
+    }
+    .height('100%')
+  }
+}
+```

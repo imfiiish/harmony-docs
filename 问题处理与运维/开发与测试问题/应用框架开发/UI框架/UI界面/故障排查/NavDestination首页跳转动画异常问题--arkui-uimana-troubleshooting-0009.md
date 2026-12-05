@@ -1,0 +1,154 @@
+---
+title: "NavDestination首页跳转动画异常问题"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/arkui-uimana-troubleshooting-0009
+fileName: arkui-uimana-troubleshooting-0009
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > UI框架 > UI界面 > 故障排查"
+updated: "2026-11-11 10:32:44"
+---
+# NavDestination首页跳转动画异常问题
+
+#### 问题现象
+
+由于Navigation导航页的功能限制，用导航页作为首页时，无法将首页推送入栈，只能通过清空路由栈的方式返回首页，在一些场景下不适用。所以开发时可能会选择首页不实现UI布局，采用子页代替首页的实现方式。参考代码如下：
+
+1. 导航页空白布局：
+  ```
+  @Entry
+  @Component
+  struct NavigationExample {
+    pageInfos: NavPathStack = new NavPathStack();
+  
+    aboutToAppear() {
+      this.pageInfos.pushPath({ name: 'pageOne' }); // 推送第一个子页作为首页
+    }
+  
+    build() {
+      Navigation(this.pageInfos) {
+      }
+      .backgroundColor(Color.Gray); // 为了使动画异常更明显设置对比色
+    }
+  }
+  ```
+2. 第一个子页代替导航页成为首页：
+  ```
+  @Builder
+  export function PageOneBuilder(name: string, param: Object) {
+    PageOne();
+  }
+  
+  @Component
+  export struct PageOne {
+    pageInfos: NavPathStack = new NavPathStack();
+    @State getAllPathName: string[] = [];
+  
+    build() {
+      NavDestination() {
+        Column() {
+          Button('我为首页', { stateEffect: true, type: ButtonType.Capsule })
+            .width('80%')
+            .height(40)
+            .margin(20);
+        }
+        .width('100%')
+        .height('100%');
+      }
+      .title('pageOne')
+      .onReady((context: NavDestinationContext) => {
+        this.pageInfos = context.pathStack;
+      });
+    }
+  }
+  ```
+  上述实现方式，在打开应用时导航页总是会显示一瞬间，如何实现子页代替导航页成为首页的功能，并避免这种跳转异常？
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/28/v3/_L_xCG3URTGINuERKdU_0Q/zh-cn_image_0000002768133986.png?HW-CC-KV=V1&HW-CC-Date=20261205T121425Z&HW-CC-Expire=31536000000&HW-CC-Sign=2C95DF9929A1AE092FBB11B244F774701E9734A34DCDAC06E1910FF5956B6834)
+
+#### 定位过程
+
+导航页跳转子页操作是在[aboutToAppear](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-custom-component-lifecycle#abouttoappear)内执行，程序首先加载导航页，且跳转默认具有动画效果，所以有空白主页左移和子页出现的过程。
+
+#### 分析结论
+
+未关闭跳转的动画效果，所以在UI显示上有导航页显示的情况。
+
+#### 修改建议
+
+方案一：采用[hideNavBar](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-basic-components-navigation#hidenavbar9)隐藏导航页。
+
+隐藏导航页时会取消动画，主页代码修改如下，PageOne页面代码同问题现象的子页。
+
+```
+@Entry
+@Component
+struct HideNavBarPage {
+  pageInfos: NavPathStack = new NavPathStack();
+
+  aboutToAppear() {
+    this.pageInfos.pushPath({ name: 'pageOne' }); // 推送第一个子页作为首页
+  }
+
+  build() {
+    Navigation(this.pageInfos) {
+    }
+    .backgroundColor(Color.Gray)
+    .hideNavBar(true); // 隐藏导航页
+  }
+}
+```
+
+方案二：修改pushPath等入栈方法属性。
+
+1. pushPath入参animated参数默认为true支持动画，可以设置为false。
+2. pushPath入参NavPathInfo可以设置isEntry属性，该参数表示是否作为首页推送子页，当该参数设置为true时，从该页面按返回键会自动返回桌面。
+
+修改方式如下：
+
+1. 把子页作为主页推送。
+  ```
+  @Entry
+  @Component
+  struct NavigationExample {
+    pageInfos: NavPathStack = new NavPathStack();
+  
+    aboutToAppear() {
+      this.pageInfos.pushPath({ name: 'pageOne', isEntry: true }, false); // 作为入口页面推送，并关闭动画
+    }
+  
+    build() {
+      Navigation(this.pageInfos) {
+      }
+      .backgroundColor(Color.Gray);
+    }
+  }
+  ```
+2. 子页重写返回逻辑。若不重写返回，在未结束app进程的前提下，isEntry参数只能支持一次返回桌面的逻辑。
+  ```
+  .onBackPressed(() => {
+        try {
+          // 获取Context
+          let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+          // 通过Context获取windowStage
+          let windowStage = context.windowStage;
+          // 通过windowStage获取主窗口
+          let mainWindow = windowStage.getMainWindowSync();
+          // 将主窗口最小化
+          mainWindow.minimize();
+        } catch (exception) {
+          console.error(`onBackPress failed. Cause code: ${exception.code}, message: ${exception.message}`);
+        }
+        return true;
+      });
+  ```
+  请参考[系统路由表](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arkts-navigation-cross-package#系统路由表)的配置方法，两种方案运行还需在模块的module.json5文件中添加路由表配置"routerMap": "$profile:route_map"，并在工程resources/base/profile中创建route_map.json文件。添加如下配置信息：
+  ```
+  {
+    "routerMap": [
+      {
+        "name": "pageOne",
+        "pageSourceFile": "src/main/ets/pages/pageOne.ets",
+        "buildFunction": "PageOneBuilder"
+      }
+    ]
+  }
+  ```
+  上述两种方案，不可使用[clear](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-basic-components-navigation#clear10)方式清空路由栈，即使清空后也必须立即推送主页。

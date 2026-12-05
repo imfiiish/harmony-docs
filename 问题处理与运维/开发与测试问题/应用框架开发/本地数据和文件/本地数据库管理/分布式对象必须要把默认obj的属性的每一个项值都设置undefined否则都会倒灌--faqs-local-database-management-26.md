@@ -1,0 +1,11 @@
+---
+title: "分布式对象必须要把默认obj的属性的每一个项值都设置undefined否则都会倒灌"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-local-database-management-26
+fileName: faqs-local-database-management-26
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用框架开发 > 本地数据和文件 > 本地数据库管理"
+updated: "2026-10-27 10:01:17"
+---
+# 分布式对象必须要把默认obj的属性的每一个项值都设置undefined否则都会倒灌
+
+在分布式对象组网时，如果两个对象的数据不一致，需要进行一次同步。后加入组网的对象的数据被视为最新数据，将覆盖先加入组网的数据。当新对象属性值为undefined时，系统会保留旧对象对应属性值，并接收已有数据。

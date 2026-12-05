@@ -1,0 +1,76 @@
+---
+title: "调试Native子进程"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-deveco-studio/ide-debug-native-child-process
+fileName: ide-debug-native-child-process
+lang: cn
+section: "工具 > 开发工具 > DevEco Studio（Windows/macOS版） > 编写与调试应用 > 应用调试 > 代码调试 > Native代码调试"
+updated: "2026-11-28 01:34:27"
+---
+# 调试Native子进程
+
+从26.0.0版本开始，DevEco Studio支持调试Native子进程，包括[扩展进程（C/C++）](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/capi-nativechildprocess-development-guideline)和[应用程序包集成bin文件开发的子进程](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/hap-bin)。
+
+#### 使用约束
+
+- 对扩展进程（C/C++）进行调试时，支持API 26.0.0及以上版本的2in1设备；对应用程序包集成bin文件开发的子进程进行调试时，支持API 26.0.1及以上版本的2in1设备。
+- 通过OH_Ability_StartNativeChildProcess接口创建Native子进程时，不支持调试隔离模式（NCP_ISOLATION_MODE_ISOLATED = 1）的Native子进程。
+- 通过OH_Ability_CreateNativeChildProcess接口创建Native子进程时，不支持调试独立uid的Native子进程。
+
+#### 调试配置
+
+调试器会自动从模块编译输出目录查找符号文件。
+
+```
+<module>/build/<product>/intermediates/libs/<target>/<abi>/
+```
+
+<product>和<target>默认均为default，<abi>由设备架构决定（如arm64-v8a、x86_64）。
+
+本地编译的so/bin通常无需额外配置。以下两种情况需要手动配置。
+
+#### 添加符号路径
+
+**场景**：调试bin文件，或调试非本地编译的so文件。
+
+打开运行/调试配置面板，点击**Debugger >****LLDB Startup Commands****> +**添加命令，支持添加多个路径。
+
+```
+settings append target.exec-search-paths "<符号文件所在文件夹路径>"
+```
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e8/v3/SzYGvWQ9TdmUfrhF5_o9Sg/zh-cn_image_0000002821822571.png?HW-CC-KV=V1&HW-CC-Date=20261205T121127Z&HW-CC-Expire=31536000000&HW-CC-Sign=66408FF96FEB621B9B55A98F90C775592C47F302665E77D6588E1AD99B076B11)
+
+#### 添加源码映射
+
+**场景**：so/bin文件非本地编译时，编译路径与本地源码路径不一致，会导致断点无法命中，需要添加源码映射。
+
+打开运行/调试配置面板，点击**Debugger >****LLDB Startup Commands****> +**添加命令。
+
+```
+settings set target.source-map "<编译时路径>" "<本地源码路径>"
+```
+
+- 编译时路径：符号文件中记录的源码路径，可通过dwarfdump或LLDB image dump symfile查看。
+- 本地源码路径：本地对应源码文件的实际路径。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/25/v3/Uv6zyG-rS2uxaPQYTv8dqw/zh-cn_image_0000002792862658.png?HW-CC-KV=V1&HW-CC-Date=20261205T121127Z&HW-CC-Expire=31536000000&HW-CC-Sign=1EA91FAB988BCE756075724126AFB0CC98A58FAE3F7312F49E499FCC31784E4B)
+
+调试过程中如果找不到源码文件，DevEco Studio也会在反汇编窗口顶部弹出通知，点击后可直接选择本地文件完成映射。
+
+#### 调试方式
+
+通过attach方式对Native子进程进行调试，在attach窗口中直接选择子进程进行调试。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/d5/v3/oGAhUVNHSPmMRzKaGT-4EQ/zh-cn_image_0000002821742571.png?HW-CC-KV=V1&HW-CC-Date=20261205T121127Z&HW-CC-Expire=31536000000&HW-CC-Sign=722E2B0B54B5D0B5344A97B24A33B281751A3B9713E3F1D1B80501CA071114A5)
+
+或者先attach调试主进程，再点击调试面板的![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/b1/v3/KDJ_NcVtSZ-yLI7Wv5CuHw/zh-cn_image_0000002821742567.png?HW-CC-KV=V1&HW-CC-Date=20261205T121127Z&HW-CC-Expire=31536000000&HW-CC-Sign=1EF2EC36D2E55D5E16D7F9D3B1D82A809C810E116AC2576A3358D533F74E54BD)，打开attach窗口选择子进程进行调试。
+
+![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/cb/v3/xkIoJZFJTbarvDp2LoR0CQ/zh-cn_image_0000002821742569.png?HW-CC-KV=V1&HW-CC-Date=20261205T121127Z&HW-CC-Expire=31536000000&HW-CC-Sign=08449C5DB6E45B08846C9725002854632771F775818DFEB262018615E9B078B0)
+
+#### 常见问题
+
+| 问题 | 解决措施 |
+| --- | --- |
+| 断点空心圆、不命中 | 编译路径与本地不一致，添加源码映射。 |
+| 调用栈只有地址、没有函数名 | 符号文件未加载，检查符号路径配置。 |
+| 提示"找不到符号文件" | 模块未编译或编译输出为空，重新构建项目。 |

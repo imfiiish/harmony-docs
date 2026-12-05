@@ -1,0 +1,90 @@
+---
+title: "新增和增强特性"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/os-new-feature-505
+fileName: os-new-feature-505
+lang: cn
+section: "版本说明 > HarmonyOS版本 > 更多版本 > 历史版本 > 5.0.5(17) > OS平台能力"
+updated: "2026-11-30 09:44:08"
+---
+# 新增和增强特性
+
+#### Ability
+
+- 新增支持通过startAbility的属性StartOptions来指定创建新窗口的大小（minWindowWidth、minWindowHeight、maxWindowWidth、maxWindowHeight）。（API参考）
+- C API新增支持启动Ability时传递StartOptions。（API参考）
+- C API新增支持获取子进程启动参数。（指南、API参考）
+- C API新增支持设置启动Ability时窗口和dock栏图标的显示模式。（API参考）
+
+#### ArkData
+
+UDMF新增支持将传入的data转换成多样式数据结构的能力。若原data使用多个record去承载同一份数据的不同样式，则可以使用此接口将原data转换为多样式数据结构。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-data-unifieddatachannel#unifieddatachannelconvertrecordstoentries17)）
+
+#### AR Engine
+
+新增深度估计，提供三维感知能力，可实现测量、体积估算等。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/arengine-c-get-depth)）
+
+#### ArkUI
+
+- 新增鼠标轴事件相关接口。（API参考-ArkTS、API参考-C API）
+- NavDestination新增onActive和onInactive生命周期。（API参考）
+- C API的事件能力增强，新增支持获取事件命中的组件的宽度、高度、X坐标、Y坐标等能力。（API参考）
+- 基础类型定义新增支持清除当前的预上屏文本内容。（API参考）
+- UIContext新增支持创建不依赖窗口的UI实例。（API参考）
+- 组件可见区域变化事件新增支持设置事件的回调参数，限制它的执行间隔。（API参考-ArkTS、API参考-C API）
+- ImageAnimator组件支持设置是否通过系统onVisibleAreaChange的可见性来判断组件的暂停和播放。（API参考）
+- 画中画窗口支持通过创建参数LocalStorage实现页面级别的UI状态存储单元，多实例下可用来跟踪主窗实例。（API参考）
+- 针对PC/2in1设备的窗口管理新增支持主窗的尺寸记忆功能。（API参考）
+- 针对PC/2in1设备和平板设备的窗口管理新增支持设置子窗或悬浮窗窗口边缘阴影的模糊半径。（API参考）
+- 针对PC/2in1设备和平板设备的窗口管理新增支持设置子窗口在其父窗口处于拖拽移动或拖拽缩放过程时，该子窗口是否支持跨多个屏幕同时显示。（API参考）
+
+#### Audio Kit
+
+新增支持Float32音频流采样格式。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-native-audiostream-base-h#oh_audiostream_sampleformat)）
+
+#### AVCodec Kit
+
+视频解码新增支持MPEG2、MPEG4、H.263的软件解码。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/avcodec-support-formats)）
+
+#### AVSession Kit
+
+新增支持单句/单条歌词展示的属性singleLyricText。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-avsession-i#avmetadata10)）
+
+#### Background Tasks Kit
+
+新增后台子进程管理模块，提供应用对子进程进行压制、解压制的能力，避免子进程过多占用系统资源，导致系统使用卡顿。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-backgroundprocessmanager)）
+
+#### Connectivity Kit
+
+蓝牙socket模块新增支持通过clientSocket获取对端设备地址的能力。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-bluetooth-socket#socketgetdeviceid17)）
+
+#### File Manager Service Kit
+
+【新增Kit】File Manager Service Kit（文件管理服务）为开发者提供文件管理相关能力，开发者通过File Manager Service Kit完成文件删除到回收站、获取文件图标等功能，满足用户对文件管理的多样性诉求。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/filemanagerservice-introduction)、[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/filemanagerservice-arkts-filemanagerservice)）
+
+#### IME Kit
+
+输入法框架新增支持设置显示预览文本时的回调（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-inputmethod#setpreviewtextcallback17)），支持订阅输入法应用操作文本预览内容的事件（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-inputmethod#onsetpreviewtext17)）。
+
+#### Media Kit
+
+调用媒体播放器AVPlayer设置播放策略时，新增支持Prepare之后显示视频起播首帧（showFirstFrameOnPrepare）。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/arkts-apis-media-i#playbackstrategy12)）
+
+#### Payment Kit
+
+新增引导用户绑卡能力。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/payment-partner-bindcard)、[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/payment-paymentservice#requestbindcard)）
+
+#### PDF Kit
+
+新增支持对PDF文档进行加密。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/pdf-arkts-pdfservice#setpdfpassword)）
+
+#### Preview Kit
+
+新增文件打开加速预加载状态感知能力。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/preview-openfileboost-stateawareness)、[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/preview-arkts-openfileboost-api#openfileboostaddfiledeprecated)）
+
+#### Vision Kit
+
+文档扫描结果回调接口增加状态码，用于判断输入图片uris是否全部无效。（[API参考](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/vision-document-scanner#documentscannerresultcallback)）
+
+#### 配置文件
+
+配置文件module.json5新增Hook配置：通过abilitySrcEntryDelegator可标识当前Module需要Hook的UIAbility的名称，通过abilityStageSrcEntryDelegator可标识当前Module需要Hook的AbilityStage（其值配置为对应Module的名称），两者组合使用，共同指定Hook的目标对象。（[指南](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/module-configuration-file#配置文件标签)）

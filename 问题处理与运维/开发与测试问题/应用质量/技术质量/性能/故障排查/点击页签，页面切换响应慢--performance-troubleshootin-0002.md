@@ -1,0 +1,92 @@
+---
+title: "点击页签，页面切换响应慢"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/performance-troubleshootin-0002
+fileName: performance-troubleshootin-0002
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用质量 > 技术质量 > 性能 > 故障排查"
+updated: "2026-10-27 03:20:12"
+---
+# 点击页签，页面切换响应慢
+
+#### 问题现象
+
+应用内用于切换不同页面的tab页签，在连续点击切换页面时不流畅、响应慢。
+
+#### 定位过程
+
+1. 本地尝试复现问题，使用DevEco Profiler中Frame分析工具抓取点击切换tab页面时的Trace信息。选取User Events泳道以及应用包名泳道。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/e/v3/3R0CfWdaTYSKGVN1VsEFVw/zh-cn_image_0000002762686164.png?HW-CC-KV=V1&HW-CC-Date=20261205T121408Z&HW-CC-Expire=31536000000&HW-CC-Sign=36BB2B5108EB41C6F9AD1B4402C0D0125D86A7BC7CA66AEADCE2678D13584CA9)
+2. 点击User Events泳道，对照每组手势，计算在下方Details中的duration可以发现在每次点击tab页签后，都需要等待300ms以上时间应用才会开始处理页面切换，因此使用时有不流畅、响应慢的现象。
+  ![](https://contentcenter-vali-drcn.dbankcdn.cn/pvt_2/DeveloperAlliance_scene_100_1/31/v3/LY0YuOPmQ6uirUd253Kv6g/zh-cn_image_0000002762686380.png?HW-CC-KV=V1&HW-CC-Date=20261205T121408Z&HW-CC-Expire=31536000000&HW-CC-Sign=BC50D2F726FA434F4E8F41C9019EA236B0613FF00FD0DC53E7EF5BE29C21CBDF)
+3. 搜索关键词GestureMode.Exclusive，应用组合手势使用的是互斥识别，且双击识别在前，单击识别在后，这导致用户每次单击切换时需要等待300ms，超过双击手势两次点击间隔的阈值后才会被判定为单击手势，触发单击切换后续操作。
+  ```
+     @Entry
+     @Component
+     struct ClickDemo {
+       @State singleCount: number = 0;
+       @State doubleCount: number = 0;
+  
+       build() {
+         Column() {
+           Text(`Exclusive gesture\n tapGesture count is 1:${this.singleCount}\n tapGesture count is 2: ${this.doubleCount} \n`)
+             .fontSize(28)
+         }
+         .justifyContent(FlexAlign.Center)
+         .height('100%')
+         .width('100%')
+         // 以下组合手势为互斥识别，双击手势识别在前，每次单击后会有300ms延迟，单击次数才会+1。
+         .gesture(
+           GestureGroup(GestureMode.Exclusive,
+             TapGesture({ count: 2 })
+               .onAction(() => {
+                 this.doubleCount++;
+                 }),
+             TapGesture({ count: 1 })
+               .onAction(() => {
+                 this.singleCount++;
+               })
+           )
+         )
+       }
+     }
+  ```
+
+#### 分析结论
+
+应用tab页签双击和单击具有不同业务逻辑，使用组合手势中的互斥识别，且先绑定了双击识别，导致每次单击手势必须等待300ms，双击手势识别失败后才会被识别成功。而两次点击间隔不超过300ms时会优先识别为双击手势，触发应用绑定的双击手势业务流程。
+
+#### 修改建议
+
+1. 建议应用采用并行识别，以在一个Column组件上绑定点击手势和双击手势组成的并行识别手势为例，由于单击手势和双击手势是并行识别，因此两个手势可以同时进行识别，二者互不干涉，从而避免单击后需等待300ms双击判定造成的响应延迟，优化用户使用体验。
+  ```
+  @Entry
+  @Component
+  struct ClickDemo {
+    @State singleCount: number = 0;
+    @State doubleCount: number = 0;
+  
+    build() {
+      Column() {
+        Text(`Parallel gesture\n tapGesture count is 1:${this.singleCount}\n tapGesture count is 2: ${this.doubleCount} \n`)
+          .fontSize(28)
+      }
+      .justifyContent(FlexAlign.Center)
+      .height('100%')
+      .width('100%')
+      // 以下组合手势为并行识别，单击手势识别成功后，若在规定时间内再次点击，双击手势也会识别成功。
+      .gesture(
+        GestureGroup(GestureMode.Parallel,
+          TapGesture({ count: 1 })
+            .onAction(() => {
+              this.singleCount++;
+            }),
+          TapGesture({ count: 2 })
+            .onAction(() => {
+              this.doubleCount++;
+            })
+        )
+      )
+    }
+  }
+  ```
+2. 建议应用将原有双击手势绑定的业务功能换绑为其他手势，如下滑、侧滑等，在tab页区域仅识别单击操作，以避免300ms间隔判定带来的卡顿。

@@ -1,0 +1,59 @@
+---
+title: "使用POI关键字搜索结果跟花瓣地图搜索不一致"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-dev-faq/faqs-map-10
+fileName: faqs-map-10
+lang: cn
+section: "问题处理与运维 > 开发与测试问题 > 应用服务开发 > 地图服务（Map Kit）"
+updated: "2026-10-27 03:02:24"
+---
+# 使用POI关键字搜索结果跟花瓣地图搜索不一致
+
+#### 问题现象
+
+调用[searchByText](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/map-site#searchbytext)进行地点搜索的时候，返回的数据跟用花瓣地图返回的结果差异较大。如何能返回跟花瓣地图相同的结果。
+
+#### 解决方案
+
+本解决方案需要开通[地图服务](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/map-config-agc#开通地图服务)，并在项目中进行相应配置。
+
+[SearchByTextParams](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/map-site#searchbytextparams)：SearchByTextParams定义了搜索关键字的参数。
+
+花瓣地图APP搜索会默认获取当前的经纬度参数并传值到SearchByTextParams。所以调用API进行地点搜索的时候，需要通过网页地图，或者其他方法[获取到当前的经纬度信息](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-geolocationmanager#geolocationmanagergetcurrentlocation)，并传值到SearchByTextParams。就可以获取跟花瓣地图搜索相同的值。
+
+```
+import { site } from '@kit.MapKit';
+
+@Entry
+@Component
+struct Index {
+  async poiSearch() {
+    let params: site.SearchByTextParams = {
+      query: '牛肉',
+      location: {
+        latitude: 1.000,
+        longitude: 2.000
+      },
+
+      radius: 10000,
+      language: 'zh'
+    };
+    try {
+      const result = (await site.searchByText(params)).totalCount;
+      console.info('搜索结果：', JSON.stringify(result));
+    } catch (error) {
+      console.error(`Failed to code ${error.code},message is ${error.message}`);
+    }
+  }
+
+  build() {
+    Column() {
+      Button('click').onClick(async () => {
+        await this.poiSearch();
+      });
+    }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.Center);
+  }
+}
+```

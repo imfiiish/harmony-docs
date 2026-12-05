@@ -1,0 +1,11 @@
+---
+title: "游戏场景感知"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-games/games-gameperformance-0000002287198517
+fileName: games-gameperformance-0000002287198517
+lang: cn
+section: "开发与测试 > 游戏开发 > 游戏指南 > HarmonyOS APP游戏专区 > 游戏性能分析与提升"
+updated: "2026-10-26 08:58:16"
+---
+# 游戏场景感知
+
+游戏场景感知提供API接口，帮助开发者快速实现游戏与系统的交互，开发者通过游戏场景感知，可以完成向系统发送游戏信息以及从系统获取设备状态信息两大动作。游戏场景感知主要服务于游戏场景优化，其特点是可以通过感知游戏场景和运行状态的不同，使用不同策略调度系统资源以达到更精细化的优化效果。更多介绍及接入指导请参考[Game Service Kit游戏场景感知](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/gameservice-gameperformance-dev)，HarmonyOS 3.1/4.0及以下平台请参见[GameTurbo Engine](https://developer.huawei.com/consumer/cn/doc/HMSCore-Guides/gamekit-introduction-0000001050121538)。

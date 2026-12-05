@@ -1,0 +1,102 @@
+---
+title: "获取用户目录环境(C/C++)"
+source: https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/native-environment-guidelines
+fileName: native-environment-guidelines
+lang: cn
+section: "指南与API参考 > 指南 > 应用框架 > Core File Kit（文件基础服务） > 用户文件"
+updated: "2026-11-30 07:10:01"
+---
+# 获取用户目录环境(C/C++)
+
+#### 场景介绍
+
+[Environment](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-oh-environment-h)提供了获取公共文件用户目录路径的能力，以支持三方应用在公共文件用户目录下进行文件访问操作。
+
+#### 约束限制
+
+- 使用此接口，需确认设备具有以下系统能力：SystemCapability.FileManagement.File.Environment.FolderObtain。
+- 此接口仅用作公共沙箱目录路径的获取接口，操作对应的公共目录及其子目录需获取通过弹窗授权方式向用户申请授予对应目录的权限，具体参考访问控制-向用户申请授权。
+
+#### 接口说明
+
+接口的详细说明，请参考[oh_environment.h](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/capi-oh-environment-h)。
+
+| 接口名称 | 描述 |
+| --- | --- |
+| FileManagement_ErrCode OH_Environment_GetUserDownloadDir (char **result) | 获取用户Download目录沙箱路径。支持2in1设备。 从API版本26.0.0开始，支持tablet设备。 |
+| FileManagement_ErrCode OH_Environment_GetUserDesktopDir (char **result) | 获取用户Desktop目录沙箱路径。支持2in1设备。 从API版本26.0.0开始，支持tablet设备。 |
+| FileManagement_ErrCode OH_Environment_GetUserDocumentDir (char **result) | 获取用户Document目录沙箱路径。支持2in1设备。 从API版本26.0.0开始，支持tablet设备。 |
+
+#### 开发步骤
+
+**在CMake脚本中链接动态库**
+
+CMakeLists.txt中添加以下lib。
+
+```
+target_link_libraries(entry PUBLIC libohenvironment.so libhilog_ndk.z.so)
+```
+
+1. 调用OH_Environment_GetUserDownloadDir接口获取用户Download目录沙箱路径，在接口中使用malloc申请的内存需要在使用完后释放因此需要free对应的内存。示例代码如下所示：
+  ```
+  void GetUserDownloadDirPathExample()
+  {
+      char *downloadPath = nullptr;
+      FileManagement_ErrCode ret = OH_Environment_GetUserDownloadDir(&downloadPath);
+      if (ret == 0) {
+          OH_LOG_INFO(LOG_APP, "Succeeded in getting user download directory, path=%{public}s", downloadPath);
+      } else {
+          OH_LOG_ERROR(LOG_APP, "Failed to get download path, error code is %{public}d", ret);
+      }
+      free(downloadPath);
+  }
+  ```
+2. 调用OH_Environment_GetUserDesktopDir接口获取用户Desktop目录沙箱路径，在接口中使用malloc申请的内存需要在使用完后释放因此需要free对应的内存。示例代码如下所示：
+  ```
+  void GetUserDesktopDirPathExample()
+  {
+      char *desktopPath = nullptr;
+      FileManagement_ErrCode ret = OH_Environment_GetUserDesktopDir(&desktopPath);
+      if (ret == 0) {
+          OH_LOG_INFO(LOG_APP, "Succeeded in getting user desktop directory, path=%{public}s", desktopPath);
+      } else {
+          OH_LOG_ERROR(LOG_APP, "Failed to get user desktop path, error code is %{public}d", ret);
+      }
+      free(desktopPath);
+  }
+  ```
+3. 调用OH_Environment_GetUserDocumentDir接口获取用户Document目录沙箱路径，在接口中使用malloc申请的内存需要在使用完后释放因此需要free对应的内存。示例代码如下所示：
+  ```
+  void GetUserDocumentDirPathExample()
+  {
+      char *documentPath = nullptr;
+      FileManagement_ErrCode ret = OH_Environment_GetUserDocumentDir(&documentPath);
+      if (ret == 0) {
+          OH_LOG_INFO(LOG_APP, "Succeeded in getting user document directory, path=%{public}s", documentPath);
+      } else {
+          OH_LOG_ERROR(LOG_APP, "Failed to get user document path, error code is %{public}d", ret);
+      }
+      free(documentPath);
+  }
+  ```
+4. 调用OH_Environment_GetUserDocumentDir接口获取用户Document目录沙箱路径，使用stat函数判断Document目录空间大小。示例代码如下所示：
+  ```
+  void GetUserDownloadDirSizeExample()
+  {
+      char *documentPath = nullptr;
+      FileManagement_ErrCode ret = OH_Environment_GetUserDocumentDir(&documentPath);
+      if (ret == 0) {
+          OH_LOG_INFO(LOG_APP, "Succeeded in getting user document directory, path=%{public}s", documentPath);
+          struct stat fileStat;
+          int result = stat(documentPath, &fileStat);
+          if (result == 0) {
+              OH_LOG_INFO(LOG_APP, "Succeeded in getting file info. document Size=%{public}ld", fileStat.st_size);
+          } else {
+              OH_LOG_ERROR(LOG_APP, "Failed to stat user document directory, error code is %{public}d", result);
+          }
+      } else {
+          OH_LOG_ERROR(LOG_APP, "Failed to get user document directory, error code is %{public}d", ret);
+      }
+      free(documentPath);
+  }
+  ```
